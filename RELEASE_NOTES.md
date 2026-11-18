@@ -1,3 +1,8 @@
+## Release notes 26.11.14
+
+New:
+- Your investments now show a mini chart next to each one, so you can see at a glance how its price moved today.
+
 ## Release notes 26.11.13
 
 New:
