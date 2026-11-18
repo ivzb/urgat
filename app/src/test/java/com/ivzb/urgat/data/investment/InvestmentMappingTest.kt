@@ -1,5 +1,6 @@
 package com.ivzb.urgat.data.investment
 
+import com.ivzb.urgat.data.marketPrice.MarketPrice
 import com.ivzb.urgat.util.UNKNOWN
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -69,6 +70,41 @@ class InvestmentMappingTest {
         )
 
         assertEquals("300.00 EUR", investment.formatTotalMarketPrice())
+    }
+
+    @Test
+    fun toExternal_withQuote_carriesIntradayChart() {
+        val investment = entity().toExternal(
+            description = "Apple Inc.",
+            marketPrice = "150".toBigDecimal(),
+            pricePrecision = 2,
+            quote = MarketPrice(
+                symbol = "AAPL",
+                description = "Apple Inc.",
+                price = "152".toBigDecimal(),
+                currency = "USD",
+                previousClosePrice = "150".toBigDecimal(),
+                pricePrecision = 2,
+                priceHistory = listOf(150.0, 151.0, 152.0),
+            ),
+        )
+
+        assertEquals(listOf(150.0, 151.0, 152.0), investment.priceHistory)
+        assertEquals("150".toBigDecimal(), investment.previousClosePrice)
+        assertEquals("2".toBigDecimal(), investment.priceChange)
+    }
+
+    @Test
+    fun toExternal_withoutQuote_hasNoChart() {
+        val investment = entity().toExternal(
+            description = null,
+            marketPrice = null,
+            pricePrecision = null,
+        )
+
+        assertTrue(investment.priceHistory.isEmpty())
+        assertNull(investment.previousClosePrice)
+        assertNull(investment.priceChange)
     }
 
     private fun entity(

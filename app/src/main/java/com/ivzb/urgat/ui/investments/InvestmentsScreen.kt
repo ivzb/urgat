@@ -5,11 +5,13 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -19,6 +21,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -35,11 +38,13 @@ import com.ivzb.urgat.ui.components.ListItem
 import com.ivzb.urgat.ui.components.MoreMenu
 import com.ivzb.urgat.ui.components.Page
 import com.ivzb.urgat.ui.components.SortMenu
+import com.ivzb.urgat.ui.components.Sparkline
 import com.ivzb.urgat.ui.components.screens.PagerScreen
 import com.ivzb.urgat.ui.theme.UrgatTheme
 import com.ivzb.urgat.util.annotateCostPrice
 import com.ivzb.urgat.util.annotateFinancePnL
 import com.ivzb.urgat.util.annotateMarketPrice
+import com.ivzb.urgat.util.financeColor
 import com.ivzb.urgat.util.isFirst
 import com.ivzb.urgat.util.isLast
 import com.ivzb.urgat.util.paddingIf
@@ -320,6 +325,20 @@ fun InvestmentItem(
             text = investment.formatTotalMarketPrice(),
             pnl = investment.unrealisedPnL,
         ),
+
+        trailing = {
+            Sparkline(
+                prices = investment.priceHistory,
+                baseline = investment.previousClosePrice?.toDouble(),
+                lineColor = financeColor(investment.priceChange)
+                    .takeUnless { it == Color.Unspecified }
+                    ?: MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(
+                    width = dimensionResource(R.dimen.sparkline_width),
+                    height = dimensionResource(R.dimen.sparkline_height),
+                ),
+            )
+        },
 
         onClick = { onInvestmentClick(investment) }
     )

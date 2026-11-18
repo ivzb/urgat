@@ -185,18 +185,27 @@ object SampleData {
         listOf("TM", "30", "210", "Stocks", "EUR", "0"),
     )
         .reversed().mapIndexed { index, (name, shares, cost, category, currency, dateOffset) ->
+            val marketPrice = cost.toBigDecimal() + (-100..100).random().toBigDecimal()
+            val previousClosePrice = marketPrice + (-5..5).random().toBigDecimal()
+
             Investment(
                 id = "investment_$index",
                 name = name,
                 description = null,
                 shares = shares.toBigDecimal(),
                 costPrice = cost.toBigDecimal(),
-                marketPrice = cost.toBigDecimal() + (-100..100).random().toBigDecimal(),
+                marketPrice = marketPrice,
                 category = category,
                 currency = currency,
                 date = System.currentTimeMillis() - (dateOffset.toLong() * 1_000),
                 isDeleted = false,
                 createdAt = System.currentTimeMillis() - (dateOffset.toLong() * 1_000),
+                previousClosePrice = previousClosePrice,
+                priceChange = marketPrice - previousClosePrice,
+                priceHistory = sampleIntradayPrices(
+                    from = previousClosePrice.toDouble(),
+                    to = marketPrice.toDouble(),
+                ),
             )
         }
 
@@ -304,7 +313,8 @@ object SampleData {
 
         return List(points) { index ->
             val progress = index.toDouble() / (points - 1)
-            val noise = if (index == 0 || index == points - 1) 0.0 else Random.nextDouble(-wiggle, wiggle)
+            val isEdge = index == 0 || index == points - 1
+            val noise = if (isEdge || wiggle <= 0.0) 0.0 else Random.nextDouble(-wiggle, wiggle)
 
             from + (to - from) * progress + noise
         }

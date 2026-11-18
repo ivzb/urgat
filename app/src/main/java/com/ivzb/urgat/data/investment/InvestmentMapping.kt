@@ -1,5 +1,6 @@
 package com.ivzb.urgat.data.investment
 
+import com.ivzb.urgat.data.marketPrice.MarketPrice
 import java.math.BigDecimal
 
 fun Investment.toEntity() = InvestmentEntity(
@@ -20,6 +21,7 @@ fun InvestmentEntity.toExternal(
     description: String?,
     marketPrice: BigDecimal?,
     pricePrecision: Int?,
+    quote: MarketPrice? = null,
 ): Investment = Investment(
     id = id,
     name = name,
@@ -34,4 +36,7 @@ fun InvestmentEntity.toExternal(
     isDeleted = isDeleted,
     createdAt = createdAt,
     isMarketPriceStale = marketPrice == null,
+    previousClosePrice = quote?.previousClosePrice,
+    priceChange = quote?.let { it.price - it.previousClosePrice },
+    priceHistory = quote?.priceHistory.orEmpty(),
 )

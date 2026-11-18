@@ -150,6 +150,7 @@ class DefaultInvestmentsRepository @Inject constructor(
             description = marketPrice?.description,
             marketPrice = investmentMarketPriceRepository.calculateMarketPrice(name, currency),
             pricePrecision = marketPrice?.pricePrecision,
+            quote = marketPrice,
         )
     }
 

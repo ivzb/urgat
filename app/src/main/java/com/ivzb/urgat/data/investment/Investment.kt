@@ -31,6 +31,15 @@ data class Investment(
      * quietly reporting the wrong number.
      */
     val isMarketPriceStale: Boolean = false,
+
+    /** Previous close of the quote, in the quote's currency - the baseline of [priceHistory]. */
+    val previousClosePrice: BigDecimal? = null,
+
+    /** Change of the quote since [previousClosePrice], in the quote's currency. */
+    val priceChange: BigDecimal? = null,
+
+    /** Intraday prices of the quote, in the quote's currency. */
+    val priceHistory: List<Double> = emptyList(),
 ) {
 
     val totalCostPrice: BigDecimal

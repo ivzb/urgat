@@ -120,4 +120,5 @@
 - inspect the UI thread for janky frames
 - add small chart UI to the watchlist widget next to each item
 - can the build process be improved by parallelism
-- add chart similar to the finance/watchlist to finance/investments item
+- add foldable support according to https://developer.android.com/blog/posts/elevating-game-quality-foldables-large-screens-google-play
+- don't show chart inside investments/assets when expanded, only show a chart on the uncollapsed item
