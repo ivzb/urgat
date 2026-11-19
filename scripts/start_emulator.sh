@@ -98,8 +98,8 @@ fi
 
 # Install the emulator system image if it's not already
 # (checking the folder directly is much faster than `sdkmanager --list_installed`)
-sdk="system-images;android-36;google_apis;$ABI_ARCH"
-sysDirPath="system-images/android-36/google_apis/$ABI_ARCH/"
+sdk="system-images;android-37.1;google_apis_ps16k;$ABI_ARCH"
+sysDirPath="system-images/android-37.1/google_apis_ps16k/$ABI_ARCH/"
 
 if [[ -f "$ANDROID_HOME/$sysDirPath/system.img" ]]; then
   echo "#############################"
@@ -194,11 +194,14 @@ skin.name=$screenSize
 skin.path=_no_skin
 skin.path.backup=_no_skin
 tag.display=Google APIs
+tag.displaynames=Google APIs,16 KB Page Size
 tag.id=google_apis
+tag.ids=google_apis,page_size_16kb
 vm.heapSize=512
-target=android-36"
+target=android-37.1"
 
-if [[ ! -d "$avdDir" ]]; then
+# Recreate the AVD when its system image changed, its user data can't be reused across Android versions
+if [[ ! -d "$avdDir" ]] || ! grep -qxF "image.sysdir.1=$sysDirPath" "$avdDir/config.ini" 2>/dev/null; then
   echo no | $AVDMANAGER create avd --force --name $name --abi $ABI_ARCH --package $sdk
 fi
 

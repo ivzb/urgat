@@ -121,4 +121,4 @@
 - add small chart UI to the watchlist widget next to each item
 - can the build process be improved by parallelism
 - add foldable support according to https://developer.android.com/blog/posts/elevating-game-quality-foldables-large-screens-google-play
-- don't show chart inside investments/assets when expanded, only show a chart on the uncollapsed item
+- use health connect api for the wellbeing tab https://developer.android.com/health-and-fitness/health-connect/get-started

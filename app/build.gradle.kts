@@ -20,7 +20,11 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "com.ivzb.urgat"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "com.ivzb.urgat"
