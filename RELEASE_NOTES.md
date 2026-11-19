@@ -1,3 +1,8 @@
+## Release notes 26.11.15
+
+Improved:
+- Asset rows now show their own price chart, and expanding an asset no longer repeats the same chart on every investment under it.
+
 ## Release notes 26.11.14
 
 New:
