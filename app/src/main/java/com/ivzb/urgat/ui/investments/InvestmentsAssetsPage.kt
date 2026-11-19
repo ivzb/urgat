@@ -182,7 +182,7 @@ private fun LazyListScope.assetItems(
         val isExpanded = expandedAssetNames.contains(asset.name)
 
         if (isExpanded) {
-            subInvestments(asset.investments, onInvestmentClick)
+            subInvestments(asset.investments, onInvestmentClick, showSparkline = false)
         }
     }
 }
@@ -204,6 +204,14 @@ private fun AssetItem(
         ),
 
         colorIndex = colorIndex,
+
+        // an asset groups investments of the same quote, so any of them carries its intraday chart
+        trailing = {
+            val investment = asset.investments.firstOrNull { it.priceHistory.isNotEmpty() }
+                ?: asset.investments.first()
+
+            InvestmentSparkline(investment)
+        },
 
         onClick = onClick,
     )

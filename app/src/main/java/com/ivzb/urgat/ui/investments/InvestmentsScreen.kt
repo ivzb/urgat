@@ -281,6 +281,7 @@ fun TransactionsPage(
 internal fun LazyListScope.subInvestments(
     investments: List<Investment>,
     onInvestmentClick: (Investment) -> Unit,
+    showSparkline: Boolean = true,
 ) {
     itemsIndexed(
         investments,
@@ -305,6 +306,7 @@ internal fun LazyListScope.subInvestments(
             InvestmentItem(
                 investment = investment,
                 onInvestmentClick = onInvestmentClick,
+                showSparkline = showSparkline,
             )
         }
     }
@@ -313,7 +315,8 @@ internal fun LazyListScope.subInvestments(
 @Composable
 fun InvestmentItem(
     investment: Investment,
-    onInvestmentClick: (Investment) -> Unit
+    onInvestmentClick: (Investment) -> Unit,
+    showSparkline: Boolean = true,
 ) {
 
     ListItem(
@@ -326,21 +329,28 @@ fun InvestmentItem(
             pnl = investment.unrealisedPnL,
         ),
 
-        trailing = {
-            Sparkline(
-                prices = investment.priceHistory,
-                baseline = investment.previousClosePrice?.toDouble(),
-                lineColor = financeColor(investment.priceChange)
-                    .takeUnless { it == Color.Unspecified }
-                    ?: MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(
-                    width = dimensionResource(R.dimen.sparkline_width),
-                    height = dimensionResource(R.dimen.sparkline_height),
-                ),
-            )
+        trailing = if (showSparkline) {
+            { InvestmentSparkline(investment) }
+        } else {
+            null
         },
 
         onClick = { onInvestmentClick(investment) }
+    )
+}
+
+@Composable
+internal fun InvestmentSparkline(investment: Investment) {
+    Sparkline(
+        prices = investment.priceHistory,
+        baseline = investment.previousClosePrice?.toDouble(),
+        lineColor = financeColor(investment.priceChange)
+            .takeUnless { it == Color.Unspecified }
+            ?: MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.size(
+            width = dimensionResource(R.dimen.sparkline_width),
+            height = dimensionResource(R.dimen.sparkline_height),
+        ),
     )
 }
 
