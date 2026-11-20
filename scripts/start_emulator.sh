@@ -20,7 +20,7 @@ usage()
 {
 cat << EOF
 usage:
-    $0 -phone/-tablet7/-tablet10 -light-mode/-dark-mode -portrait/-landscape
+    $0 -phone/-tablet7/-tablet10/-foldable-1-1/-foldable-4-3/-foldable-4-3-folded -light-mode/-dark-mode -portrait/-landscape
 EOF
 }
 
@@ -32,6 +32,14 @@ getDevice() {
     IS_TABLET7=1
   elif [ "$1" = "-tablet10" ]; then
     IS_TABLET10=1
+  elif [ "$1" = "-foldable-1-1" ]; then
+    IS_FOLDABLE_1_1=1
+  elif [ "$1" = "-foldable-4-3" ]; then
+    IS_FOLDABLE_4_3=1
+    HINGE_ANGLE=180
+  elif [ "$1" = "-foldable-4-3-folded" ]; then
+    IS_FOLDABLE_4_3=1
+    HINGE_ANGLE=0
   else
     usage
     exit 1
@@ -114,6 +122,7 @@ fi
 # One AVD per device/orientation is kept between runs so it can resume from its Quick Boot snapshot
 name="Urgat_${DEVICE}_${ORIENTATION}"
 avdDir="$HOME/.android/avd/$name.avd"
+deviceName="pixel_9_pro"
 
 if [[ $IS_PHONE -eq 1 ]]; then
   lcd="hw.lcd.density=480
@@ -145,6 +154,44 @@ hw.lcd.height=2560"
   else
     screenSize="2560x1600"
   fi
+# The foldables match the Android CLI device profiles foldable_1_1 and foldable_4_3
+elif [[ $IS_FOLDABLE_1_1 -eq 1 ]]; then
+  deviceName="foldable_1_1"
+  lcd="hw.lcd.density=390
+hw.lcd.width=2106
+hw.lcd.height=2106
+hw.displayRegion.0.1.width=1053
+hw.displayRegion.0.1.height=1872
+hw.displayRegion.0.1.xOffset=0
+hw.displayRegion.0.1.yOffset=0
+hw.sensor.hinge.areas=1053-0-0-2106
+hw.sensor.hinge.defaults=180"
+  screenSize="2106x2106"
+elif [[ $IS_FOLDABLE_4_3 -eq 1 ]]; then
+  # The hinge angle boots it unfolded (180) or folded (0), folded it shows the 10:16 outer display
+  deviceName="foldable_4_3"
+  lcd="hw.lcd.density=420
+hw.lcd.width=2688
+hw.lcd.height=2016
+hw.displayRegion.0.1.width=1260
+hw.displayRegion.0.1.height=2016
+hw.displayRegion.0.1.xOffset=0
+hw.displayRegion.0.1.yOffset=0
+hw.sensor.hinge.areas=1344-0-0-2016
+hw.sensor.hinge.defaults=$HINGE_ANGLE"
+  screenSize="2688x2016"
+fi
+
+if [[ $IS_FOLDABLE_1_1 -eq 1 || $IS_FOLDABLE_4_3 -eq 1 ]]; then
+  lcd="$lcd
+hw.keyboard.lid=yes
+hw.sensor.hinge=yes
+hw.sensor.hinge.count=1
+hw.sensor.hinge.ranges=0-180
+hw.sensor.hinge.sub_type=0
+hw.sensor.hinge.type=1
+hw.sensor.hinge_angles_posture_definitions=0-30, 30-150, 150-180
+hw.sensor.posture_list=1, 2, 3"
 fi
 
 cfg="AvdId=$name
@@ -168,7 +215,7 @@ hw.cpu.ncore=4
 hw.dPad=no
 hw.device.hash2=MD5:fd01af33f0c601eb671ec483a68b1b00
 hw.device.manufacturer=Google
-hw.device.name=pixel_9_pro
+hw.device.name=$deviceName
 hw.gps=yes
 hw.gpu.enabled=yes
 hw.gpu.mode=host

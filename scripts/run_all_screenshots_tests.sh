@@ -27,6 +27,12 @@ ORIENTATIONS=(
   -landscape
 )
 
+FOLDABLE_DEVICES=(
+  "-foldable-1-1 -portrait"
+  "-foldable-4-3 -landscape"
+  "-foldable-4-3-folded -portrait"
+)
+
 pushd ..
 
 screenshotsDir="screenshots"
@@ -48,5 +54,18 @@ for device in "${DEVICE_TYPES[@]}"; do
 
       ./run_specific_screenshots_tests.sh "$screenshotsDir" "$device" "$mode" "$orientation"
     done
+  done
+done
+
+for foldableDevice in "${FOLDABLE_DEVICES[@]}"; do
+  device="${foldableDevice% *}"
+  orientation="${foldableDevice#* }"
+
+  for mode in "${MODES[@]}"; do
+    echo "#############################"
+    echo "## Urgat - Running screenshots tests $device $mode $orientation"
+    echo "#############################"
+
+    ./run_specific_screenshots_tests.sh "$screenshotsDir" "$device" "$mode" "$orientation"
   done
 done

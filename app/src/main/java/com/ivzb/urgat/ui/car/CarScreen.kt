@@ -11,7 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
@@ -102,7 +102,7 @@ fun CarScreen(
     modifier: Modifier = Modifier,
 ) {
 
-    var isSearchFocused by remember { mutableStateOf(false) }
+    var isSearchFocused by rememberSaveable { mutableStateOf(false) }
 
     NavigationPagerScreen(
         uiState = uiState,

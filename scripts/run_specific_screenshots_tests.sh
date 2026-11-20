@@ -20,7 +20,7 @@ usage()
 {
 cat << EOF
 usage:
-    $0 <output dir> -phone/-tablet7/-tablet10 -light-mode/-dark-mode -portrait/-landscape
+    $0 <output dir> -phone/-tablet7/-tablet10/-foldable-1-1/-foldable-4-3/-foldable-4-3-folded -light-mode/-dark-mode -portrait/-landscape
 EOF
 }
 
@@ -34,7 +34,8 @@ getScreenshotsDir() {
 }
 
 getDevice() {
-  if [[ "$2" = "-phone" || "$2" = "-tablet7" || "$2" = "-tablet10" ]]; then
+  if [[ "$2" = "-phone" || "$2" = "-tablet7" || "$2" = "-tablet10" ||
+        "$2" = "-foldable-1-1" || "$2" = "-foldable-4-3" || "$2" = "-foldable-4-3-folded" ]]; then
     device="$2"
   else
     usage
