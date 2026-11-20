@@ -1,3 +1,8 @@
+## Release notes 26.11.16
+
+Improved:
+- Urgat now looks great on foldables and large screens, adapting smoothly as you fold, unfold, rotate or resize without losing your place.
+
 ## Release notes 26.11.15
 
 Improved:
