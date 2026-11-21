@@ -119,8 +119,7 @@
 - add support for btc wallet watchlist
 - inspect the UI thread for janky frames
 - add small chart UI to the watchlist widget next to each item
-- can the build process be improved by parallelism
-- add foldable support according to https://developer.android.com/blog/posts/elevating-game-quality-foldables-large-screens-google-play
 - use health connect api for the wellbeing tab https://developer.android.com/health-and-fitness/health-connect/get-started
 - split the finance screen in 2 columns when screen is large or unfolded
 - publish foldable screenshots to play store once there is support in the API. While Google added foldable screenshot support to the Google Play Console UI on November 18, 2026, the REST API has not been updated to include a foldable asset type. Current API Status: Supported imageType Enums: According to the live androidpublisher v3 discovery document (revision 20261119) and the Google Play Developer API AppImageType Reference, edits.images.upload only accepts:
+- is it possible to convert the release shell scripts to gradle tasks?

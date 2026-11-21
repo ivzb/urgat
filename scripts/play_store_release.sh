@@ -36,24 +36,26 @@ if [ "$FLAG" != "" ] && [ "$FLAG" != "-skip-screenshots" ] && [ "$FLAG" != "--ss
 fi
 
 ##
-# Run lint check
+# Update build.gradle app version
+# (before building, so the App Bundle below is built with the new version)
 ##
-./run_lint.sh
+VERSION_NAME=$VERSION
+VERSION_CODE=$(echo "$VERSION" | tr '.' '_')
+APP_GRADLE=../app/build.gradle.kts
+
+sed -i "s/versionCode = .*/versionCode = ${VERSION_CODE}/" "$APP_GRADLE"
+sed -i "s/versionName = .*/versionName = \"${VERSION_NAME}\"/" "$APP_GRADLE"
 
 ##
-# Run ktlint check
+# Run lint, ktlint, detekt, unit tests and build the signed App Bundle
+# A single Gradle invocation runs independent tasks in parallel, so R8 shrinks the release build while the checks run.
+# --continue reports failures from all checks, not only the first one.
 ##
-./run_ktlint.sh
+pushd ..
 
-##
-# Run detekt check
-##
-./run_detekt.sh
+./gradlew clean lintRelease ktlintCheck detekt testDebugUnitTest bundleRelease --continue
 
-##
-# Run unit tests
-##
-./run_unit_tests.sh
+popd
 
 ##
 # Run ui tests
@@ -86,25 +88,14 @@ mv "$tmpfile" ../RELEASE_NOTES.md
 pushd ..
 
 ##
-# Update build.gradle app version
+# Copy the signed App Bundle
 ##
-VERSION_NAME=$VERSION
-VERSION_CODE=$(echo "$VERSION" | tr '.' '_')
-APP_GRADLE=app/build.gradle.kts
-
-sed -i "s/versionCode = .*/versionCode = ${VERSION_CODE}/" "$APP_GRADLE"
-sed -i "s/versionName = .*/versionName = \"${VERSION_NAME}\"/" "$APP_GRADLE"
-
 APP_BUNDLE=/tmp/app-release.aab
 
 if [[ -f "$APP_BUNDLE" ]]; then
   rm -r $APP_BUNDLE
 fi
 
-##
-# Build signed App Bundle
-##
-./gradlew clean bundleRelease
 cp app/build/outputs/bundle/release/app-release.aab $APP_BUNDLE
 
 ##
