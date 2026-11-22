@@ -1,3 +1,8 @@
+## Release notes 26.11.17
+
+Improved:
+- Finance charts now sit next to their lists on large screens so you can see your breakdown and details at a glance.
+
 ## Release notes 26.11.16
 
 Improved:
