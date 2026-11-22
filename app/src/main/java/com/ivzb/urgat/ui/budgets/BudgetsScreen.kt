@@ -182,7 +182,7 @@ fun TransactionsPage(
 
         items(
             items = budgets,
-            key = { budget -> budget.date },
+            key = { budget -> budget.id },
         ) { budget ->
 
             BudgetItem(
