@@ -1,27 +1,18 @@
 package com.ivzb.urgat.ui.savings
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ivzb.urgat.R
 import com.ivzb.urgat.data.saving.Saving
@@ -30,6 +21,7 @@ import com.ivzb.urgat.domain.saving.GroupedSavingCategories
 import com.ivzb.urgat.ui.components.ChartListLayout
 import com.ivzb.urgat.ui.components.EmptyState
 import com.ivzb.urgat.ui.components.FilteringUiInfo
+import com.ivzb.urgat.ui.components.GroupedPager
 import com.ivzb.urgat.ui.components.ListItem
 import com.ivzb.urgat.ui.components.charts.PieChart
 import com.ivzb.urgat.ui.components.charts.PieChartItem
@@ -39,8 +31,6 @@ import com.ivzb.urgat.util.isFirst
 import com.ivzb.urgat.util.isLast
 import com.ivzb.urgat.util.paddingIf
 import com.ivzb.urgat.util.rememberLazyListStates
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
 
 @Composable
 internal fun GroupedCategoriesPage(
@@ -52,7 +42,6 @@ internal fun GroupedCategoriesPage(
     onResetFilters: () -> Unit,
     onListStateChanged: (LazyListState) -> Unit,
 ) {
-    val scope = rememberCoroutineScope()
     val pagerState = rememberPagerState { categories.size }
     val nestedListStates = rememberLazyListStates(categories.size)
 
@@ -64,72 +53,29 @@ internal fun GroupedCategoriesPage(
         return
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize(),
-    ) {
-        CategoriesTabRow(
-            categories = categories,
-            pagerState = pagerState,
-            scope = scope,
+    GroupedPager(
+        titles = categories.map { it.group },
+        pagerState = pagerState,
+    ) { pageIndex ->
+
+        val category = categories[pageIndex]
+
+        CategoriesPage(
+            group = category.group,
+            total = annotateSavingsTotals(category.total),
+
+            categories = category.items,
+            expandedCategoryIds = expandedCategoryIds,
+
+            filteringUiInfo = filteringUiInfo,
+            onResetFilters = onResetFilters,
+
+            onCategoryClick = onCategoryClick,
+            onSavingClick = onSavingClick,
+
+            listState = nestedListStates[pageIndex],
+            onListStateChanged = onListStateChanged,
         )
-
-        HorizontalPager(
-            state = pagerState,
-            userScrollEnabled = true,
-            modifier = Modifier
-                .fillMaxSize(),
-        ) { pageIndex ->
-
-            val category = categories[pageIndex]
-
-            CategoriesPage(
-                group = category.group,
-                total = annotateSavingsTotals(category.total),
-
-                categories = category.items,
-                expandedCategoryIds = expandedCategoryIds,
-
-                filteringUiInfo = filteringUiInfo,
-                onResetFilters = onResetFilters,
-
-                onCategoryClick = onCategoryClick,
-                onSavingClick = onSavingClick,
-
-                listState = nestedListStates[pageIndex],
-                onListStateChanged = onListStateChanged,
-            )
-        }
-    }
-}
-
-@Composable
-private fun CategoriesTabRow(
-    categories: List<GroupedSavingCategories>,
-    pagerState: PagerState,
-    scope: CoroutineScope,
-) {
-    PrimaryScrollableTabRow(
-        selectedTabIndex = pagerState.currentPage,
-        edgePadding = 0.dp,
-    ) {
-        categories.forEachIndexed { index, category ->
-            Tab(
-                text = {
-                    Text(
-                        text = category.group,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
-                selected = pagerState.currentPage == index,
-                onClick = {
-                    scope.launch {
-                        pagerState.animateScrollToPage(index)
-                    }
-                },
-            )
-        }
     }
 }
 
