@@ -1,11 +1,7 @@
 package com.ivzb.urgat.ui.investments
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.pager.HorizontalPager
@@ -19,7 +15,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
@@ -29,6 +24,7 @@ import com.ivzb.urgat.data.investment.Investment
 import com.ivzb.urgat.data.investment.InvestmentAverage
 import com.ivzb.urgat.data.investment.InvestmentCategory
 import com.ivzb.urgat.domain.investment.GroupedInvestmentCategories
+import com.ivzb.urgat.ui.components.ChartListLayout
 import com.ivzb.urgat.ui.components.EmptyState
 import com.ivzb.urgat.ui.components.FilteringUiInfo
 import com.ivzb.urgat.ui.components.ListItem
@@ -177,17 +173,8 @@ internal fun CategoriesPage(
 
     val averagePrefix = stringResource(R.string.average_monthly)
 
-    LazyColumn(
-        contentPadding = PaddingValues(
-            horizontal = dimensionResource(R.dimen.horizontal_margin),
-            vertical = dimensionResource(R.dimen.vertical_margin),
-        ),
-        state = listState,
-        modifier = Modifier
-            .fillMaxSize(),
-    ) {
-
-        item {
+    ChartListLayout(
+        chart = { modifier ->
             CategoriesChart(
                 group = group,
                 total = total,
@@ -197,15 +184,11 @@ internal fun CategoriesPage(
                 averagePrefix = averagePrefix,
                 selectedChartTitle = selectedChartTitle,
                 onSelectedChartTitleChanged = onSelectedChartTitleChanged,
+                modifier = modifier,
             )
-        }
-
-        item {
-            Spacer(
-                modifier = Modifier
-                    .height(dimensionResource(R.dimen.vertical_margin))
-            )
-        }
+        },
+        listState = listState,
+    ) {
 
         categoryItems(
             categories = categories,
@@ -226,6 +209,7 @@ private fun CategoriesChart(
     averagePrefix: String,
     selectedChartTitle: String?,
     onSelectedChartTitleChanged: (String?) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val lastExpandedName = expandedCategoryNames.lastOrNull()
     val expandedCategory = categories.firstOrNull { it.name == lastExpandedName }
@@ -272,6 +256,7 @@ private fun CategoriesChart(
         textStyle = MaterialTheme.typography.titleLarge,
         selectedTitle = selectedChartTitle,
         onSelectedTitleChanged = onSelectedChartTitleChanged,
+        modifier = modifier,
     )
 }
 

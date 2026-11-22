@@ -1,16 +1,15 @@
 package com.ivzb.urgat.ui.budgets
 
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import com.ivzb.urgat.R
 import com.ivzb.urgat.data.budget.GroupedBudget
+import com.ivzb.urgat.ui.components.ChartListLayout
 import com.ivzb.urgat.ui.components.ListItem
 import com.ivzb.urgat.ui.components.charts.PieChart
 import com.ivzb.urgat.ui.components.charts.PieChartItem
@@ -19,32 +18,33 @@ import com.ivzb.urgat.util.annotateExpenses
 import com.ivzb.urgat.util.annotateFinance
 import java.math.BigDecimal
 
-fun LazyListScope.budgetCategoryPage(
+@Composable
+internal fun BudgetCategoryPage(
     budget: GroupedBudget,
-    group: String? = null,
+    group: String?,
+    listState: LazyListState,
 ) {
 
-    item {
-        BudgetCategoryChart(
-            budget = budget,
-            group = group,
-        )
-    }
+    ChartListLayout(
+        chart = { modifier ->
+            BudgetCategoryChart(
+                budget = budget,
+                group = group,
+                modifier = modifier,
+            )
+        },
+        listState = listState,
+    ) {
 
-    item {
-        Spacer(
-            modifier = Modifier
-                .height(dimensionResource(R.dimen.vertical_margin))
-        )
+        budgetCategoryItems(budget)
     }
-
-    budgetCategoryItems(budget)
 }
 
 @Composable
 private fun BudgetCategoryChart(
     budget: GroupedBudget,
     group: String?,
+    modifier: Modifier = Modifier,
 ) {
     val data = buildList {
         add(
@@ -99,6 +99,7 @@ private fun BudgetCategoryChart(
         data = data,
         defaultText = defaultText,
         textStyle = MaterialTheme.typography.titleLarge,
+        modifier = modifier,
     )
 }
 

@@ -298,18 +298,11 @@ fun CategoriesPage(
         return
     }
 
-    LazyColumn(
-        contentPadding = PaddingValues(
-            horizontal = dimensionResource(R.dimen.horizontal_margin),
-            vertical = dimensionResource(R.dimen.vertical_margin),
-        ),
-        state = listState,
-        modifier = Modifier
-            .fillMaxSize(),
-    ) {
-
-        budgetCategoryPage(budget, group)
-    }
+    BudgetCategoryPage(
+        budget = budget,
+        group = group,
+        listState = listState,
+    )
 }
 
 @Composable

@@ -1,13 +1,9 @@
 package com.ivzb.urgat.ui.trades
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -31,6 +27,7 @@ import com.ivzb.urgat.R
 import com.ivzb.urgat.data.trade.Trade
 import com.ivzb.urgat.data.trade.TradeCategory
 import com.ivzb.urgat.domain.trades.GroupedTradeCategories
+import com.ivzb.urgat.ui.components.ChartListLayout
 import com.ivzb.urgat.ui.components.EmptyState
 import com.ivzb.urgat.ui.components.FilteringUiInfo
 import com.ivzb.urgat.ui.components.ListItem
@@ -166,30 +163,17 @@ internal fun CategoriesPage(
         return
     }
 
-    LazyColumn(
-        contentPadding = PaddingValues(
-            horizontal = dimensionResource(R.dimen.horizontal_margin),
-            vertical = dimensionResource(R.dimen.vertical_margin),
-        ),
-        state = listState,
-        modifier = Modifier
-            .fillMaxSize(),
-    ) {
-
-        item {
+    ChartListLayout(
+        chart = { modifier ->
             CategoriesChart(
                 group = group,
                 total = total,
                 categories = categories,
+                modifier = modifier,
             )
-        }
-
-        item {
-            Spacer(
-                modifier = Modifier
-                    .height(dimensionResource(R.dimen.vertical_margin))
-            )
-        }
+        },
+        listState = listState,
+    ) {
 
         categoryItems(
             categories = categories,
@@ -205,6 +189,7 @@ private fun CategoriesChart(
     group: String,
     total: AnnotatedString?,
     categories: List<TradeCategory>,
+    modifier: Modifier = Modifier,
 ) {
     val data = categories.map {
         PieChartItem(
@@ -219,6 +204,7 @@ private fun CategoriesChart(
         data = data,
         defaultText = defaultText,
         textStyle = MaterialTheme.typography.titleLarge,
+        modifier = modifier,
     )
 }
 

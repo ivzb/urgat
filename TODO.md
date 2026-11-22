@@ -2,7 +2,6 @@
 - make proper urgat CLI with multiple commands instead of having multiple scripts
 - consider extracting a framework
 - setup github build pipeline
-- consider having sample use case for each entity and use appropriate one in each main view model
 - write UI tests
 - consider making generic add/edit screen with forms abstraction
 - make add/edit screens generic
@@ -13,7 +12,6 @@
 - show user message when clear todos button is clicked - and tell how many todos were cleared
 - combine investment category items with the same name into single item with multiple rows
 - change add note icon
-- change investment cost to market price
 - add optional fee to investment
 - add checkbox which file to be imported/exported
 - move the exclude from analytics checkbox to preview screen
@@ -120,6 +118,4 @@
 - inspect the UI thread for janky frames
 - add small chart UI to the watchlist widget next to each item
 - use health connect api for the wellbeing tab https://developer.android.com/health-and-fitness/health-connect/get-started
-- split the finance screen in 2 columns when screen is large or unfolded
 - publish foldable screenshots to play store once there is support in the API. While Google added foldable screenshot support to the Google Play Console UI on November 18, 2026, the REST API has not been updated to include a foldable asset type. Current API Status: Supported imageType Enums: According to the live androidpublisher v3 discovery document (revision 20261119) and the Google Play Developer API AppImageType Reference, edits.images.upload only accepts:
-- is it possible to convert the release shell scripts to gradle tasks?

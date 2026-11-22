@@ -24,6 +24,8 @@ import com.ivzb.urgat.navigation.Navigator
 import com.ivzb.urgat.ui.budgets.BudgetsFilteringUiInfo
 import com.ivzb.urgat.ui.budgets.BudgetsUiState
 import com.ivzb.urgat.ui.components.AllDevicesPreview
+import com.ivzb.urgat.ui.components.FoldablePreviewFolded
+import com.ivzb.urgat.ui.components.FoldablePreviewUnfolded
 import com.ivzb.urgat.ui.components.MoreMenu
 import com.ivzb.urgat.ui.components.Page
 import com.ivzb.urgat.ui.components.screens.NavigationPagerScreen
@@ -606,6 +608,8 @@ private fun FinanceScreenBudgetsTransactionsPreview() {
 }
 
 @AllDevicesPreview
+@FoldablePreviewUnfolded
+@FoldablePreviewFolded
 @Composable
 private fun FinanceScreenReportPreview() {
     FinanceScreenPreview(initialPage = 5)
