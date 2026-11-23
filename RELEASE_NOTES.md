@@ -1,3 +1,7 @@
+## Release notes 26.11.18
+
+No release notes.
+
 ## Release notes 26.11.17
 
 Improved:
