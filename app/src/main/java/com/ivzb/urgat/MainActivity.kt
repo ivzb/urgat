@@ -13,7 +13,6 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.glance.appwidget.updateAll
 import com.ivzb.urgat.di.ApplicationScope
 import com.ivzb.urgat.navigation.UrgatNavGraph
-import com.ivzb.urgat.ui.components.HideStatusBarWhenHeightCompact
 import com.ivzb.urgat.ui.theme.UrgatTheme
 import com.ivzb.urgat.ui.widget.NetWorthWidget
 import dagger.hilt.android.AndroidEntryPoint
@@ -43,7 +42,6 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             UrgatTheme {
-                HideStatusBarWhenHeightCompact()
                 UrgatNavGraph()
             }
         }
