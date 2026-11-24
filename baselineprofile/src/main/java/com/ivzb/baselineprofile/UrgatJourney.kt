@@ -16,6 +16,16 @@ private const val TAB_FINANCE = "nav_finance"
 private const val TAB_CAR = "nav_car"
 private const val TAB_WELLBEING = "nav_wellbeing"
 
+private const val PAGER_SWIPES = 3
+private const val FLINGS_PER_DIRECTION = 2
+private const val FLING_STEPS = 8
+private const val PAGE_SWIPE_STEPS = 20
+
+private const val FLING_TOP_FRACTION = 0.3f
+private const val FLING_BOTTOM_FRACTION = 0.75f
+private const val PAGE_SWIPE_START_FRACTION = 0.9f
+private const val PAGE_SWIPE_END_FRACTION = 0.1f
+
 val targetAppId: String
     get() = InstrumentationRegistry.getArguments().getString("targetAppId")
         ?: throw IllegalStateException("targetAppId not passed as instrumentation runner arg")
@@ -29,14 +39,56 @@ fun MacrobenchmarkScope.grantNotificationPermission() {
 }
 
 fun MacrobenchmarkScope.happyPathJourney() {
-    startActivityAndWait()
-
-    awaitTab(TAB_LIBRARY)
-    awaitLoaded()
+    launchAndAwaitLoaded()
 
     openTab(TAB_FINANCE)
     openTab(TAB_CAR)
     openTab(TAB_WELLBEING)
+}
+
+fun MacrobenchmarkScope.launchAndAwaitLoaded() {
+    startActivityAndWait()
+
+    awaitTab(TAB_LIBRARY)
+    awaitLoaded()
+}
+
+fun MacrobenchmarkScope.scrollThroughTabsJourney() {
+    listOf(TAB_LIBRARY, TAB_FINANCE, TAB_CAR, TAB_WELLBEING).forEach { tab ->
+        openTab(tab)
+        scrollCurrentPage()
+
+        repeat(PAGER_SWIPES) {
+            swipeToNextPage()
+            scrollCurrentPage()
+        }
+    }
+}
+
+private fun MacrobenchmarkScope.scrollCurrentPage() {
+    val x = device.displayWidth / 2
+    val top = (device.displayHeight * FLING_TOP_FRACTION).toInt()
+    val bottom = (device.displayHeight * FLING_BOTTOM_FRACTION).toInt()
+
+    repeat(FLINGS_PER_DIRECTION) {
+        device.swipe(x, bottom, x, top, FLING_STEPS)
+        device.waitForIdle()
+    }
+
+    repeat(FLINGS_PER_DIRECTION) {
+        device.swipe(x, top, x, bottom, FLING_STEPS)
+        device.waitForIdle()
+    }
+}
+
+private fun MacrobenchmarkScope.swipeToNextPage() {
+    val y = device.displayHeight / 2
+    val startX = (device.displayWidth * PAGE_SWIPE_START_FRACTION).toInt()
+    val endX = (device.displayWidth * PAGE_SWIPE_END_FRACTION).toInt()
+
+    device.swipe(startX, y, endX, y, PAGE_SWIPE_STEPS)
+    device.waitForIdle()
+    awaitLoaded()
 }
 
 private fun MacrobenchmarkScope.openTab(tab: String) {
