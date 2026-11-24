@@ -36,7 +36,7 @@ class DefaultSampleUseCase @Inject constructor(
 ): SampleUseCase {
 
     override suspend operator fun invoke() {
-        if (!BuildConfig.DEBUG) {
+        if (!BuildConfig.SAMPLE_DATA_ENABLED) {
             return
         }
 

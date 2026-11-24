@@ -31,6 +31,7 @@ class FrameTimingBenchmarks {
                 pressHome()
                 grantNotificationPermission()
                 launchAndAwaitLoaded()
+                seedSampleDataIfEmpty()
             },
             measureBlock = {
                 scrollThroughTabsJourney()

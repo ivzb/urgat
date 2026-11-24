@@ -24,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -47,7 +48,9 @@ fun EmptyStateCard(
     ElevatedCard(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = dimensionResource(R.dimen.card_min_height)),
+            .heightIn(min = dimensionResource(R.dimen.card_min_height))
+            // Lets the :baselineprofile generator detect an empty database and seed sample data.
+            .testTag("empty_state"),
         shape = MaterialTheme.shapes.medium,
         elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.card_elevation)),
     ) {

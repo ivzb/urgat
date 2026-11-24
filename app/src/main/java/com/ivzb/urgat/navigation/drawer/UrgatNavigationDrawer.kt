@@ -21,7 +21,7 @@ val URGAT_NAVIGATION_DRAWER = listOfNotNull(
                 route = SampleRoute,
             )
         )
-    ).takeIf { BuildConfig.DEBUG },
+    ).takeIf { BuildConfig.SAMPLE_DATA_ENABLED },
 
     UrgatNavigationDrawerSection(
         titleResId = R.string.data,

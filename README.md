@@ -123,6 +123,26 @@ Use the following command to generate screenshots for app release to Google Play
 ./play_store_screenshots.sh
 ```
 
+### Generate baseline profile
+Regenerate the baseline profile before every release (`play_store_release.sh` does it automatically), so new and
+changed code is AOT-compiled instead of JIT-compiled during startup and scrolling. Requires a connected device or a
+running emulator and takes ~20 minutes:
+
+```bash
+./gradlew :app:generateReleaseBaselineProfile
+```
+
+The generator (`baselineprofile/.../BaselineProfileGenerator.kt`) seeds sample data and scrolls and swipes through
+every tab. Commit the output in `app/src/release/generated/baselineProfiles/`.
+
+Measure frame timing (jank) of the release build with the generated profile:
+
+```bash
+./gradlew :baselineprofile:connectedBenchmarkReleaseAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.ivzb.baselineprofile.FrameTimingBenchmarks
+```
+
+Add `-Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=EMULATOR` when running on an emulator.
+
 ### Generate Play Store release notes
 Use the following command to generate release notes for app release to Google Play store.
 `./play_store_release_notes.sh` script accepts two arguments: start and end git tags.

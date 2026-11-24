@@ -25,4 +25,22 @@ class BaselineProfileGenerator {
             happyPathJourney()
         }
     }
+
+    /**
+     * Covers scrolling and paging through every tab with sample data, so list items, pages and charts are AOT-compiled.
+     * Not part of the startup profile, to keep startup dex layout focused on startup code.
+     */
+    @Test
+    fun generateScrollThroughTabs() {
+        rule.collect(
+            packageName = targetAppId,
+            includeInStartupProfile = false
+        ) {
+            pressHome()
+            grantNotificationPermission()
+            launchAndAwaitLoaded()
+            seedSampleDataIfEmpty()
+            scrollThroughTabsJourney()
+        }
+    }
 }

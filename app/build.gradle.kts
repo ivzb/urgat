@@ -40,6 +40,9 @@ android {
 
         // screenshot tests
         testInstrumentationRunnerArguments["useTestStorageService"] = "true"
+
+        // Enables the "Sample data" screen. Overridden below for debug and the baseline profile / benchmark builds.
+        buildConfigField("boolean", "SAMPLE_DATA_ENABLED", "false")
     }
 
     signingConfigs {
@@ -68,6 +71,7 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             isMinifyEnabled = false
+            buildConfigField("boolean", "SAMPLE_DATA_ENABLED", "true")
         }
     }
 
@@ -101,6 +105,21 @@ android {
 
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
+}
+
+// The baseline profile generator and benchmarks seed data through the "Sample data" screen, so it is enabled in the
+// build types created by the baselineprofile plugin (but not in the production release build).
+val sampleDataBuildTypes = setOf("nonMinifiedRelease", "benchmarkRelease")
+
+androidComponents {
+    onVariants { variant ->
+        if (variant.buildType in sampleDataBuildTypes) {
+            variant.buildConfigFields?.put(
+                "SAMPLE_DATA_ENABLED",
+                com.android.build.api.variant.BuildConfigField("boolean", "true", null)
+            )
+        }
+    }
 }
 
 dependencies {

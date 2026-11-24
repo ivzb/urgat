@@ -38,8 +38,14 @@ blocked.
 - Across the 5 benchmark iterations, **189 unique app methods were JIT-compiled (1.18 s of JIT time); 188 of them are
   not in the shipped profile.** Until JIT finishes, those methods run interpreted on the main thread.
 - The profile is also stale: 28 commits touched `app/src/main/java` since it was generated.
-- **Fix:** extend the generator to seed data and run `scrollThroughTabsJourney()` (scroll + page swipes on every tab),
-  then regenerate with `./gradlew :app:generateReleaseBaselineProfile` and commit. Regenerate before releases.
+- **Fix (applied):** `BaselineProfileGenerator.generateScrollThroughTabs` seeds sample data (via the "Sample data" drawer
+  screen, enabled in `nonMinifiedRelease`/`benchmarkRelease` through `BuildConfig.SAMPLE_DATA_ENABLED`) and runs
+  `scrollThroughTabsJourney()`. The regenerated profile lives in `app/src/release/generated/baselineProfiles/` and
+  has **7,244 app rules** (was 58); the stale `app/src/main/baseline-prof.txt` was removed. `play_store_release.sh`
+  regenerates it before every release.
+- **Result:** JIT-compiled app methods per benchmark iteration dropped from ~189 to 1–10. Frame percentiles stayed
+  about the same (CPU P50 15 ms / P90 30 ms / P99 57 ms), so the remaining jank comes from causes 2–5. (The re-run
+  used the generator's sample data, which is smaller than the 10x data of the first run.)
 
 ### 2. Tab switch composes the whole screen in a single frame
 
@@ -89,6 +95,14 @@ blocked.
 - First open of the Finance tab: `financeEntry` (`FinanceEntry.kt:27`) ~40 ms exclusive (ViewModel/screen setup).
 
 ## Reproducing
+
+Quick run (seeds the generator's sample data automatically; Gradle reinstalls the app):
+
+```
+./gradlew :baselineprofile:connectedBenchmarkReleaseAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.ivzb.baselineprofile.FrameTimingBenchmarks -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=EMULATOR
+```
+
+With a larger, custom data set:
 
 1. Boot a `google_apis` emulator (or connect a rooted/physical device) and `adb root`.
 2. Build and install: `./gradlew :app:assembleDebug :app:assembleBenchmarkRelease :baselineprofile:assembleBenchmarkRelease`,
