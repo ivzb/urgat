@@ -38,8 +38,8 @@ blocked.
 - Across the 5 benchmark iterations, **189 unique app methods were JIT-compiled (1.18 s of JIT time); 188 of them are
   not in the shipped profile.** Until JIT finishes, those methods run interpreted on the main thread.
 - The profile is also stale: 28 commits touched `app/src/main/java` since it was generated.
-- **Fix (applied):** `BaselineProfileGenerator.generateScrollThroughTabs` seeds sample data (via the "Sample data" drawer
-  screen, enabled in `nonMinifiedRelease`/`benchmarkRelease` through `BuildConfig.SAMPLE_DATA_ENABLED`) and runs
+- **Fix (applied):** `BaselineProfileGenerator.generateScrollThroughTabs` seeds sample data (via
+  `SeedSampleDataReceiver`, which only exists in the `nonMinifiedRelease`/`benchmarkRelease` builds) and runs
   `scrollThroughTabsJourney()`. The regenerated profile lives in `app/src/release/generated/baselineProfiles/` and
   has **7,244 app rules** (was 58); the stale `app/src/main/baseline-prof.txt` was removed. `play_store_release.sh`
   regenerates it before every release.

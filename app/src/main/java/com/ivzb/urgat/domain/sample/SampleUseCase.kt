@@ -1,6 +1,5 @@
 package com.ivzb.urgat.domain.sample
 
-import com.ivzb.urgat.BuildConfig
 import com.ivzb.urgat.data.source.sample.SampleData
 import com.ivzb.urgat.domain.budget.CreateBudgetUseCase
 import com.ivzb.urgat.domain.carMaintenance.CreateCarMaintenanceUseCase
@@ -36,10 +35,6 @@ class DefaultSampleUseCase @Inject constructor(
 ): SampleUseCase {
 
     override suspend operator fun invoke() {
-        if (!BuildConfig.SAMPLE_DATA_ENABLED) {
-            return
-        }
-
         createLibrarySamples()
         createFinanceSamples()
         createCarSamples()

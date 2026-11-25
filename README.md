@@ -69,6 +69,8 @@ Use the following command to publish app bundle to Google Play store:
 ```bash
 ./play_store_release.sh 25.12.0
 ./play_store_release.sh 25.12.0 -skip-screenshots
+./play_store_release.sh 25.12.0 -sbp
+./play_store_release.sh 25.12.0 --ss --skip-baseline-profile
 ````
 
 ### Run ktlint:
@@ -124,9 +126,15 @@ Use the following command to generate screenshots for app release to Google Play
 ```
 
 ### Generate baseline profile
-Regenerate the baseline profile before every release (`play_store_release.sh` does it automatically), so new and
-changed code is AOT-compiled instead of JIT-compiled during startup and scrolling. Requires a connected device or a
-running emulator and takes ~20 minutes:
+Regenerate the baseline profile before every release (`play_store_release.sh` does it automatically unless
+`-sbp` / `--skip-baseline-profile` is passed), so new and changed code is AOT-compiled instead of JIT-compiled during
+startup and scrolling. The script starts a phone emulator, generates the profile and closes the emulator (~20 minutes):
+
+```bash
+./generate_baseline_profile.sh
+```
+
+Or, with an already connected device / running emulator:
 
 ```bash
 ./gradlew :app:generateReleaseBaselineProfile
@@ -134,6 +142,10 @@ running emulator and takes ~20 minutes:
 
 The generator (`baselineprofile/.../BaselineProfileGenerator.kt`) seeds sample data and scrolls and swipes through
 every tab. Commit the output in `app/src/release/generated/baselineProfiles/`.
+
+`generate_baseline_profile.sh` then runs `./verify_baseline_profile.sh`, which fails when the profiles weren't updated,
+cover fewer than 5,000 app rules (a journey stopped covering the app), or another profile file (e.g. a stale
+`app/src/main/baseline-prof.txt`) would be merged into the release build. Run it manually after generating with Gradle.
 
 Measure frame timing (jank) of the release build with the generated profile:
 

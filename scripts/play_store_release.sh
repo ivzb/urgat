@@ -6,7 +6,7 @@ usage()
 {
 cat << EOF
 usage:
-    $0 <version> [-skip-screenshots | --ss]
+    $0 <version> [-skip-screenshots | --ss] [-skip-baseline-profile | -sbp | --skip-baseline-profile]
 
     Latest git tag: $(git describe --tags --abbrev=0)
 EOF
@@ -28,12 +28,26 @@ if [[ $# -lt 1 ]]; then
 fi
 
 VERSION="$1"
-FLAG="$2"
+shift
 
-if [ "$FLAG" != "" ] && [ "$FLAG" != "-skip-screenshots" ] && [ "$FLAG" != "--ss" ]; then
-    usage
-    exit 1
-fi
+# Forwarded to play_store_publish.sh, which skips uploading screenshots when it is set
+FLAG=""
+SKIP_BASELINE_PROFILE=false
+
+for arg in "$@"; do
+    case "$arg" in
+        -skip-screenshots | --ss)
+            FLAG="$arg"
+            ;;
+        -skip-baseline-profile | -sbp | --skip-baseline-profile)
+            SKIP_BASELINE_PROFILE=true
+            ;;
+        *)
+            usage
+            exit 1
+            ;;
+    esac
+done
 
 ##
 # Update build.gradle app version
@@ -47,14 +61,15 @@ sed -i "s/versionCode = .*/versionCode = ${VERSION_CODE}/" "$APP_GRADLE"
 sed -i "s/versionName = .*/versionName = \"${VERSION_NAME}\"/" "$APP_GRADLE"
 
 ##
-# Regenerate the baseline profile (requires a connected device / running emulator)
+# Regenerate the baseline profile on an emulator
 # (before building, so the App Bundle below is built with a profile matching the current code)
 ##
-pushd ..
+if [[ "$SKIP_BASELINE_PROFILE" != true ]]; then
+  ./generate_baseline_profile.sh
+fi
 
-./gradlew :app:generateReleaseBaselineProfile
-
-popd
+# Make sure the profile that goes into the App Bundle is usable (also when the generation was skipped)
+./verify_baseline_profile.sh
 
 ##
 # Run lint, ktlint, detekt, unit tests and build the signed App Bundle

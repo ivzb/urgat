@@ -49,7 +49,6 @@ fun EmptyStateCard(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = dimensionResource(R.dimen.card_min_height))
-            // Lets the :baselineprofile generator detect an empty database and seed sample data.
             .testTag("empty_state"),
         shape = MaterialTheme.shapes.medium,
         elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.card_elevation)),

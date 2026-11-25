@@ -4,20 +4,18 @@ import android.os.Build
 import androidx.benchmark.macro.MacrobenchmarkScope
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
-import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 
 private const val UI_TIMEOUT_MS = 10_000L
-private const val SEED_TIMEOUT_MS = 60_000L
 
 private const val LOADING = "loading"
 private const val EMPTY_STATE = "empty_state"
 
-private const val MENU = "Menu"
-private const val SAMPLE_DATA = "Sample data"
-private const val ADD_SAMPLE_DATA = "Add sample data"
-private const val SAMPLE_DATA_ADDED = "Sample data was added."
+private const val SEED_RECEIVER = "com.ivzb.urgat.sample.SeedSampleDataReceiver"
+
+// Activity.RESULT_OK
+private const val SEED_RESULT_OK = -1
 
 private const val TAB_LIBRARY = "nav_library"
 private const val TAB_FINANCE = "nav_finance"
@@ -62,35 +60,26 @@ fun MacrobenchmarkScope.launchAndAwaitLoaded() {
 }
 
 /**
- * Adds the app's sample data through the "Sample data" drawer screen when the database is empty, so that lists, pages
- * and charts have content to render. Requires a build with `BuildConfig.SAMPLE_DATA_ENABLED`
- * (`nonMinifiedRelease` / `benchmarkRelease`). Must be called while the Library tab is shown.
+ * Adds the app's sample data through `SeedSampleDataReceiver` when the database is empty, so that lists, pages and charts
+ * have content to render. The receiver only exists in the `nonMinifiedRelease` / `benchmarkRelease` builds.
+ * Must be called while the Library tab is shown.
  */
 fun MacrobenchmarkScope.seedSampleDataIfEmpty() {
     if (!device.hasObject(By.res(EMPTY_STATE))) {
         return
     }
 
-    awaitObject(By.desc(MENU)).click()
-    awaitObject(By.text(SAMPLE_DATA)).click()
-    awaitObject(By.text(ADD_SAMPLE_DATA)).click()
+    // `am broadcast` waits until the receiver finishes adding the data
+    val output = device.executeShellCommand("am broadcast -n $targetAppId/$SEED_RECEIVER")
 
-    if (!device.wait(Until.hasObject(By.text(SAMPLE_DATA_ADDED)), SEED_TIMEOUT_MS)) {
-        throw AssertionError("Sample data not added after ${SEED_TIMEOUT_MS}ms")
+    if (!output.contains("result=$SEED_RESULT_OK")) {
+        throw AssertionError("Seeding sample data failed: $output")
     }
-
-    device.pressBack()
-    awaitTab(TAB_LIBRARY)
-    awaitLoaded()
 
     if (!device.wait(Until.gone(By.res(EMPTY_STATE)), UI_TIMEOUT_MS)) {
         throw AssertionError("Library still empty after adding sample data")
     }
 }
-
-private fun MacrobenchmarkScope.awaitObject(selector: BySelector): UiObject2 =
-    device.wait(Until.findObject(selector), UI_TIMEOUT_MS)
-        ?: throw AssertionError("$selector not found after ${UI_TIMEOUT_MS}ms")
 
 fun MacrobenchmarkScope.scrollThroughTabsJourney() {
     listOf(TAB_LIBRARY, TAB_FINANCE, TAB_CAR, TAB_WELLBEING).forEach { tab ->

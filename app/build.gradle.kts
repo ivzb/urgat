@@ -40,9 +40,6 @@ android {
 
         // screenshot tests
         testInstrumentationRunnerArguments["useTestStorageService"] = "true"
-
-        // Enables the "Sample data" screen. Overridden below for debug and the baseline profile / benchmark builds.
-        buildConfigField("boolean", "SAMPLE_DATA_ENABLED", "false")
     }
 
     signingConfigs {
@@ -71,7 +68,6 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             isMinifyEnabled = false
-            buildConfigField("boolean", "SAMPLE_DATA_ENABLED", "true")
         }
     }
 
@@ -107,17 +103,15 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
-// The baseline profile generator and benchmarks seed data through the "Sample data" screen, so it is enabled in the
-// build types created by the baselineprofile plugin (but not in the production release build).
+// The baseline profile generator and benchmarks seed sample data through SeedSampleDataReceiver, which is only added to
+// the build types created by the baselineprofile plugin (not to the production release build).
 val sampleDataBuildTypes = setOf("nonMinifiedRelease", "benchmarkRelease")
 
 androidComponents {
     onVariants { variant ->
         if (variant.buildType in sampleDataBuildTypes) {
-            variant.buildConfigFields?.put(
-                "SAMPLE_DATA_ENABLED",
-                com.android.build.api.variant.BuildConfigField("boolean", "true", null)
-            )
+            variant.sources.java?.addStaticSourceDirectory("src/sampleData/java")
+            variant.sources.manifests.addStaticManifestFile("src/sampleData/AndroidManifest.xml")
         }
     }
 }
