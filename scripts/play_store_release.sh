@@ -6,7 +6,7 @@ usage()
 {
 cat << EOF
 usage:
-    $0 <version> [-skip-screenshots | --ss] [-skip-baseline-profile | -sbp | --skip-baseline-profile]
+    $0 <version> [-skip-screenshots | --ss] [-skip-baseline-profile | --sbp] [-skip-journeys | --sj]
 
     Latest git tag: $(git describe --tags --abbrev=0)
 EOF
@@ -33,14 +33,18 @@ shift
 # Forwarded to play_store_publish.sh, which skips uploading screenshots when it is set
 FLAG=""
 SKIP_BASELINE_PROFILE=false
+SKIP_JOURNEYS=false
 
 for arg in "$@"; do
     case "$arg" in
         -skip-screenshots | --ss)
             FLAG="$arg"
             ;;
-        -skip-baseline-profile | -sbp | --skip-baseline-profile)
+        -skip-baseline-profile | --sbp)
             SKIP_BASELINE_PROFILE=true
+            ;;
+        -skip-journeys | --sj)
+            SKIP_JOURNEYS=true
             ;;
         *)
             usage
@@ -48,6 +52,10 @@ for arg in "$@"; do
             ;;
     esac
 done
+
+if [[ "$SKIP_JOURNEYS" != true ]]; then
+  ./run_journeys.sh -check-credentials
+fi
 
 ##
 # Update build.gradle app version
@@ -86,6 +94,13 @@ popd
 # Run ui tests
 ##
 ./run_ui_tests.sh
+
+##
+# Run journeys (AI end-to-end tests)
+##
+if [[ "$SKIP_JOURNEYS" != true ]]; then
+  ./run_journeys.sh
+fi
 
 ##
 # Generate play store screenshots
