@@ -118,4 +118,3 @@
 - inspect the UI thread for janky frames
 - use health connect api for the wellbeing tab https://developer.android.com/health-and-fitness/health-connect/get-started
 - publish foldable screenshots to play store once there is support in the API. While Google added foldable screenshot support to the Google Play Console UI on November 18, 2026, the REST API has not been updated to include a foldable asset type. Current API Status: Supported imageType Enums: According to the live androidpublisher v3 discovery document (revision 20261119) and the Google Play Developer API AppImageType Reference, edits.images.upload only accepts:
-- introduce jouneys for testing - https://developer.android.com/studio/gemini/journeys

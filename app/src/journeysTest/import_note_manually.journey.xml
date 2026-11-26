@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<journey name="Import a note manually">
+    <description>
+        Imports a note with the manual CSV import, verifies it appears in the Library and deletes it. Avoids the system folder picker so it runs without device file setup.
+    </description>
+    <actions>
+        <action>Tap the 'Menu' icon in the top left corner and tap 'Import' in the navigation drawer. The Import screen should open</action>
+        <action>Tap 'Enter data manually'. A row of tabs starting with 'Expenses' should appear</action>
+        <action>Tap the 'Notes' tab, scrolling the tab row horizontally if it is not visible. The page should describe the format with the fields id, content and createdAt</action>
+        <action>Type exactly ',Journey imported note,1767225600000' into the text field. The leading comma leaves the id empty so the app generates one</action>
+        <action>Tap 'Save'. The message 'Data was imported.' should appear</action>
+        <action>Tap the back arrow to leave the Import screen, tap 'Library' in the bottom navigation and then tap the 'Notes' tab</action>
+        <action>Verify the note 'Journey imported note' is visible in the Notes list, scrolling down if needed</action>
+        <action>Tap 'Journey imported note' to open the 'Edit Note' screen and tap the 'Delete' icon in the top app bar. The note should no longer be visible in the Notes list</action>
+    </actions>
+</journey>

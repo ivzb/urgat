@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<journey name="Budget lifecycle">
+    <description>
+        Creates a monthly budget, verifies it on the Budgets tab, edits it and deletes it. Creates its own data and removes it at the end.
+    </description>
+    <actions>
+        <action>Tap 'Finance' in the bottom navigation, then tap the 'Budgets' tab, scrolling the tab row horizontally if it is not visible</action>
+        <action>Tap the 'Add' floating action button. The 'Add Budget' screen should open</action>
+        <action>Without filling anything in, tap 'Save'. The message 'Please fill in all budget fields.' should appear and the 'Add Budget' screen should stay open</action>
+        <action>Type '3210' in the 'Income' field</action>
+        <action>Clear the 'Currency' field if needed and type 'EUR'</action>
+        <action>Type '1000' in the 'Bank start' field and leave 'Bank end (optional)' empty</action>
+        <action>Leave the date at its default value. If the date field is empty, tap it and confirm today's date in the date picker</action>
+        <action>Tap 'Save'. The app should return to the Budgets tab and a budget with an income of 3210 should be visible (it may be formatted with a thousands separator or decimals, for example 3,210.00), scrolling if needed</action>
+        <action>Tap the budget with an income of 3210. The 'Edit Budget' screen should open with an income of 3210 and a bank start of 1000 (values may be shown with decimals, for example 3210.0)</action>
+        <action>Replace the income with '3450' and tap 'Save'. The Budgets tab should show a budget with an income of 3450</action>
+        <action>Tap the budget with an income of 3450 to open the 'Edit Budget' screen</action>
+        <action>Tap the 'Delete' icon in the top app bar. The app should return to the Budgets tab and the budget with an income of 3450 should no longer be visible</action>
+    </actions>
+</journey>

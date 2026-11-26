@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<journey name="Expense lifecycle">
+    <description>
+        Creates an expense with all required fields, verifies validation, edits the amount and deletes it. Creates its own data and removes it at the end.
+    </description>
+    <actions>
+        <action>Tap 'Finance' in the bottom navigation and make sure the 'Expenses' tab is selected</action>
+        <action>Tap the 'Add' floating action button. The 'Add Expense' screen should open</action>
+        <action>Without filling anything in, tap 'Save'. The message 'Please fill in all expense fields.' should appear and the 'Add Expense' screen should stay open</action>
+        <action>Type 'Journey groceries' in the 'Expense' field</action>
+        <action>Type '42' in the 'Amount' field</action>
+        <action>Clear the 'Currency' field and type 'EUR'</action>
+        <action>Type 'Food' in the 'Category' field</action>
+        <action>Leave the date at its default value. If the date field is empty, tap it and confirm today's date in the date picker</action>
+        <action>Tap 'Save'. The app should return to the Expenses tab and an expense 'Journey groceries' with amount 42 should be visible, scrolling or expanding the 'Food' category if needed</action>
+        <action>Tap 'Journey groceries'. The 'Edit Expense' screen should open with Expense 'Journey groceries', an amount of 42 (it may be shown as 42.0), Currency 'EUR' and Category 'Food'</action>
+        <action>Replace the amount with '58' and tap 'Save'. The Expenses tab should show 'Journey groceries' with amount 58</action>
+        <action>Tap 'Journey groceries' to open the 'Edit Expense' screen</action>
+        <action>Tap the 'Delete' icon in the top app bar. The app should return to the Expenses tab and 'Journey groceries' should no longer be visible</action>
+    </actions>
+</journey>

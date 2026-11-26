@@ -118,6 +118,14 @@ Use the following command to run specific screenshot tests:
 ./run_specific_screenshots_tests.sh screenshots-dir -phone -light-mode -portrait -Pandroid.testInstrumentationRunnerArguments.class=com.ivzb.urgat.suites.PlayStoreScreenshotTestSuite
 ````
 
+### Run journeys (AI end-to-end tests):
+[Journeys](https://developer.android.com/studio/gemini/journeys) are natural-language end-to-end flows in `app/src/journeysTest/*.journey.xml`, executed by an AI agent on a device or emulator. They need no Gradle setup and complement, not replace, unit/ui/screenshot tests.
+
+- **Android Studio (Rabbit 3+)**: right-click a journey file or the `journeysTest` folder and select **Run Journey(s) with Agent**, or click **Run** in the journey editor.
+- **Command line**: install [Android CLI](https://developer.android.com/tools/agents/android-cli) (Windows: download and run `https://dl.google.com/android/cli/latest/windows_x86_64/install.cmd`; it installs `android.exe` to `%USERPROFILE%\AppData\AndroidCLI` and adds it to `PATH`), run `android init` to install the `android-cli` agent skill, start the emulator with `scripts/start_emulator.sh`, then ask your terminal agent to run the journeys in `app/src/journeysTest/`. The agent drives the app with `android layout`, `android screen capture` and `adb shell input`, and writes a Markdown report per journey.
+
+Each journey creates its own uniquely named (`Journey ...`) data and deletes it at the end. See `.skills/Journeys.md` for writing conventions.
+
 ### Generate Play Store screenshots
 Use the following command to generate screenshots for app release to Google Play store:
 

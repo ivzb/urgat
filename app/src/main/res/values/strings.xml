@@ -102,7 +102,7 @@
     <string name="no_investments_search_message">Tap “Reset filters” to reset to default.</string>
     <string name="no_weights">You have no weights</string>
     <string name="no_weights_label">See how your weight changes.</string>
-    <string name="no_weights_message">Tap "Track weight" to track your first one.</string>
+    <string name="no_weights_message">Tap "Add weight" to track your first one.</string>
     <string name="loading_weights">Loading weights</string>
     <string name="delete">Delete</string>
     <string name="something_went_wrong">Something went wrong.</string>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<journey name="Weight lifecycle">
+    <description>
+        Logs a weight entry on the Wellbeing screen, edits it and deletes it. Creates its own data and removes it at the end.
+    </description>
+    <actions>
+        <action>Tap 'Wellbeing' in the bottom navigation. The Wellbeing screen should open</action>
+        <action>Tap the 'Add' floating action button. The 'Add weight' screen should open</action>
+        <action>Without filling anything in, tap 'Save'. The message 'Please fill in weight.' should appear and the 'Add weight' screen should stay open</action>
+        <action>Type '72.4' in the 'Weight' field and leave the date at its default value. If the date field is empty, tap it and confirm today's date in the date picker</action>
+        <action>Tap 'Save'. The app should return to the Wellbeing screen and a weight entry of 72.4 should be visible, scrolling down if needed</action>
+        <action>Tap the 72.4 weight entry. The 'Edit weight' screen should open with the weight 72.4</action>
+        <action>Replace the weight with '71.9' and tap 'Save'. The Wellbeing screen should show a weight entry of 71.9 and no entry of 72.4</action>
+        <action>Tap the 71.9 weight entry to open the 'Edit weight' screen</action>
+        <action>Tap the 'Delete' icon in the top app bar. The app should return to the Wellbeing screen and the 71.9 weight entry should no longer be visible</action>
+    </actions>
+</journey>

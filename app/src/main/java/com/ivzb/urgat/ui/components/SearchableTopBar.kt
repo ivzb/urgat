@@ -1,6 +1,7 @@
 package com.ivzb.urgat.ui.components
 
 import android.os.Build
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Box
@@ -166,39 +167,29 @@ private fun SearchableTopBarSearchField(
         )
     }
 
-    // Sync local text field state when searchQuery changes externally (e.g. reset filters)
-    LaunchedEffect(searchQuery) {
-        if (searchQueryTextFieldValue.text != searchQuery) {
-            searchQueryTextFieldValue = TextFieldValue(
-                text = searchQuery,
-                selection = TextRange(searchQuery.length)
-            )
+    val onValueChange: (TextFieldValue) -> Unit = {
+        searchQueryTextFieldValue = it.copy(selection = TextRange(it.text.length))
+        onSearchQueryChanged(it.text)
+    }
 
-            // Close search bar when query is cleared externally
-            if (searchQuery.isEmpty()) {
-                onIsSearchingChanged(false)
-            }
+    // Only an external clear (e.g. reset filters) is synced: other searchQuery values are lagging echoes of typing
+    LaunchedEffect(searchQuery) {
+        if (isExternalSearchQueryClear(searchQuery, searchQueryTextFieldValue.text)) {
+            searchQueryTextFieldValue = TextFieldValue()
+            onIsSearchingChanged(false)
         }
+    }
+
+    BackHandler {
+        onIsSearchingChanged(false)
     }
 
     SearchTextField(
         value = searchQueryTextFieldValue,
-        onValueChange = {
-            searchQueryTextFieldValue = it.copy(
-                selection = TextRange(it.text.length)
-            )
-
-            onSearchQueryChanged(it.text)
-        },
+        onValueChange = onValueChange,
         trailingIcon = {
             if (searchQuery.isNotBlank()) {
-                IconButton(onClick = {
-                    searchQueryTextFieldValue = searchQueryTextFieldValue.copy(
-                        text = "",
-                        selection = TextRange(0)
-                    )
-                    onSearchQueryChanged("")
-                }) {
+                IconButton(onClick = { onValueChange(TextFieldValue()) }) {
                     Icon(
                         imageVector = Icons.Filled.Close,
                         contentDescription = stringResource(R.string.close)
@@ -211,6 +202,9 @@ private fun SearchableTopBarSearchField(
         focusRequester = focusRequester,
     )
 }
+
+internal fun isExternalSearchQueryClear(searchQuery: String, text: String): Boolean =
+    searchQuery.isEmpty() && text.isNotEmpty()
 
 @Composable
 private fun SearchTextField(
@@ -248,7 +242,7 @@ private fun SearchTextField(
             }) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.search)
+                    contentDescription = stringResource(R.string.menu_back)
                 )
             }
         },
