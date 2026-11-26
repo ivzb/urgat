@@ -4,8 +4,6 @@ import com.ivzb.urgat.data.base.BaseRepository
 import com.ivzb.urgat.util.Async
 import com.ivzb.urgat.util.Tracker
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flowOn
@@ -19,7 +17,6 @@ class ObserveUseCase<T, FilterType, SortType>(
     transform: ((List<T>) -> List<T>)? = null,
 ): DefaultObserveUseCase<T, FilterType, SortType>(repository, filter, sort, transform) {
 
-    @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
     operator fun invoke(
         searchQueryFlow: Flow<String>? = null,
         dateRangeFlow: Flow<LongRange>? = null,

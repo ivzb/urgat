@@ -20,7 +20,6 @@ import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -49,7 +48,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.ivzb.urgat.R
 import com.ivzb.urgat.ui.theme.UrgatTheme
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchableTopBar(
     isSearching: Boolean,
@@ -103,7 +101,6 @@ fun SearchableTopBar(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SearchableTopBarTitle(
     isSearching: Boolean,

@@ -3,14 +3,12 @@ package com.ivzb.urgat.data.car
 import com.ivzb.urgat.data.dataStore.FakePreferencesDataStore
 import com.ivzb.urgat.ui.fuelConsumption.FUEL_CONSUMPTION_FILTER_TYPE_ALL
 import com.ivzb.urgat.ui.fuelConsumption.FuelConsumptionSortType
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 
-@OptIn(ExperimentalCoroutinesApi::class)
 class DefaultCarRepositoryTest {
 
     private lateinit var dataStore: FakePreferencesDataStore

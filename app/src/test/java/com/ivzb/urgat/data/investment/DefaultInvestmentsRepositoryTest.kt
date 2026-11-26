@@ -3,7 +3,6 @@ package com.ivzb.urgat.data.investment
 import com.ivzb.urgat.data.base.BaseRepository.Companion.NO_DATE_RANGE
 import java.math.BigDecimal
 import kotlin.test.assertFailsWith
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -12,7 +11,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-@OptIn(ExperimentalCoroutinesApi::class)
 class DefaultInvestmentsRepositoryTest : DefaultInvestmentsRepositoryTestBase() {
 
     @Test

@@ -12,12 +12,10 @@ import com.ivzb.urgat.util.Async
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
 
-@OptIn(ExperimentalCoroutinesApi::class)
 class DefaultRefreshQuotesUseCaseTest {
 
     private lateinit var fakeForexRepository: FakeForexRepository

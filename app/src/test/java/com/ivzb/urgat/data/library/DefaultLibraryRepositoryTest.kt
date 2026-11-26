@@ -2,14 +2,12 @@ package com.ivzb.urgat.data.library
 
 import com.ivzb.urgat.data.dataStore.FakePreferencesDataStore
 import com.ivzb.urgat.ui.todos.TodosFilterType
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 
-@OptIn(ExperimentalCoroutinesApi::class)
 class DefaultLibraryRepositoryTest {
 
     private lateinit var dataStore: FakePreferencesDataStore
