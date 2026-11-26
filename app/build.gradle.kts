@@ -1,3 +1,4 @@
+import com.android.build.api.dsl.AgpTestSuiteInputParameters
 import java.io.FileInputStream
 import java.util.Properties
 
@@ -91,6 +92,23 @@ android {
 
     lint {
         warningsAsErrors = true
+    }
+
+    testOptions {
+        customSuites {
+            // Journeys (src/journeysTest/*.journey.xml) run from Android Studio as an AGP test suite.
+            create("journeysTest") {
+                assets {}
+                targetVariants += "debug"
+                targets { create("default") }
+                useJunitEngine {
+                    inputs += AgpTestSuiteInputParameters.TESTED_APKS
+                    includeEngines += "journeys-test-engine"
+                    enginesDependencies.add(libs.journeys.junit.engine)
+                    enginesDependencies.add(libs.junit.platform.launcher)
+                }
+            }
+        }
     }
 
     sourceSets {

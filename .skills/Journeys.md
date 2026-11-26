@@ -6,7 +6,7 @@ Journeys are natural-language end-to-end tests run by an AI agent on a device or
 See https://developer.android.com/studio/gemini/journeys
 
 - Location: `app/src/journeysTest/<flow_name>.journey.xml` (snake_case file names).
-- No Gradle changes are needed (Android Studio Rabbit 3+ or Android CLI).
+- Android Studio Rabbit 3+ and Android CLI need no Gradle setup. Older Studio versions (Studio Labs) run them as the `journeysTest` AGP test suite in `app/build.gradle.kts` (debug variant).
 - Run from Android Studio (**Run Journey with Agent**) or via Android CLI with a terminal agent.
 
 ## File format
