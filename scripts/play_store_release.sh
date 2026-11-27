@@ -96,10 +96,10 @@ popd
 ./run_ui_tests.sh
 
 ##
-# Run journeys (AI end-to-end tests)
+# Run smoke journeys (AI end-to-end tests), the full suite is run on demand with ./run_journeys.sh
 ##
 if [[ "$SKIP_JOURNEYS" != true ]]; then
-  ./run_journeys.sh
+  ./run_journeys.sh -smoke
 fi
 
 ##

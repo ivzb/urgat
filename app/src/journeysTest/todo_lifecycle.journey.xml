@@ -1,17 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <journey name="Todo lifecycle">
     <description>
-        Creates a todo, completes it, edits its text and deletes it. Creates its own data and removes it at the end, so it works on an empty app and on an app with existing todos.
+        Creates an active and a completed todo, checks the Active, Completed and All filters, edits a todo and deletes both. Creates its own data and removes it at the end, so it works on an empty app and on an app with existing todos.
     </description>
     <actions>
-        <action>Make sure the 'Library' destination is selected in the bottom navigation and tap the 'Todos' tab</action>
-        <action>Tap the 'Add' floating action button. The 'Add Todo' screen should open</action>
-        <action>Type 'Journey buy milk' in the text field with the hint 'Enter your todo here.'</action>
-        <action>Tap 'Save'. The app should return to the Todos list and show a todo 'Journey buy milk' with an unchecked checkbox</action>
-        <action>Tap the checkbox next to 'Journey buy milk'. The checkbox should become checked</action>
-        <action>Tap the text 'Journey buy milk' to open it. The 'Edit Todo' screen should open with the text 'Journey buy milk'</action>
-        <action>Replace the text with 'Journey buy oat milk' and tap 'Save'. The Todos list should show 'Journey buy oat milk' and no longer show 'Journey buy milk'</action>
-        <action>Tap 'Journey buy oat milk' to open the 'Edit Todo' screen</action>
-        <action>Tap the 'Delete' icon in the top app bar. The app should return to the Todos list and 'Journey buy oat milk' should no longer be visible</action>
+        <action>If a system dialog asks to allow notifications, tap 'Allow'. Make sure the 'Library' destination is selected in the bottom navigation and tap the 'Todos' tab</action>
+        <action>Tap the 'Add' floating action button, type 'Journey buy milk' in the field with the hint 'Enter your todo here.' and tap 'Save'. The Todos list should show 'Journey buy milk' with an unchecked checkbox</action>
+        <action>Tap the 'Add' floating action button, type 'Journey pay rent' and tap 'Save'. The Todos list should show 'Journey pay rent'</action>
+        <action>Tap the checkbox next to 'Journey pay rent'. The checkbox should become checked</action>
+        <action>Tap the 'Filter' icon in the top app bar and choose 'Active' (the option may show a count in parentheses). 'Journey buy milk' should be visible and 'Journey pay rent' should not</action>
+        <action>Tap the 'Filter' icon and choose 'Completed'. 'Journey pay rent' should be visible with a checked checkbox and 'Journey buy milk' should not</action>
+        <action>Tap the 'Filter' icon and choose 'All'. Both 'Journey buy milk' and 'Journey pay rent' should be visible</action>
+        <action>Tap 'Journey buy milk'. The 'Edit Todo' screen should open with the text 'Journey buy milk'. Replace the text with 'Journey buy oat milk' and tap 'Save'. The Todos list should show 'Journey buy oat milk' and no longer show 'Journey buy milk'</action>
+        <action>Tap 'Journey buy oat milk' to open the 'Edit Todo' screen and tap the 'Delete' icon in the top app bar. 'Journey buy oat milk' should no longer be visible</action>
+        <action>Tap 'Journey pay rent' to open the 'Edit Todo' screen and tap the 'Delete' icon in the top app bar. 'Journey pay rent' should no longer be visible</action>
     </actions>
 </journey>

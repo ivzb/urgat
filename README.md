@@ -125,14 +125,15 @@ Use the following command to run specific screenshot tests:
 
 - **Android Studio (Rabbit 3+)**: right-click a journey file or the `journeysTest` folder and select **Run Journey(s) with Agent**, or click **Run** in the journey editor.
 - **Android Studio (Rabbit 2 and earlier, Studio Labs → Journeys)**: journeys run as the `journeysTest` AGP test suite configured in `app/build.gradle.kts` (`testOptions.customSuites`, enabled by `android.experimental.testSuiteSupport=true` in `gradle.properties`). Open a journey and click **Run Journey**; Studio runs `:app:testDebugJourneysTestDefaultTestSuite` with your Gemini credentials. The suite targets the `debug` variant only; add other variants to `targetVariants` if needed.
-- **Script** (also run by `play_store_release.sh` unless `-skip-journeys` / `--sj` is passed): starts the emulator and runs the Gradle suite. Outside Studio the journeys engine authenticates with Google Application Default Credentials, so run `gcloud auth application-default login` once (or set `GOOGLE_APPLICATION_CREDENTIALS`). Use a Google Cloud project without billing enabled to avoid charges.
+- **Script**: starts the emulator and runs the Gradle suite. The full suite takes about an hour; `-smoke` runs only `SMOKE_JOURNEYS` from the script (one journey per main area, ~15 minutes), which `play_store_release.sh` runs unless `-skip-journeys` / `--sj` is passed. Outside Studio the journeys engine authenticates with Google Application Default Credentials, so run `gcloud auth application-default login` once (or set `GOOGLE_APPLICATION_CREDENTIALS`). Use a Google Cloud project without billing enabled to avoid charges.
 
 ```bash
 ./run_journeys.sh
+./run_journeys.sh -smoke
 ```
 - **Command line**: install [Android CLI](https://developer.android.com/tools/agents/android-cli) (Windows: download and run `https://dl.google.com/android/cli/latest/windows_x86_64/install.cmd`; it installs `android.exe` to `%USERPROFILE%\AppData\AndroidCLI` and adds it to `PATH`), run `android init` to install the `android-cli` agent skill, start the emulator with `scripts/start_emulator.sh`, then ask your terminal agent to run the journeys in `app/src/journeysTest/`. The agent drives the app with `android layout`, `android screen capture` and `adb shell input`, and writes a Markdown report per journey.
 
-Each journey creates its own uniquely named (`Journey ...`) data and deletes it at the end. See `.skills/Journeys.md` for writing conventions.
+Each journey creates its own uniquely named (`Journey ...`) data and deletes it at the end. Every step is a call to Google's Gemini backend, which occasionally times out under load (`AGENT_TIMED_OUT`); rerunning the journey resolves it. See `.skills/Journeys.md` for writing conventions.
 
 ### Generate Play Store screenshots
 Use the following command to generate screenshots for app release to Google Play store:
