@@ -1,6 +1,6 @@
 ### Prerequisites
 
-- JDK 17
+- JDK 21 — Gradle runs on JDK 21 (`gradle/gradle-daemon-jvm.properties`) and downloads it automatically if it isn't installed
 - Android SDK (via Android Studio)
 - Android SDK Command-line Tools — install from Android Studio → SDK Manager → SDK Tools → "Android SDK Command-line Tools (latest)"
 - ImageMagick — `brew install imagemagick` / `sudo apt install imagemagick` / `winget install ImageMagick.ImageMagick`
@@ -13,7 +13,7 @@ The scripts require `JAVA_HOME` and `ANDROID_HOME` to be exported in your shell.
 Add the following to `~/.bashrc`:
 
 ```bash
-export JAVA_HOME="/c/Program Files/Java/jdk-17"
+export JAVA_HOME="/c/Program Files/Java/jdk-21"
 export ANDROID_HOME="/c/Users/<your-username>/AppData/Local/Android/Sdk"
 ```
 

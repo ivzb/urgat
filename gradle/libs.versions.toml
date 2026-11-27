@@ -35,7 +35,7 @@ ktlint = "1.8.0"
 ktlintGradle = "14.2.0"
 detekt = "2.0.0-alpha.6"
 journeysJunitEngine = "0.3.0"
-junitPlatform = "1.13.4"
+junitPlatform = "6.1.3"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "androidxCore" }
