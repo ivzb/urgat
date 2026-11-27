@@ -75,6 +75,8 @@ Use the following command to publish app bundle to Google Play store:
 ./play_store_release.sh 25.12.0 -skip-journeys
 ````
 
+At the end (or when a step fails) the script prints how long each step and the whole release took.
+
 ### Run ktlint:
 Use the following commands to check and auto-format Kotlin code style:
 
