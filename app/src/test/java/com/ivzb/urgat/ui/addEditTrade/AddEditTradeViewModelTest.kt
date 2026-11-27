@@ -61,8 +61,24 @@ class AddEditTradeViewModelTest {
 
     @Test
     fun `init without id does not load trade`() = runTest {
+        advanceUntilIdle()
+
         assertNull(getUseCase.calledWithId)
         assertFalse(viewModel.uiState.value.isLoading)
+    }
+
+    @Test
+    fun `init without id is loading until last used data is autofilled`() = runTest {
+        getLastUsedNameUseCase.toReturn = "AAPL"
+
+        viewModel = createViewModel(id = null)
+
+        assertTrue(viewModel.uiState.value.isLoading)
+
+        advanceUntilIdle()
+
+        assertFalse(viewModel.uiState.value.isLoading)
+        assertEquals("AAPL", viewModel.uiState.value.name)
     }
 
     @Test

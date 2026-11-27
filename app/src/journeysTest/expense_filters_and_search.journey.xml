@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<journey name="Expense filters and search">
+    <description>
+        Creates a debit expense and a cost expense that is excluded from analytics, then checks the Debit, Cost and Excluded from analytics filters, search and 'Reset filters'. Creates its own data and removes it at the end.
+    </description>
+    <actions>
+        <action>If a system dialog asks to allow notifications, tap 'Allow'. Tap 'Finance' in the bottom navigation and make sure the 'Expenses' tab is selected</action>
+        <action>Tap the 'Add' floating action button. On the 'Add Expense' screen type 'Journey salary' in the 'Expense' field and '-1000' in the 'Amount' field. Clear the 'Currency' field and type 'EUR'. Clear the 'Category' field and type 'Journey income'. Leave 'Exclude from analytics' unchecked and tap 'Save'</action>
+        <action>Tap the 'Add' floating action button. On the 'Add Expense' screen type 'Journey rent' in the 'Expense' field and '500' in the 'Amount' field. Clear the 'Currency' field and type 'EUR'. Clear the 'Category' field and type 'Journey housing'. Tap 'Exclude from analytics' so the checkbox is checked and tap 'Save'</action>
+        <action>The Expenses tab should show both 'Journey salary' and 'Journey rent'</action>
+        <action>Tap the 'Filter' icon in the top app bar and choose 'Debit' (the option may show a count in parentheses). 'Journey salary' should be visible and 'Journey rent' should not</action>
+        <action>Tap the 'Filter' icon and choose 'Cost'. 'Journey rent' should be visible and 'Journey salary' should not</action>
+        <action>Tap the 'Filter' icon and choose 'Excluded from analytics'. 'Journey rent' should be visible and 'Journey salary' should not</action>
+        <action>Tap the 'Filter' icon and choose 'All'. Both 'Journey salary' and 'Journey rent' should be visible</action>
+        <action>Tap the 'Search' icon and type 'Journey sal'. 'Journey salary' should be visible and 'Journey rent' should not</action>
+        <action>Replace the search text with 'Journey nothing'. The message 'You have no expenses with this search criteria!' and a 'Reset filters' button should appear</action>
+        <action>Tap 'Reset filters'. The search should be cleared and both 'Journey salary' and 'Journey rent' should be visible again</action>
+        <action>Tap 'Journey rent' to open the 'Edit Expense' screen. 'Exclude from analytics' should be checked. Tap the 'Delete' icon in the top app bar. 'Journey rent' should no longer be visible</action>
+        <action>Tap 'Journey salary' to open the 'Edit Expense' screen and tap the 'Delete' icon in the top app bar. 'Journey salary' should no longer be visible</action>
+    </actions>
+</journey>

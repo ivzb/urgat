@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<journey name="Car maintenance lifecycle">
+    <description>
+        Creates a car maintenance entry including the optional part number and URL, verifies validation, edits the description and deletes it. Creates its own data and removes it at the end.
+    </description>
+    <actions>
+        <action>If a system dialog asks to allow notifications, tap 'Allow'. Tap 'Car' in the bottom navigation and tap the 'Car maintenance' tab</action>
+        <action>Tap the 'Add' floating action button. The 'Add Car Maintenance' screen should open</action>
+        <action>Clear any pre-filled value in the 'Car name' field, then tap 'Save'. The message 'Please fill in the required car maintenance fields.' should appear and the 'Add Car Maintenance' screen should stay open</action>
+        <action>Type 'Journey oil change' in the 'Description' field</action>
+        <action>Type 'JRN-123' in the 'Part number (optional)' field and 'https://example.com/oil' in the 'URL (optional)' field</action>
+        <action>Type 'Journey car' in the 'Car name' field and '125000' in the 'Odometer (km)' field. Leave the date at its default value</action>
+        <action>Tap 'Save'. The app should return to the Car maintenance tab and show an entry 'Journey oil change' for 'Journey car'</action>
+        <action>Tap 'Journey oil change'. The 'Edit Car Maintenance' screen should open with Description 'Journey oil change', part number 'JRN-123', URL 'https://example.com/oil', Car name 'Journey car' and odometer 125000</action>
+        <action>Replace the description with 'Journey brake pads' and tap 'Save'. The Car maintenance tab should show 'Journey brake pads' and no longer show 'Journey oil change'</action>
+        <action>Tap 'Journey brake pads' to open the 'Edit Car Maintenance' screen</action>
+        <action>Tap the 'Delete' icon in the top app bar. The app should return to the Car maintenance tab and 'Journey brake pads' should no longer be visible</action>
+    </actions>
+</journey>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<journey name="Todo filters">
+    <description>
+        Creates an active and a completed todo and checks the Active, Completed and All filters, including the empty state and 'Reset filters'. Creates its own data and removes it at the end.
+    </description>
+    <actions>
+        <action>If a system dialog asks to allow notifications, tap 'Allow'. Make sure the 'Library' destination is selected in the bottom navigation and tap the 'Todos' tab</action>
+        <action>Tap the 'Add' floating action button, type 'Journey active task' in the field with the hint 'Enter your todo here.' and tap 'Save'. The Todos list should show 'Journey active task'</action>
+        <action>Tap the 'Add' floating action button, type 'Journey done task' and tap 'Save'. The Todos list should show 'Journey done task'</action>
+        <action>Tap the checkbox next to 'Journey done task'. The checkbox should become checked</action>
+        <action>Tap the 'Filter' icon in the top app bar and choose 'Active' (the option may show a count in parentheses). 'Journey active task' should be visible and 'Journey done task' should not</action>
+        <action>Tap the 'Filter' icon and choose 'Completed'. 'Journey done task' should be visible with a checked checkbox and 'Journey active task' should not</action>
+        <action>Tap the checkbox next to 'Journey done task' to uncheck it. 'Journey done task' should disappear, and if no other completed todos exist, the message 'You have no todos with this search criteria!' and a 'Reset filters' button should appear</action>
+        <action>Reset the filter: tap 'Reset filters' if it is shown, otherwise tap the 'Filter' icon and choose 'All'. Both 'Journey active task' and 'Journey done task' should be visible</action>
+        <action>Tap 'Journey done task' to open the 'Edit Todo' screen and tap the 'Delete' icon in the top app bar. 'Journey done task' should no longer be visible</action>
+        <action>Tap 'Journey active task' to open the 'Edit Todo' screen and tap the 'Delete' icon in the top app bar. 'Journey active task' should no longer be visible</action>
+    </actions>
+</journey>

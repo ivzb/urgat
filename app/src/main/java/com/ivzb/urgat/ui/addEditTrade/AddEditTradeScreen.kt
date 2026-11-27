@@ -226,7 +226,7 @@ private fun ColumnScope.AddEditTradeForm(
         focusRequesters.getOrNull(uiState.focusIndex)?.requestFocus()
     }
 
-    LaunchedEffect(uiState.isLoading, uiState.name) {
+    LaunchedEffect(uiState.isLoading) {
         nameTextFieldValue = TextFieldValue(
             text = uiState.name,
             selection = TextRange(uiState.name.length)

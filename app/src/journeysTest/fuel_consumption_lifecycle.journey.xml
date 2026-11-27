@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<journey name="Fuel consumption lifecycle">
+    <description>
+        Creates a fuel consumption entry with all required fields, verifies validation, edits the amount and deletes it. Creates its own data and removes it at the end.
+    </description>
+    <actions>
+        <action>If a system dialog asks to allow notifications, tap 'Allow'. Tap 'Car' in the bottom navigation and make sure the 'Fuel consumption' tab is selected</action>
+        <action>Tap the 'Add' floating action button. The 'Add Fuel Consumption' screen should open</action>
+        <action>Clear any pre-filled values in the 'Currency', 'Fuel Type' and 'Car name' fields, then tap 'Save'. The message 'Please fill in all fuel consumption fields.' should appear and the 'Add Fuel Consumption' screen should stay open</action>
+        <action>Type '40' in the 'Amount (liters)' field and '72' in the 'Price (total)' field</action>
+        <action>Type 'EUR' in the 'Currency' field and 'Journey Diesel' in the 'Fuel Type' field</action>
+        <action>Type 'Journey car' in the 'Car name' field and '120000' in the 'Odometer (km)' field. Leave the date at its default value</action>
+        <action>Tap 'Save'. The app should return to the Fuel consumption tab and show an entry 'Journey car' with the details '40L Journey Diesel | 72 EUR'</action>
+        <action>Tap 'Journey car'. The 'Edit Fuel Consumption' screen should open with amount 40, price 72, Currency 'EUR', Fuel Type 'Journey Diesel', Car name 'Journey car' and odometer 120000</action>
+        <action>Replace the 'Amount (liters)' value with '45' and tap 'Save'. The Fuel consumption tab should show 'Journey car' with the details '45L Journey Diesel | 72 EUR'</action>
+        <action>Tap 'Journey car' to open the 'Edit Fuel Consumption' screen</action>
+        <action>Tap the 'Delete' icon in the top app bar. The app should return to the Fuel consumption tab and 'Journey car' should no longer be visible</action>
+    </actions>
+</journey>

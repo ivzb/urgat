@@ -55,7 +55,7 @@ data class FuelConsumptionFilteringUiInfo(
                 },
                 emptyButtonLabel = when {
                     hasAppliedFilters -> R.string.reset_filters
-                    else -> R.string.add_expense
+                    else -> R.string.add_fuel_consumption
                 },
 
                 searchQuery = searchQuery,

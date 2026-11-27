@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<journey name="Investment lifecycle">
+    <description>
+        Creates an investment, verifies validation, edits the number of shares and deletes it. Market prices come from the network, so only the entered values are checked. Creates its own data and removes it at the end.
+    </description>
+    <actions>
+        <action>If a system dialog asks to allow notifications, tap 'Allow'. Tap 'Finance' in the bottom navigation and tap the 'Investments' tab</action>
+        <action>Tap the 'Add' floating action button. The 'Add Investment' screen should open</action>
+        <action>Clear any pre-filled values in the 'Category' and 'Currency' fields, then tap 'Save'. The message 'Please enter a investment.' should appear and the 'Add Investment' screen should stay open</action>
+        <action>Type 'Journey index fund' in the field with the hint 'Enter your investment instrument/ticker here.'</action>
+        <action>Type '10' in the 'Shares' field and '100' in the 'Market cost price' field</action>
+        <action>Type 'Journey ETFs' in the 'Category' field and 'EUR' in the 'Currency' field. Leave the date at its default value</action>
+        <action>Tap 'Save'. The app should return to the Investments tab and show an investment 'Journey index fund' in category 'Journey ETFs' with 10 shares. Ignore the market price, which may be shown as '—'</action>
+        <action>Tap 'Journey index fund'. The 'Edit Investment' screen should open with 10 shares, market cost price 100, Category 'Journey ETFs' and Currency 'EUR'</action>
+        <action>Replace the shares with '12' and tap 'Save'. The Investments tab should show 'Journey index fund' with 12 shares</action>
+        <action>Tap 'Journey index fund' to open the 'Edit Investment' screen</action>
+        <action>Tap the 'Delete' icon in the top app bar. The app should return to the Investments tab and 'Journey index fund' should no longer be visible</action>
+    </actions>
+</journey>

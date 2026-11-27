@@ -204,6 +204,10 @@ class AddEditTradeViewModel @AssistedInject constructor(
     }
 
     private fun loadLastUsedData() {
+        _uiState.update {
+            it.copy(isLoading = true)
+        }
+
         viewModelScope.launch {
             val name = getLastUsedTradeNameUseCase()
             val currency = getLastUsedTradeCurrencyUseCase()
@@ -212,6 +216,7 @@ class AddEditTradeViewModel @AssistedInject constructor(
                 it.copy(
                     name = name ?: it.name,
                     currency = currency ?: it.currency,
+                    isLoading = false,
                 )
             }
         }

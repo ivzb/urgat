@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<journey name="Saving lifecycle">
+    <description>
+        Creates a saving, verifies validation, edits the amount and deletes it. Creates its own data and removes it at the end.
+    </description>
+    <actions>
+        <action>If a system dialog asks to allow notifications, tap 'Allow'. Tap 'Finance' in the bottom navigation and tap the 'Savings' tab, scrolling the tab row horizontally if needed</action>
+        <action>Tap the 'Add' floating action button. The 'Add Saving' screen should open</action>
+        <action>Without filling anything in, tap 'Save'. The message 'Please enter a saving.' should appear and the 'Add Saving' screen should stay open</action>
+        <action>Type 'Journey emergency fund' in the field with the hint 'Enter your saving here.'</action>
+        <action>Type '500' in the 'Amount' field. Clear the 'Currency' field and type 'EUR'. Leave the date at its default value</action>
+        <action>Tap 'Save'. The app should return to the Savings tab and show a saving 'Journey emergency fund' with amount '500 EUR'</action>
+        <action>Tap 'Journey emergency fund'. The 'Edit Saving' screen should open with the name 'Journey emergency fund', an amount of 500 (it may be shown as 500.0) and Currency 'EUR'</action>
+        <action>Replace the amount with '750' and tap 'Save'. The Savings tab should show 'Journey emergency fund' with amount '750 EUR'</action>
+        <action>Tap 'Journey emergency fund' to open the 'Edit Saving' screen</action>
+        <action>Tap the 'Delete' icon in the top app bar. The app should return to the Savings tab and 'Journey emergency fund' should no longer be visible</action>
+    </actions>
+</journey>

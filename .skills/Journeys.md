@@ -41,6 +41,9 @@ See https://developer.android.com/studio/gemini/journeys
 - Drawer ('Menu' icon): Data > Export, Import; Help > About; Debug > Sample data (debug builds only).
 - Import > 'Enter data manually': one tab per entity (Expenses … Budgets, 'Todo', 'Notes', Watchlist, Fuel consumption, Car maintenance, Weights); the tab row scrolls horizontally.
 - Add: 'Add' floating action button on the current tab. Edit: tap the item. Delete: 'Delete' icon in the edit screen's top app bar (no confirmation dialog).
+- Add forms may pre-fill last-used values (e.g. currency, category, car name, fuel type, trade name). Tell the agent to clear them before typing or before checking validation.
+- Filter menus show counts next to options (e.g. 'Debit (1)'); refer to the option by name and mention the count may be present.
+- Watchlist asset names are shown in upper case in the list (e.g. 'JOURNEY GOLD'). Investment and watchlist prices come from the network; don't assert on them.
 
 ## When adding a new feature
 

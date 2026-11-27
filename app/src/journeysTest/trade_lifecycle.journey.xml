@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<journey name="Trade lifecycle">
+    <description>
+        Creates a trade, verifies validation, edits the amount and deletes it. Creates its own data and removes it at the end.
+    </description>
+    <actions>
+        <action>If a system dialog asks to allow notifications, tap 'Allow'. Tap 'Finance' in the bottom navigation and tap the 'Trades' tab</action>
+        <action>Tap the 'Add' floating action button. The 'Add Trade' screen should open</action>
+        <action>Clear any pre-filled values in the 'Name' and 'Currency' fields, then tap 'Save'. The message 'Please fill in all fields' should appear and the 'Add Trade' screen should stay open</action>
+        <action>Type 'Journey ETF trade' in the 'Name' field. The field should show exactly 'Journey ETF trade' with no missing characters</action>
+        <action>Type '250' in the 'Amount' field and 'EUR' in the 'Currency' field. Leave the date at its default value</action>
+        <action>Tap 'Save'. The app should return to the Trades tab and show a trade 'Journey ETF trade' with amount '250 EUR'</action>
+        <action>Tap the 'Add' floating action button. The 'Name' field should be pre-filled with the last used name 'Journey ETF trade'. Tap the back arrow to return to the Trades tab without saving</action>
+        <action>Tap 'Journey ETF trade'. The 'Edit Trade' screen should open with the name 'Journey ETF trade', an amount of 250 (it may be shown as 250.0) and Currency 'EUR'</action>
+        <action>Replace the amount with '300' and tap 'Save'. The Trades tab should show 'Journey ETF trade' with amount '300 EUR'</action>
+        <action>Tap 'Journey ETF trade' to open the 'Edit Trade' screen</action>
+        <action>Tap the 'Delete' icon in the top app bar. The app should return to the Trades tab and 'Journey ETF trade' should no longer be visible</action>
+    </actions>
+</journey>

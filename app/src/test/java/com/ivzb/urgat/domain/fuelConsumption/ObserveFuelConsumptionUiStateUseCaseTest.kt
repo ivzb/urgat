@@ -119,7 +119,7 @@ class ObserveFuelConsumptionUiStateUseCaseTest {
         assertFalse(uiState.filteringUiInfo.hasAppliedFilters)
         assertEquals(R.string.no_fuel_consumption, uiState.filteringUiInfo.emptyLabel)
         assertEquals(R.string.no_fuel_consumption_message, uiState.filteringUiInfo.emptyMessage)
-        assertEquals(R.string.add_expense, uiState.filteringUiInfo.emptyButtonLabel)
+        assertEquals(R.string.add_fuel_consumption, uiState.filteringUiInfo.emptyButtonLabel)
         assertEquals(FUEL_CONSUMPTION_PAGES, uiState.pages)
         assertFalse(uiState.isLoading)
         assertFalse(uiState.hasError)

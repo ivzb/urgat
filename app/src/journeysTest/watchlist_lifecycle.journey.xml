@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<journey name="Watchlist lifecycle">
+    <description>
+        Adds a watchlist asset, verifies validation, renames it and deletes it. Prices come from the network, so only the asset name is checked. Creates its own data and removes it at the end.
+    </description>
+    <actions>
+        <action>If a system dialog asks to allow notifications, tap 'Allow'. Tap 'Finance' in the bottom navigation and tap the 'Watchlist' tab, scrolling the tab row horizontally if needed</action>
+        <action>Tap the 'Add' floating action button. The 'Add Watchlist Asset' screen should open</action>
+        <action>Without filling anything in, tap 'Save'. The message 'Please enter a watchlist asset.' should appear and the 'Add Watchlist Asset' screen should stay open</action>
+        <action>Type 'Journey gold' in the field with the hint 'Enter asset name here.' and tap 'Save'. The app should return to the Watchlist tab and show the asset 'JOURNEY GOLD' (names are shown in upper case). Ignore the prices, which may be shown as '—'</action>
+        <action>Tap 'JOURNEY GOLD'. The 'Edit Watchlist Asset' screen should open with the name 'Journey gold'</action>
+        <action>Replace the name with 'Journey silver' and tap 'Save'. The Watchlist tab should show 'JOURNEY SILVER' and no longer show 'JOURNEY GOLD'</action>
+        <action>Tap 'JOURNEY SILVER' to open the 'Edit Watchlist Asset' screen</action>
+        <action>Tap the 'Delete' icon in the top app bar. The app should return to the Watchlist tab and 'JOURNEY SILVER' should no longer be visible</action>
+    </actions>
+</journey>
