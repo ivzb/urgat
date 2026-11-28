@@ -34,9 +34,11 @@ import com.ivzb.urgat.ui.budgets.BudgetsFilterType
 import com.ivzb.urgat.ui.budgets.BudgetsSortType
 import com.ivzb.urgat.ui.components.FilterMenuItem
 import com.ivzb.urgat.ui.components.GroupedItems
+import com.ivzb.urgat.ui.components.Page
 import com.ivzb.urgat.ui.components.SortMenuItem
 import com.ivzb.urgat.ui.expenses.ExpensesFilterType
 import com.ivzb.urgat.ui.expenses.ExpensesSortType
+import com.ivzb.urgat.ui.finance.FINANCE_PAGES
 import com.ivzb.urgat.ui.fire.FireDateRangeType
 import com.ivzb.urgat.ui.investments.INVESTMENTS_FILTER_TYPE_ALL
 import com.ivzb.urgat.ui.investments.InvestmentsSortType
@@ -46,9 +48,14 @@ import com.ivzb.urgat.ui.trades.TradesSortType
 import com.ivzb.urgat.ui.watchlist.WatchlistAssetsSortType
 import com.ivzb.urgat.util.Async
 import java.math.BigDecimal
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import org.junit.After
 import org.junit.Before
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -79,6 +86,9 @@ abstract class ObserveFinanceUiStateUseCaseTestBase {
 
     @Before
     fun setUp() {
+        // Lets runTest share this dispatcher's scheduler.
+        Dispatchers.setMain(testDispatcher)
+
         fakeObserveGroupedExpensesMonthlyUseCase = FakeObserveGroupedExpensesMonthlyUseCase()
         fakeObserveExpensesFilteringUseCase = FakeObserveExpensesFilteringUseCase()
         fakeObserveExpensesSortingUseCase = FakeObserveExpensesSortingUseCase()
@@ -121,7 +131,13 @@ abstract class ObserveFinanceUiStateUseCaseTestBase {
         )
     }
 
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
     protected fun invokeUseCase(
+        openedPagesFlow: Flow<Set<Page>> = flowOf(FINANCE_PAGES.toSet()),
         searchQuery: String = "",
         expensesFilterType: ExpensesFilterType = ExpensesFilterType.ALL_EXPENSES,
         expensesSortType: ExpensesSortType = ExpensesSortType.BY_DATE,
@@ -133,6 +149,7 @@ abstract class ObserveFinanceUiStateUseCaseTestBase {
         budgetsFilterType: BudgetsFilterType = BudgetsFilterType.ALL_BUDGETS,
         budgetsSortType: BudgetsSortType = BudgetsSortType.BY_DATE,
     ) = useCase(
+        openedPagesFlow = openedPagesFlow,
         searchQueryFlow = flowOf(searchQuery),
         expensesFilterTypeFlow = flowOf(expensesFilterType),
         expensesSortTypeFlow = flowOf(expensesSortType),

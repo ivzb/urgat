@@ -110,12 +110,12 @@ class FinanceViewModelTest {
         val initial = viewModel.uiState.value
         assertTrue(initial.isLoading)
         assertFalse(initial.hasError)
-        assertNull(initial.reportBudget)
+        assertNull(initial.reportUiState.reportBudget)
         assertEquals(initial.expensesUiState, ExpensesUiState())
         assertEquals(initial.investmentsUiState, InvestmentsUiState())
         assertEquals(initial.savingsUiState, SavingsUiState())
         assertEquals(initial.budgetsUiState, BudgetsUiState())
-        assertNull(initial.fire)
+        assertNull(initial.fireUiState.fire)
         assertNull(initial.uiEvent)
 
         job.cancel()
@@ -142,8 +142,8 @@ class FinanceViewModelTest {
                     investmentsUiState = fakeInvestmentsUiState,
                     savingsUiState = fakeSavingsUiState,
                     budgetsUiState = fakeBudgetsUiState,
-                    reportBudget = fakeReportBudget,
-                    fire = fakeFiRe,
+                    reportUiState = ReportUiState(reportBudget = fakeReportBudget),
+                    fireUiState = FiReUiState(fire = fakeFiRe),
                 )
             )
         )
@@ -157,12 +157,12 @@ class FinanceViewModelTest {
         advanceUntilIdle()
 
         val state = viewModel.uiState.value
-        assertEquals(fakeReportBudget, state.reportBudget)
+        assertEquals(fakeReportBudget, state.reportUiState.reportBudget)
         assertEquals(fakeExpensesUiState, state.expensesUiState)
         assertEquals(fakeInvestmentsUiState, state.investmentsUiState)
         assertEquals(fakeSavingsUiState, state.savingsUiState)
         assertEquals(fakeBudgetsUiState, state.budgetsUiState)
-        assertEquals(fakeFiRe, state.fire)
+        assertEquals(fakeFiRe, state.fireUiState.fire)
         assertFalse(state.isLoading)
         assertFalse(state.hasError)
 

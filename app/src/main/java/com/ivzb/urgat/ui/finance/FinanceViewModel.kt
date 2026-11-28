@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 @HiltViewModel
@@ -45,6 +46,9 @@ class FinanceViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val uiEventHolder = UiEventHolder<FinanceUiEvent>()
+
+    // Pages load their data the first time the user opens them.
+    private val openedPagesFlow = MutableStateFlow(emptySet<Page>())
 
     private val searchQueryFlow = financeRepository.searchQueryFlow
 
@@ -100,6 +104,7 @@ class FinanceViewModel @Inject constructor(
 
     val uiState: StateFlow<FinanceUiState> = combineUiState(
         observeFinanceUiStateUseCase(
+            openedPagesFlow = openedPagesFlow,
             searchQueryFlow = searchQueryFlow,
             expensesFilterTypeFlow = savedExpensesFilterTypeFlow,
             expensesSortTypeFlow = savedExpensesSortTypeFlow,
@@ -145,6 +150,8 @@ class FinanceViewModel @Inject constructor(
             is FinanceIntent.FabActionClick -> {
                 onFabActionClick(intent.page)
             }
+
+            is FinanceIntent.PageOpened -> openedPagesFlow.update { it + intent.page }
 
             is FinanceIntent.UpdateFireWithdrawalRate -> onUpdateFireWithdrawalRate(intent.withdrawalRate)
 

@@ -10,6 +10,7 @@ import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -46,6 +47,7 @@ fun NavigationPagerScreen(
     modifier: Modifier = Modifier,
     withFab: (Page) -> Boolean = { true },
     onSearchFocusChanged: ((Boolean) -> Unit)? = null,
+    onPageOpened: ((Page) -> Unit)? = null,
     topAppBarActionsContent: (@Composable (Page) -> Unit)? = null,
 
     content: PagerContent,
@@ -56,6 +58,11 @@ fun NavigationPagerScreen(
         derivedStateOf { listStates[pagerState.currentPage] }
     }
     val page = uiState.pages[pagerState.currentPage]
+    val targetPage = uiState.pages[pagerState.targetPage]
+
+    LaunchedEffect(targetPage) {
+        onPageOpened?.invoke(targetPage)
+    }
 
     NavigationScreen(
         uiState = uiState,

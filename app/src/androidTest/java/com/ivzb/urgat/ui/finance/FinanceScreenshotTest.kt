@@ -85,8 +85,8 @@ class FinanceScreenshotTest: ScreenshotTest() {
             watchlistAssetsUiState = WatchlistAssetsUiState(
                 watchlistAssets = SampleData.SAMPLE_WATCHLIST_ASSETS,
             ),
-            reportBudget = SampleData.SAMPLE_REPORT_BUDGET,
-            fire = SampleData.SAMPLE_FIRE,
+            reportUiState = ReportUiState(reportBudget = SampleData.SAMPLE_REPORT_BUDGET),
+            fireUiState = FiReUiState(fire = SampleData.SAMPLE_FIRE),
             isLoading = false,
             initialPage = initialPage,
             hasError = false,

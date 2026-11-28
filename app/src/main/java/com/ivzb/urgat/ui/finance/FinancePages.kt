@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import com.ivzb.urgat.R
 import com.ivzb.urgat.data.budget.Budget
 import com.ivzb.urgat.data.budget.GroupedBudget
 import com.ivzb.urgat.data.expense.Expense
@@ -21,6 +22,8 @@ import com.ivzb.urgat.ui.budgets.CategoriesPage
 import com.ivzb.urgat.ui.components.EmptyState
 import com.ivzb.urgat.ui.components.ItemHeaderLarge
 import com.ivzb.urgat.ui.components.ItemHeaderWithMore
+import com.ivzb.urgat.ui.components.LoadingState
+import com.ivzb.urgat.ui.components.screens.EmptyStateScreen
 import com.ivzb.urgat.ui.components.uiState.PagerUiState
 import com.ivzb.urgat.ui.expenses.ExpensesUiState
 import com.ivzb.urgat.ui.investments.InvestmentsUiState
@@ -35,6 +38,10 @@ private fun FinancePage(
     content: @Composable () -> Unit,
 ) {
     when {
+        uiState.isLoading -> {
+            LoadingState(uiState.filteringUiInfo.loadingLabel)
+        }
+
         uiState.isEmpty -> {
             EmptyState(uiState.filteringUiInfo, onEmptyStateButtonClick)
         }
@@ -271,13 +278,22 @@ internal fun ReportPage(
     onListStateChanged: (LazyListState) -> Unit,
 ) {
 
-    CategoriesPage(
-        budget = reportBudget,
-        group = null,
+    when {
+        reportBudget == null -> {
+            EmptyStateScreen(
+                label = R.string.no_budgets,
+                iconRes = R.drawable.ic_empty_state_card_budgets,
+            )
+        }
 
-        listState = listState,
-        onListStateChanged = onListStateChanged,
-    )
+        else -> CategoriesPage(
+            budget = reportBudget,
+            group = null,
+
+            listState = listState,
+            onListStateChanged = onListStateChanged,
+        )
+    }
 }
 
 @Composable

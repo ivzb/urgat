@@ -29,6 +29,7 @@ import com.ivzb.urgat.ui.components.FoldablePreviewUnfolded
 import com.ivzb.urgat.ui.components.MoreMenu
 import com.ivzb.urgat.ui.components.Page
 import com.ivzb.urgat.ui.components.screens.NavigationPagerScreen
+import com.ivzb.urgat.ui.components.screens.UrgatScreen
 import com.ivzb.urgat.ui.expenses.ExpensesUiState
 import com.ivzb.urgat.ui.investments.InvestmentsUiState
 import com.ivzb.urgat.ui.savings.SavingsUiState
@@ -151,6 +152,7 @@ fun FinanceScreen(
         withSearch = { page -> uiState.withTopbarActions(page) },
         withFab = { page -> page != FinancePage.Report && page != FinancePage.FIRE && !isSearchFocused },
         onSearchFocusChanged = { isSearchFocused = it },
+        onPageOpened = { page -> onIntent(FinanceIntent.PageOpened(page)) },
         topAppBarActionsContent = { page ->
             FinanceTopAppBarActions(
                 page = page,
@@ -235,41 +237,43 @@ private fun FinancePageContent(
     listState: LazyListState,
     onListStateChanged: (LazyListState) -> Unit,
 ) {
-    when (page) {
-        FinancePage.Expenses, FinancePage.Investments, FinancePage.Trades, FinancePage.Savings -> FinanceTransactionsPageContent(
-            page = page,
-            uiState = uiState,
-            onIntent = onIntent,
+    UrgatScreen(uiState) {
+        when (page) {
+            FinancePage.Expenses, FinancePage.Investments, FinancePage.Trades, FinancePage.Savings -> FinanceTransactionsPageContent(
+                page = page,
+                uiState = uiState,
+                onIntent = onIntent,
 
-            onMoreExpenses = onMoreExpenses,
-            onExpenseClick = onExpenseClick,
+                onMoreExpenses = onMoreExpenses,
+                onExpenseClick = onExpenseClick,
 
-            onMoreInvestments = onMoreInvestments,
-            onInvestmentClick = onInvestmentClick,
+                onMoreInvestments = onMoreInvestments,
+                onInvestmentClick = onInvestmentClick,
 
-            onMoreTrades = onMoreTrades,
-            onTradeClick = onTradeClick,
+                onMoreTrades = onMoreTrades,
+                onTradeClick = onTradeClick,
 
-            onMoreSavings = onMoreSavings,
-            onSavingClick = onSavingClick,
+                onMoreSavings = onMoreSavings,
+                onSavingClick = onSavingClick,
 
-            listState = listState,
-            onListStateChanged = onListStateChanged,
-        )
+                listState = listState,
+                onListStateChanged = onListStateChanged,
+            )
 
-        FinancePage.Budgets, FinancePage.Report, FinancePage.Watchlist, FinancePage.FIRE -> FinancePlanningPageContent(
-            page = page,
-            uiState = uiState,
-            onIntent = onIntent,
+            FinancePage.Budgets, FinancePage.Report, FinancePage.Watchlist, FinancePage.FIRE -> FinancePlanningPageContent(
+                page = page,
+                uiState = uiState,
+                onIntent = onIntent,
 
-            onMoreBudgets = onMoreBudgets,
-            onBudgetClick = onBudgetClick,
+                onMoreBudgets = onMoreBudgets,
+                onBudgetClick = onBudgetClick,
 
-            onWatchlistAssetClick = onWatchlistAssetClick,
+                onWatchlistAssetClick = onWatchlistAssetClick,
 
-            listState = listState,
-            onListStateChanged = onListStateChanged,
-        )
+                listState = listState,
+                onListStateChanged = onListStateChanged,
+            )
+        }
     }
 }
 
@@ -374,12 +378,14 @@ private fun FinancePlanningPageContent(
             onListStateChanged = onListStateChanged,
         )
 
-        FinancePage.Report -> ReportPage(
-            reportBudget = uiState.reportBudget,
+        FinancePage.Report -> UrgatScreen(uiState.reportUiState) {
+            ReportPage(
+                reportBudget = uiState.reportUiState.reportBudget,
 
-            listState = listState,
-            onListStateChanged = onListStateChanged,
-        )
+                listState = listState,
+                onListStateChanged = onListStateChanged,
+            )
+        }
 
         FinancePage.Watchlist -> WatchlistPage(
             uiState = uiState.watchlistAssetsUiState,
@@ -393,20 +399,22 @@ private fun FinancePlanningPageContent(
             onListStateChanged = onListStateChanged,
         )
 
-        FinancePage.FIRE -> FiRePage(
-            fire = uiState.fire,
-            fireDateRangeType = uiState.fireDateRangeType,
-            fireCustomStart = uiState.fireCustomStart,
-            fireCustomEnd = uiState.fireCustomEnd,
-            onDateRangeTypeChange = { onIntent(FinanceIntent.UpdateFireDateRangeType(it)) },
-            onCustomDateRangeChange = { start, end -> onIntent(FinanceIntent.UpdateFireCustomDateRange(start, end)) },
-            onWithdrawalRateChange = { onIntent(FinanceIntent.UpdateFireWithdrawalRate(it)) },
-            onReturnOfInvestmentChange = { onIntent(FinanceIntent.UpdateFireReturnOfInvestment(it)) },
-            onTaxRateChange = { onIntent(FinanceIntent.UpdateFireTaxRate(it)) },
+        FinancePage.FIRE -> UrgatScreen(uiState.fireUiState) {
+            FiRePage(
+                fire = uiState.fireUiState.fire,
+                fireDateRangeType = uiState.fireDateRangeType,
+                fireCustomStart = uiState.fireCustomStart,
+                fireCustomEnd = uiState.fireCustomEnd,
+                onDateRangeTypeChange = { onIntent(FinanceIntent.UpdateFireDateRangeType(it)) },
+                onCustomDateRangeChange = { start, end -> onIntent(FinanceIntent.UpdateFireCustomDateRange(start, end)) },
+                onWithdrawalRateChange = { onIntent(FinanceIntent.UpdateFireWithdrawalRate(it)) },
+                onReturnOfInvestmentChange = { onIntent(FinanceIntent.UpdateFireReturnOfInvestment(it)) },
+                onTaxRateChange = { onIntent(FinanceIntent.UpdateFireTaxRate(it)) },
 
-            listState = listState,
-            onListStateChanged = onListStateChanged,
-        )
+                listState = listState,
+                onListStateChanged = onListStateChanged,
+            )
+        }
     }
 }
 
@@ -494,8 +502,8 @@ private fun financeScreenPreviewUiState(
     watchlistAssetsUiState = WatchlistAssetsUiState(
         watchlistAssets = SampleData.SAMPLE_WATCHLIST_ASSETS,
     ),
-    reportBudget = SampleData.SAMPLE_REPORT_BUDGET,
-    fire = SampleData.SAMPLE_FIRE,
+    reportUiState = ReportUiState(reportBudget = SampleData.SAMPLE_REPORT_BUDGET),
+    fireUiState = FiReUiState(fire = SampleData.SAMPLE_FIRE),
     isLoading = false,
     hasError = false,
     initialPage = initialPage,

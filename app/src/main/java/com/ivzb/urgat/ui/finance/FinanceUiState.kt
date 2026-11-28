@@ -1,7 +1,5 @@
 package com.ivzb.urgat.ui.finance
 
-import com.ivzb.urgat.data.budget.GroupedBudget
-import com.ivzb.urgat.data.fire.FiRe
 import com.ivzb.urgat.ui.budgets.BudgetsUiState
 import com.ivzb.urgat.ui.components.Page
 import com.ivzb.urgat.ui.components.uiState.PagerUiState
@@ -20,8 +18,8 @@ data class FinanceUiState(
     val budgetsUiState: BudgetsUiState = BudgetsUiState(),
     val watchlistAssetsUiState: WatchlistAssetsUiState = WatchlistAssetsUiState(),
 
-    val reportBudget: GroupedBudget? = null,
-    val fire: FiRe? = null,
+    val reportUiState: ReportUiState = ReportUiState(),
+    val fireUiState: FiReUiState = FiReUiState(),
     val fireDateRangeType: FireDateRangeType = FireDateRangeType.LAST_MONTH,
     val fireCustomStart: Long = 0L,
     val fireCustomEnd: Long = 0L,
@@ -30,12 +28,7 @@ data class FinanceUiState(
     override val hasError: Boolean = false,
     override val isEmpty: Boolean = false,
 
-    override val pages: List<Page> = FINANCE_PAGES.filter {
-        when (it) {
-            FinancePage.Report -> reportBudget != null
-            else -> true
-        }
-    },
+    override val pages: List<Page> = FINANCE_PAGES,
     override val initialPage: Int = 0,
 
     override val filteringUiInfo: FinanceFilteringUiInfo = FinanceFilteringUiInfo(),

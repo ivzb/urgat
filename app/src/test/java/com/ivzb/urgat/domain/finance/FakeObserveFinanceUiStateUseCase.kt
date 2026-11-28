@@ -2,6 +2,7 @@ package com.ivzb.urgat.domain.finance
 
 import com.ivzb.urgat.ui.budgets.BudgetsFilterType
 import com.ivzb.urgat.ui.budgets.BudgetsSortType
+import com.ivzb.urgat.ui.components.Page
 import com.ivzb.urgat.ui.expenses.ExpensesFilterType
 import com.ivzb.urgat.ui.expenses.ExpensesSortType
 import com.ivzb.urgat.ui.finance.FinanceUiState
@@ -29,6 +30,7 @@ class FakeObserveFinanceUiStateUseCase : ObserveFinanceUiStateUseCase {
     }
 
     override fun invoke(
+        openedPagesFlow: Flow<Set<Page>>,
         searchQueryFlow: Flow<String>,
         expensesFilterTypeFlow: Flow<ExpensesFilterType>,
         expensesSortTypeFlow: Flow<ExpensesSortType>,

@@ -23,12 +23,16 @@ import com.ivzb.urgat.ui.budgets.BudgetsFilterType
 import com.ivzb.urgat.ui.budgets.BudgetsFilteringUiInfo
 import com.ivzb.urgat.ui.budgets.BudgetsSortType
 import com.ivzb.urgat.ui.budgets.BudgetsUiState
+import com.ivzb.urgat.ui.components.Page
 import com.ivzb.urgat.ui.expenses.ExpensesFilterType
 import com.ivzb.urgat.ui.expenses.ExpensesFilteringUiInfo
 import com.ivzb.urgat.ui.expenses.ExpensesSortType
 import com.ivzb.urgat.ui.expenses.ExpensesUiState
+import com.ivzb.urgat.ui.finance.FiReUiState
 import com.ivzb.urgat.ui.finance.FinanceFilteringUiInfo
+import com.ivzb.urgat.ui.finance.FinancePage
 import com.ivzb.urgat.ui.finance.FinanceUiState
+import com.ivzb.urgat.ui.finance.ReportUiState
 import com.ivzb.urgat.ui.fire.FireDateRangeType
 import com.ivzb.urgat.ui.investments.InvestmentsFilteringUiInfo
 import com.ivzb.urgat.ui.investments.InvestmentsSortType
@@ -49,12 +53,20 @@ import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 
 interface ObserveFinanceUiStateUseCase {
 
+    /**
+     * A page's data is observed only after the page appears in [openedPagesFlow].
+     */
     operator fun invoke(
+        openedPagesFlow: Flow<Set<Page>>,
+
         searchQueryFlow: Flow<String>,
 
         expensesFilterTypeFlow: Flow<ExpensesFilterType>,
@@ -109,6 +121,8 @@ class DefaultObserveFinanceUiStateUseCase @Inject constructor(
 ) : ObserveFinanceUiStateUseCase {
 
     override fun invoke(
+        openedPagesFlow: Flow<Set<Page>>,
+
         searchQueryFlow: Flow<String>,
 
         expensesFilterTypeFlow: Flow<ExpensesFilterType>,
@@ -138,14 +152,37 @@ class DefaultObserveFinanceUiStateUseCase @Inject constructor(
         fireCustomEndFlow: Flow<Long>,
     ): Flow<Async<FinanceUiState>> {
 
-        val expensesFlow = observeExpensesLightUiState(searchQueryFlow, expensesFilterTypeFlow, expensesSortTypeFlow)
-        val investmentsFlow = observeInvestmentsLightUiState(searchQueryFlow, investmentsFilterTypeFlow, investmentsSortTypeFlow)
-        val tradesFlow = observeTradesLightUiState(searchQueryFlow, tradesFilterTypeFlow, tradesSortTypeFlow)
-        val savingsFlow = observeSavingsLightUiState(searchQueryFlow, savingsSortTypeFlow)
-        val budgetsFlow = observeBudgetsLightUiState(searchQueryFlow, budgetsFilterTypeFlow, budgetsSortTypeFlow)
-        val watchlistAssetsFlow = observeWatchlistAssetsLightUiState(searchQueryFlow, watchlistAssetsSortTypeFlow)
-        val reportBudgetFlow = observeReportBudgetUseCase(budgetDateRangeFlow)
-        val fireFlow = observeFiReUseCase(withdrawalRateFlow, returnOfInvestmentFlow, taxRateFlow, fireDateRangeFlow)
+        val expensesFlow = openedPagesFlow.whenOpened(FinancePage.Expenses, ExpensesUiState(isLoading = true)) {
+            observeExpensesLightUiState(searchQueryFlow, expensesFilterTypeFlow, expensesSortTypeFlow)
+        }
+
+        val investmentsFlow = openedPagesFlow.whenOpened(FinancePage.Investments, InvestmentsUiState(isLoading = true)) {
+            observeInvestmentsLightUiState(searchQueryFlow, investmentsFilterTypeFlow, investmentsSortTypeFlow)
+        }
+
+        val tradesFlow = openedPagesFlow.whenOpened(FinancePage.Trades, TradesUiState(isLoading = true)) {
+            observeTradesLightUiState(searchQueryFlow, tradesFilterTypeFlow, tradesSortTypeFlow)
+        }
+
+        val savingsFlow = openedPagesFlow.whenOpened(FinancePage.Savings, SavingsUiState(isLoading = true)) {
+            observeSavingsLightUiState(searchQueryFlow, savingsSortTypeFlow)
+        }
+
+        val budgetsFlow = openedPagesFlow.whenOpened(FinancePage.Budgets, BudgetsUiState(isLoading = true)) {
+            observeBudgetsLightUiState(searchQueryFlow, budgetsFilterTypeFlow, budgetsSortTypeFlow)
+        }
+
+        val watchlistAssetsFlow = openedPagesFlow.whenOpened(FinancePage.Watchlist, WatchlistAssetsUiState(isLoading = true)) {
+            observeWatchlistAssetsLightUiState(searchQueryFlow, watchlistAssetsSortTypeFlow)
+        }
+
+        val reportFlow = openedPagesFlow.whenOpened(FinancePage.Report, ReportUiState(isLoading = true)) {
+            observeReportLightUiState(budgetDateRangeFlow)
+        }
+
+        val fireFlow = openedPagesFlow.whenOpened(FinancePage.FIRE, FiReUiState(isLoading = true)) {
+            observeFiReLightUiState(withdrawalRateFlow, returnOfInvestmentFlow, taxRateFlow, fireDateRangeFlow)
+        }
 
         return combineUiState(
             expensesFlow,
@@ -154,7 +191,7 @@ class DefaultObserveFinanceUiStateUseCase @Inject constructor(
             savingsFlow,
             budgetsFlow,
             watchlistAssetsFlow,
-            reportBudgetFlow,
+            reportFlow,
             fireFlow,
             fireDateRangeTypeFlow.map { Async.Success(it) },
             fireCustomStartFlow.map { Async.Success(it) },
@@ -167,7 +204,7 @@ class DefaultObserveFinanceUiStateUseCase @Inject constructor(
             onError = {
                 FinanceUiState(hasError = true)
             },
-            onSuccess = { expensesUiState, investmentsUiState, tradesUiState, savingsUiState, budgetsUiState, watchlistAssetsUiState, reportBudget, fire, fireDateRangeType, fireCustomStart, fireCustomEnd, searchQuery ->
+            onSuccess = { expensesUiState, investmentsUiState, tradesUiState, savingsUiState, budgetsUiState, watchlistAssetsUiState, reportUiState, fireUiState, fireDateRangeType, fireCustomStart, fireCustomEnd, searchQuery ->
                 FinanceUiState(
                     expensesUiState = expensesUiState,
                     investmentsUiState = investmentsUiState,
@@ -175,8 +212,8 @@ class DefaultObserveFinanceUiStateUseCase @Inject constructor(
                     savingsUiState = savingsUiState,
                     budgetsUiState = budgetsUiState,
                     watchlistAssetsUiState = watchlistAssetsUiState,
-                    reportBudget = reportBudget,
-                    fire = fire,
+                    reportUiState = reportUiState,
+                    fireUiState = fireUiState,
                     fireDateRangeType = fireDateRangeType,
                     fireCustomStart = fireCustomStart,
                     fireCustomEnd = fireCustomEnd,
@@ -189,6 +226,41 @@ class DefaultObserveFinanceUiStateUseCase @Inject constructor(
         ).map { Async.Success(it) }
             .flowOn(dispatcher)
     }
+
+    private fun observeReportLightUiState(
+        budgetDateRangeFlow: Flow<LongRange>,
+    ): Flow<Async<ReportUiState>> = combineUiState(
+        observeReportBudgetUseCase(budgetDateRangeFlow),
+
+        onLoading = {
+            ReportUiState(isLoading = true)
+        },
+        onError = {
+            ReportUiState(hasError = true)
+        },
+        onSuccess = { reportBudget ->
+            ReportUiState(reportBudget = reportBudget)
+        }
+    ).map { Async.Success(it) }
+
+    private fun observeFiReLightUiState(
+        withdrawalRateFlow: Flow<BigDecimal?>,
+        returnOfInvestmentFlow: Flow<BigDecimal?>,
+        taxRateFlow: Flow<BigDecimal?>,
+        fireDateRangeFlow: Flow<LongRange>,
+    ): Flow<Async<FiReUiState>> = combineUiState(
+        observeFiReUseCase(withdrawalRateFlow, returnOfInvestmentFlow, taxRateFlow, fireDateRangeFlow),
+
+        onLoading = {
+            FiReUiState(isLoading = true)
+        },
+        onError = {
+            FiReUiState(hasError = true)
+        },
+        onSuccess = { fire ->
+            FiReUiState(fire = fire)
+        }
+    ).map { Async.Success(it) }
 
     private fun observeExpensesLightUiState(
         searchQueryFlow: Flow<String>,
@@ -367,5 +439,18 @@ class DefaultObserveFinanceUiStateUseCase @Inject constructor(
             )
         }
     ).map { Async.Success(it) }
+
+    // Until the page is opened emits the placeholder, then the page's data.
+    private fun <T> Flow<Set<Page>>.whenOpened(
+        page: Page,
+        placeholder: T,
+        observe: () -> Flow<Async<T>>,
+    ): Flow<Async<T>> = flow {
+        if (page !in first()) {
+            emit(Async.Success(placeholder))
+            first { page in it }
+        }
+        emitAll(observe())
+    }
 
 }

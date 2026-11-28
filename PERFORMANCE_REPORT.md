@@ -42,7 +42,7 @@
   - Emit the Room rows immediately with the last known prices (persisted, for example in Room or DataStore), and re-emit when live prices arrive. [INFERRED: Finance content at ~+100 ms instead of ~+1.1 s.]
   - Let Finance render pages as their own data becomes ready.
   - Pass page-specific state to each page instead of the whole `FinanceUiState`.
-- **Status: not changed.** Skipping the 1 s minimum on first loads in Investments and Watchlist was tried and measured (§3.6). It gave no gain on this device because the network wait hides it, so it was reverted. The network wait remains the real fix.
+- **Status: fixed by lazy per-page loading (§3.7).** The Finance tab keeps one `uiState`, but each page's data starts loading only when the user opens that page, so Expenses no longer waits for the price fetch. First Finance visit: settle **1,190 → 84 ms**, janky frames **98 → 5**, app CPU **1,085 → 101 ms**. Investments and Watchlist still wait for prices when opened; persisting last known prices remains a follow-up. (Skipping the 1 s minimum alone gave no gain and was reverted; see §3.6.)
 
 ### P3 — HIGH (power): Every widget refresh keeps a Glance session job and wakelock for 45.5 s, covering about 3 s of real work
 - **Evidence [SQL]**
@@ -93,7 +93,7 @@
 - **Cause**
   - `data\marketPrice\YahooFinanceApi.kt:9` requests one symbol per call, called per symbol from `YahooFinanceMarketPriceRepository.kt:46-58`.
   - `di\NetworkModule.kt:23-27` uses the default `Dispatcher` (`maxRequestsPerHost = 5`).
-  - P2's `ensureMinRefreshDuration` is in the repository layer, so the widgets and worker paid the delay too. First loads no longer wait (P2 status); emissions triggered by a refresh still can.
+  - `ensureMinRefreshDuration` is in the repository layer, so the widgets and worker pay the 1 s minimum too.
 - **Fix**
   - Batch symbols into one request, or raise `maxRequestsPerHost` (HTTP/2 multiplexes anyway). [INFERRED: the network phase drops to about one wave, ~0.2–0.35 s.]
   - Move the minimum spinner duration out of the repository (P2).
@@ -321,6 +321,31 @@ Physical device (Motorola Edge 30), `benchmarkRelease`, speed-profile compiled. 
 - **Why there is no gain:** Room finishes by +55–77 ms, but the market price requests run until +1.0–1.2 s, and the content frame follows them. The removed 1 s minimum was hidden behind that network wait. See the corrected P2.
 - **Outcome:** the change was reverted.
 
+### 3.7 A/B verification of lazy per-page Finance loading
+
+Same device, build type and script as §3.6. "Before" is 2bf13fa6. "Per-page flows" is ec4527b8, which used one `StateFlow` per page. "Single flow" is the current version, which keeps one `uiState` and loads a page's data only once that page is opened. Traces: `tmp/profiling/ab/lazybefore_finance{1,2}.perfetto-trace`, `lazyafter_finance{1,2}.perfetto-trace` (per-page flows), `lazysimple_finance{1,2}.perfetto-trace` (single flow); analysis `lazy_analyze.py`.
+
+**Change (single flow)**
+- `FinanceViewModel` keeps one `uiState` and a `MutableStateFlow<Set<Page>>` of opened pages. `NavigationPagerScreen` reports the pager's target page (`onPageOpened` → `FinanceIntent.PageOpened`), so a tab click loads only the destination, not the pages it scrolls past.
+- `ObserveFinanceUiStateUseCase` takes `openedPagesFlow`. Each page flow (`whenOpened`) emits a loading placeholder (`XUiState(isLoading = true)`, including the new `ReportUiState` and `FiReUiState`) until its page is opened and its data arrives. So Investments prices are fetched only when the user opens Investments. Pages that are already open when the flow starts go straight to their data.
+- Behaviour changes:
+  - While a newly opened page loads (about 1 s for Investments, Watchlist, Report and FIRE, because they need prices), only that page shows the loader (`FinancePage` in `FinancePages.kt`, and `UrgatScreen` around Report/FIRE in `FinanceScreen.kt`). The tabs and top bar stay visible, and no empty state flashes before the loader.
+  - The Report tab is always shown (empty state without a budget), because its data isn't loaded until it is opened.
+
+| Finance tap (median of 6) | Before | Per-page flows | Single flow |
+|---|---|---|---|
+| First visit: settle | 1,190 ms (1,102–1,350) | 81 ms (77–88) | **84 ms (79–92)** |
+| First visit: frames / janky | 106 / 98 | 8 / 5 | 8 / 5 |
+| First visit: main / RenderThread / app CPU | 258 / 414 / 1,085 ms | 69 / 18 / 100 ms | 70 / 20 / 101 ms |
+| Revisit: settle | 78 ms | 87 ms | 90 ms |
+| Revisit: app CPU | 68 ms | 115 ms | 118 ms |
+
+- **Evidence [SQL]:** in the 6 single-flow runs (each one Finance visit plus a revisit on Expenses), no OkHttp `Dispatcher` or DNS thread is scheduled at all. Before the change, there were 416 + 68 slices within 3 s of the tap. Screenshots (`noflash_*.png`) confirmed the Expenses data, the per-page loader with tabs visible right after tapping Investments (and while FI/RE loads), and the data about 1 s later. The timings above were measured before the per-page loader change, which affects only unopened pages; they were not re-measured.
+- **Trade-off:** a revisit costs ~50 ms more app CPU than before (both lazy versions).
+- **Tests:** 86 finance tests pass, including the new "observes a page only once it is opened" test. 41 of them were already failing on 2bf13fa6 ("Detected use of different schedulers"); the test base now calls `Dispatchers.setMain`. ktlint is clean.
+- **Trade-off:** a revisit costs ~50 ms more app CPU than before (both lazy versions).
+- **Tests:** 86 finance tests pass, including the new "observes a page only once it is opened" test. 41 of them were already failing on 2bf13fa6 ("Detected use of different schedulers"); the test base now calls `Dispatchers.setMain`. ktlint is clean.
+
 ## 4. Quick wins and larger refactors
 
 **Quick wins** (each is a few lines; expected effect in brackets)
@@ -338,7 +363,7 @@ Physical device (Motorola Edge 30), `benchmarkRelease`, speed-profile compiled. 
 12. Add Glance, widget and OkHttp rules to the baseline profile. [Removes about 114 ms of JIT per background start.]
 
 **Larger refactors**
-1. Split `FinanceUiState`: progressive, per-page state instead of a 12-flow `combine` passed whole to every page.
+1. ✅ *Done:* Finance page data loads lazily when a page is first opened, still through one `uiState` (§3.7). [Measured first-visit settle 1,190 → 84 ms.] Follow-up: persist the last known prices so Investments and Watchlist render without waiting for the network.
 2. Navigation shell: hoist the drawer and scaffold out of per-tab content. Decide on warm tab retention: keep tabs composed, or keep flows alive while a tab is in the back stack.
 3. List rows: precomputed display models (formatted strings), `key`/`contentType`, and lighter text layout.
 4. Pre-warm the ICU line breaker and shaders at startup. Measure with a Macrobenchmark (≥ 10 iterations, first run reported separately).
