@@ -1,0 +1,26 @@
+
+1. android-profiler: record and analyze performance traces
+
+• Recording: captures Perfetto system traces, CPU call stacks, Java and native heap profiles and GPU memory. It comes with ready-made setups for jank, CPU profiling, heap dumps, memory counters, scheduling and long background tasks.
+• Analysis: finds jank and dropped frames, slow app startup, ANRs, CPU bottlenecks, slow calls between processes (Binder) and thread delays. It also covers memory pressure, leaks, out-of-memory errors and battery drain, including wake locks.
+• Comparisons: compares two traces to find a regression, and can run custom Perfetto SQL queries.
+• It uses android profiler systemtrace and heapdump plus a bundled trace processor, so it needs a connected device or emulator.
+
+2. anr-audit-and-fix: "app not responding" risks
+
+• Code audit: scans the code for work that blocks the main thread, such as disk or network calls, slow broadcast receivers, waits on locks and slow onCreate methods.
+• Trace diagnosis: takes an ANR stack dump, finds the cause and writes a report with fixes.
+
+3. jetpack-compose-performance: Compose code audit
+It checks seven areas:
+
+• unnecessary recomposition (state and stability)
+• layout and measurement cost
+• LazyColumn and LazyRow usage
+• animations
+• side effects and threading
+• custom drawing
+• writing custom modifiers the efficient way (Modifier.Node)
+
+4. r8-analyzer: app size and keep rules
+This is the one we just ran.

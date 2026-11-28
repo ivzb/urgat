@@ -12,13 +12,17 @@ import kotlin.coroutines.ContinuationInterceptor
 import kotlin.test.assertEquals
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.currentTime
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
@@ -91,9 +95,11 @@ class ObserveUseCaseTest {
 
     @Test
     fun `invoke should debounce rapid search query changes`() = runTest(testDispatcher) {
+        every { repository.observe(10, NO_DATE_RANGE) } returns flowOf(items)
         every { repository.observe(10, NO_DATE_RANGE, "abc") } returns flowOf(items)
 
         val searchQueryFlow = flow {
+            emit("")
             emit("a")
             emit("ab")
             emit("abc")
@@ -106,6 +112,51 @@ class ObserveUseCaseTest {
         verify(exactly = 1) { repository.observe(10, NO_DATE_RANGE, "abc") }
         verify(exactly = 0) { repository.observe(10, NO_DATE_RANGE, "a") }
         verify(exactly = 0) { repository.observe(10, NO_DATE_RANGE, "ab") }
+    }
+
+    @Test
+    fun `invoke should not delay the initial load`() = runTest(testDispatcher) {
+        every { repository.observe(10, NO_DATE_RANGE) } returns flowOf(items)
+
+        val result = useCase()(MutableStateFlow(""), flowOf(NO_DATE_RANGE), null, null, flowOf(10)).first()
+
+        assertEquals(0L, currentTime)
+        assertEquals(items, (result as Async.Success).data)
+    }
+
+    @Test
+    fun `invoke should not debounce date range changes`() = runTest(testDispatcher) {
+        val dateRange = LongRange(100L, 200L)
+        every { repository.observe(10, NO_DATE_RANGE) } returns flowOf(items)
+        every { repository.observe(10, dateRange) } returns flowOf(listOf("cherry"))
+        val dateRangeFlow = MutableStateFlow(NO_DATE_RANGE)
+        val results = mutableListOf<Async<List<String>>>()
+
+        backgroundScope.launch {
+            useCase()(MutableStateFlow(""), dateRangeFlow, null, null, flowOf(10)).toList(results)
+        }
+        dateRangeFlow.value = dateRange
+        runCurrent()
+
+        assertEquals(0L, currentTime)
+        assertEquals(listOf("cherry"), (results.last() as Async.Success).data)
+    }
+
+    @Test
+    fun `invoke should not debounce clearing the search query`() = runTest(testDispatcher) {
+        every { repository.observe(10, NO_DATE_RANGE, "a") } returns flowOf(listOf("apple"))
+        every { repository.observe(10, NO_DATE_RANGE) } returns flowOf(items)
+        val searchQueryFlow = MutableStateFlow("a")
+        val results = mutableListOf<Async<List<String>>>()
+
+        backgroundScope.launch {
+            useCase()(searchQueryFlow, null, null, null, flowOf(10)).toList(results)
+        }
+        advanceUntilIdle()
+        searchQueryFlow.value = ""
+        runCurrent()
+
+        assertEquals(items, (results.last() as Async.Success).data)
     }
 
     @Test

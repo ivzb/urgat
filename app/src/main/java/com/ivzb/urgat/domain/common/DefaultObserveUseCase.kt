@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 
@@ -33,13 +34,14 @@ abstract class DefaultObserveUseCase<T, FilterType, SortType>(
         limitFlow: Flow<Int>?
     ): Flow<List<T>> =
         combine(
-            searchQueryFlow ?: noSearchFlow,
+            (searchQueryFlow ?: noSearchFlow)
+                .distinctUntilChanged()
+                .debounce { query -> if (query.isBlank()) 0L else DEBOUNCE_TIME_MILLIS },
             dateRangeFlow ?: noDateRangeFlow,
             limitFlow ?: noLimitFlow
         ) { searchQuery, dateRange, limit ->
             Triple(searchQuery, dateRange, limit)
         }
-            .debounce(DEBOUNCE_TIME_MILLIS)
             .flatMapLatest { (searchQuery, dateRange, limit) ->
                 val stream = if (searchQuery.isBlank()) {
                     repository.observe(limit, dateRange)
