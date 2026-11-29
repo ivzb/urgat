@@ -71,6 +71,10 @@ android {
             applicationIdSuffix = ".debug"
             isMinifyEnabled = false
         }
+
+        // Declared here so the baselineprofile plugin doesn't copy release's R8 optimization into it, which would
+        // record the baseline profile with obfuscated class names.
+        create("nonMinifiedRelease")
     }
 
     compileOptions {

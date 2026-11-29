@@ -198,12 +198,8 @@ class DefaultObserveFinanceUiStateUseCase @Inject constructor(
             fireCustomEndFlow.map { Async.Success(it) },
             searchQueryFlow.map { Async.Success(it) },
 
-            onLoading = {
-                FinanceUiState(isLoading = true)
-            },
-            onError = {
-                FinanceUiState(hasError = true)
-            },
+            onLoading = { FinanceUiState(isLoading = true) },
+            onError = { FinanceUiState(hasError = true) },
             onSuccess = { expensesUiState, investmentsUiState, tradesUiState, savingsUiState, budgetsUiState, watchlistAssetsUiState, reportUiState, fireUiState, fireDateRangeType, fireCustomStart, fireCustomEnd, searchQuery ->
                 FinanceUiState(
                     expensesUiState = expensesUiState,
@@ -217,10 +213,7 @@ class DefaultObserveFinanceUiStateUseCase @Inject constructor(
                     fireDateRangeType = fireDateRangeType,
                     fireCustomStart = fireCustomStart,
                     fireCustomEnd = fireCustomEnd,
-                    isLoading = false,
-                    filteringUiInfo = FinanceFilteringUiInfo(
-                        searchQuery = searchQuery,
-                    ),
+                    filteringUiInfo = FinanceFilteringUiInfo(searchQuery = searchQuery),
                 )
             }
         ).map { Async.Success(it) }
