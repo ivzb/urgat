@@ -1,3 +1,9 @@
+## Release notes 26.11.22
+
+Improved:
+- The Finance tab now opens much faster, so you can see your expenses right away.
+- Urgat opens faster and your lists appear about twice as quickly when you start the app or switch tabs.
+
 ## Release notes 26.11.21
 
 No release notes.
