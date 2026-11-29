@@ -55,7 +55,7 @@ class MainActivity : ComponentActivity() {
         super.onStop()
 
         // A Glance session only lives as long as this process, so once the app is backgrounded
-        // nothing recomposes the widget until the next 30 minute system update. Push whatever was
+        // nothing recomposes the widget until the next background refresh. Push whatever was
         // edited in this session to the home screen now, while the process is still around.
         applicationScope.launch {
             NetWorthWidget().updateAll(applicationContext)

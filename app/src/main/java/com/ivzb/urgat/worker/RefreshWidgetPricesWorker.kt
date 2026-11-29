@@ -36,7 +36,8 @@ class RefreshWidgetPricesWorker @AssistedInject constructor(
         const val WORK_NAME = "refresh_widget_prices_work"
 
         /**
-         * Matches the `updatePeriodMillis` the widgets are declared with.
+         * The only periodic widget update. The widgets declare no `updatePeriodMillis`, because
+         * every update starts a Glance session that keeps the device awake for about 45 seconds.
          *
          * WorkManager will not go below 15 minutes, and Doze defers it regardless, so this is the
          * interval asked for rather than the interval delivered.

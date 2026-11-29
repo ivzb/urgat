@@ -20,10 +20,9 @@ enum class RefreshWidgetPricesResult {
  *
  * The widgets cannot do this for themselves. A price is only ever fetched while
  * [MarketPriceRepository] is being asked for one, and that only happens when an observed flow
- * emits - on first collection, on a database change, or on `refreshFlow`. The widgets'
- * `updatePeriodMillis` tick recomposes but never re-collects, so without something actively
- * pushing, a widget left alone redraws the same numbers until the process is killed and the
- * in-memory cache dies with it.
+ * emits - on first collection, on a database change, or on `refreshFlow`. The widgets have no
+ * `updatePeriodMillis` tick, and a recompose would not re-collect anyway, so without something
+ * actively pushing, a widget left alone shows the same numbers.
  *
  * This is the push. It is the same [RefreshQuotesUseCase] the refresh button runs, driven by a
  * timer instead of a finger.
