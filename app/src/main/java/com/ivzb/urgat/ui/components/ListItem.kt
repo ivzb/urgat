@@ -1,17 +1,12 @@
 package com.ivzb.urgat.ui.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
@@ -20,10 +15,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.ivzb.urgat.R
 import com.ivzb.urgat.ui.theme.UrgatTheme
@@ -54,18 +55,12 @@ fun ListItem(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(IntrinsicSize.Min)
-                .clickable { onClick() },
+                .clickable { onClick() }
+                .leadingColorStrip(
+                    color = colorIndex?.let { dataColor(it) },
+                    width = dimensionResource(R.dimen.expense_category_color_width),
+                ),
         ) {
-
-            colorIndex?.let {
-                Box(
-                    modifier = Modifier
-                        .width(dimensionResource(R.dimen.expense_category_color_width))
-                        .fillMaxHeight()
-                        .background(color = dataColor(colorIndex))
-                )
-            }
 
             Row(
                 modifier = Modifier
@@ -88,6 +83,35 @@ fun ListItem(
         }
 
     }
+}
+
+/**
+ * Draws a full-height vertical strip of [color] along the start edge and pads the content past it. Does nothing if
+ * [color] is null.
+ *
+ * The strip is drawn rather than being a `fillMaxHeight` child, which would need `IntrinsicSize.Min` on the row and an
+ * extra intrinsic measure pass over its texts.
+ */
+private fun Modifier.leadingColorStrip(color: Color?, width: Dp): Modifier {
+    if (color == null) {
+        return this
+    }
+
+    return this
+        .drawBehind {
+            val x = if (layoutDirection == LayoutDirection.Ltr) {
+                0f
+            } else {
+                size.width - width.toPx()
+            }
+
+            drawRect(
+                color = color,
+                topLeft = Offset(x, 0f),
+                size = Size(width.toPx(), size.height)
+            )
+        }
+        .padding(start = width)
 }
 
 @Composable
@@ -213,3 +237,4 @@ private fun ListItemWithColorPreview() {
         )
     }
 }
+

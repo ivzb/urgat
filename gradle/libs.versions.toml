@@ -33,7 +33,7 @@ baselineprofile = "1.5.0"
 profileinstaller = "1.4.1"
 ktlint = "1.8.0"
 ktlintGradle = "14.2.0"
-detekt = "2.0.0-alpha.6"
+detekt = "2.0.0-alpha.7"
 journeysJunitEngine = "0.3.0"
 junitPlatform = "6.1.3"
 

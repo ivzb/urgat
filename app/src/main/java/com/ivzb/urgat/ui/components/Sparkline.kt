@@ -9,9 +9,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -45,12 +45,11 @@ fun Sparkline(
         ) ?: return@Canvas
 
         points.baselineY?.let { y ->
-            drawLine(
+            drawDashedHorizontalLine(
+                y = y,
                 color = baselineColor,
-                start = Offset(0f, y),
-                end = Offset(size.width, y),
                 strokeWidth = strokeWidthPx / 2,
-                pathEffect = PathEffect.dashPathEffect(floatArrayOf(strokeWidthPx * 2, strokeWidthPx * 2)),
+                dashLength = strokeWidthPx * 2,
             )
         }
 
@@ -71,6 +70,27 @@ fun Sparkline(
                 join = StrokeJoin.Round,
             ),
         )
+    }
+}
+
+/**
+ * Draws a dashed line across the full width at [y], with gaps as long as the dashes.
+ *
+ * The dashes are plain line segments rather than a dash `PathEffect`, which needs its own GPU shader and made the first
+ * Investments frame stall on shader compilation.
+ */
+private fun DrawScope.drawDashedHorizontalLine(y: Float, color: Color, strokeWidth: Float, dashLength: Float) {
+    var x = 0f
+
+    while (x < size.width) {
+        drawLine(
+            color = color,
+            start = Offset(x, y),
+            end = Offset(minOf(x + dashLength, size.width), y),
+            strokeWidth = strokeWidth,
+        )
+
+        x += dashLength * 2
     }
 }
 

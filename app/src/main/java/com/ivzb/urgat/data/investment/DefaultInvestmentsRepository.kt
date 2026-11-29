@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.withIndex
 import kotlinx.coroutines.withContext
 
 class DefaultInvestmentsRepository @Inject constructor(
@@ -35,37 +36,39 @@ class DefaultInvestmentsRepository @Inject constructor(
 
     private var refreshStartTime = 0L
 
-    @OptIn(ExperimentalCoroutinesApi::class)
-    override fun observe(limit: Int, dateRange: LongRange): Flow<List<Investment>> = marketPriceRepository.refreshFlow
-        .onStart { emit(Unit) }
-        .flatMapLatest {
-            _isRefreshingFlow.value = true
-            refreshStartTime = System.currentTimeMillis()
+    override fun observe(limit: Int, dateRange: LongRange): Flow<List<Investment>> = observeWithRefresh {
+        localDataSource.observeAll(limit, dateRange.first, dateRange.last)
+    }
 
-            localDataSource.observeAll(limit, dateRange.first, dateRange.last).map { investments ->
-                withContext(dispatcher) {
-                    investments.toExternal()
-                }
-            }.onEach {
-                ensureMinRefreshDuration()
-                _isRefreshingFlow.value = false
+    override fun observe(limit: Int, dateRange: LongRange, searchQuery: String): Flow<List<Investment>> = observeWithRefresh {
+        localDataSource.observeAll(limit, dateRange.first, dateRange.last, searchQuery)
+    }
+
+    /**
+     * Only actual refreshes show the refreshing indicator for at least [MIN_REFRESH_DURATION_MS]. The initial load
+     * emits as soon as it's ready, so the page doesn't sit in its loading state for a second and then compose all at once.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun observeWithRefresh(observeLocal: () -> Flow<List<InvestmentEntity>>): Flow<List<Investment>> = marketPriceRepository.refreshFlow
+        .onStart { emit(Unit) }
+        .withIndex()
+        .flatMapLatest { (index, _) ->
+            val isRefresh = index > 0
+
+            if (isRefresh) {
+                _isRefreshingFlow.value = true
+                refreshStartTime = System.currentTimeMillis()
             }
-        }
 
-    @OptIn(ExperimentalCoroutinesApi::class)
-    override fun observe(limit: Int, dateRange: LongRange, searchQuery: String): Flow<List<Investment>> = marketPriceRepository.refreshFlow
-        .onStart { emit(Unit) }
-        .flatMapLatest {
-            _isRefreshingFlow.value = true
-            refreshStartTime = System.currentTimeMillis()
-
-            localDataSource.observeAll(limit, dateRange.first, dateRange.last, searchQuery).map { investments ->
+            observeLocal().map { investments ->
                 withContext(dispatcher) {
                     investments.toExternal()
                 }
             }.onEach {
-                ensureMinRefreshDuration()
-                _isRefreshingFlow.value = false
+                if (isRefresh) {
+                    ensureMinRefreshDuration()
+                    _isRefreshingFlow.value = false
+                }
             }
         }
 

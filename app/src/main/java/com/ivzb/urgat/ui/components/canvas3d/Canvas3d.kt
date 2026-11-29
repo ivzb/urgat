@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
@@ -19,6 +20,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.layout.onVisibilityChanged
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -88,7 +90,7 @@ private fun Canvas3dContent(
 ) {
     var dz by remember { mutableFloatStateOf(1f) }
     var angle by remember { mutableFloatStateOf(0f) }
-    val fps = 120f
+    var isVisible by remember { mutableStateOf(false) }
 
     val backgroundColor = MaterialTheme.colorScheme.background
     val foregroundColor = MaterialTheme.colorScheme.onBackground
@@ -96,12 +98,16 @@ private fun Canvas3dContent(
 
     val textMeasurer = rememberTextMeasurer()
 
-    LaunchedEffect(Unit) {
-        val dt = 1f / fps
+    // Only animate while on screen: pager pages composed off-screen would otherwise keep producing frames.
+    LaunchedEffect(isVisible) {
+        if (!isVisible) return@LaunchedEffect
+
+        var lastFrameNanos = withFrameNanos { it }
 
         while (true) {
-            withFrameNanos {
-//                dz += 1f * dt
+            withFrameNanos { frameNanos ->
+                val dt = (frameNanos - lastFrameNanos) / 1_000_000_000f
+                lastFrameNanos = frameNanos
                 angle += Math.PI.toFloat() * dt
             }
         }
@@ -193,6 +199,7 @@ private fun Canvas3dContent(
             .fillMaxWidth()
             .background(backgroundColor)
             .aspectRatio(1f)
+            .onVisibilityChanged(minFractionVisible = 0.01f) { isVisible = it }
     ) {
         frame(dz, angle)
     }

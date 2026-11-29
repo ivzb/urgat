@@ -40,6 +40,60 @@ class DefaultInvestmentsRepositoryRefreshTest : DefaultInvestmentsRepositoryTest
     }
 
     @Test
+    fun `isRefreshingFlow stays false on initial observe`() = runTest {
+        repository.create("SNP 500", 300.toBigDecimal(), 200.toBigDecimal(), "etfs", "USD", 1)
+
+        val refreshStates = mutableListOf<Boolean>()
+        val refreshJob = launch(UnconfinedTestDispatcher(testScheduler)) {
+            repository.isRefreshingFlow.collect { refreshStates.add(it) }
+        }
+        val job = launch(UnconfinedTestDispatcher(testScheduler)) {
+            repository.observe(limit = 10, dateRange = NO_DATE_RANGE).collect {}
+        }
+
+        advanceUntilIdle()
+
+        assertTrue(refreshStates.none { it })
+
+        job.cancel()
+        refreshJob.cancel()
+    }
+
+    @Test
+    fun `initial observe emits without waiting for min refresh duration`() = runTest {
+        repository.create("SNP 500", 300.toBigDecimal(), 200.toBigDecimal(), "etfs", "USD", 1)
+
+        repository.observe(limit = 10, dateRange = NO_DATE_RANGE).first()
+
+        assertEquals(0L, testScheduler.currentTime)
+    }
+
+    @Test
+    fun `isRefreshingFlow becomes true then false on actual refresh`() = runTest {
+        repository.create("SNP 500", 300.toBigDecimal(), 200.toBigDecimal(), "etfs", "USD", 1)
+
+        val refreshStates = mutableListOf<Boolean>()
+        val refreshJob = launch(UnconfinedTestDispatcher(testScheduler)) {
+            repository.isRefreshingFlow.collect { refreshStates.add(it) }
+        }
+        val job = launch(UnconfinedTestDispatcher(testScheduler)) {
+            repository.observe(limit = 10, dateRange = NO_DATE_RANGE).collect {}
+        }
+
+        advanceUntilIdle()
+        refreshStates.clear()
+
+        fakeMarketPriceRepository.emitRefresh()
+        advanceUntilIdle()
+
+        assertTrue(refreshStates.contains(true))
+        assertEquals(false, refreshStates.last())
+
+        job.cancel()
+        refreshJob.cancel()
+    }
+
+    @Test
     fun `refresh triggers re-emission with updated market data`() = runTest {
         repository.create("SNP 500", 300.toBigDecimal(), 200.toBigDecimal(), "etfs", "USD", 1)
 
