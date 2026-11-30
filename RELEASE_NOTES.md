@@ -1,3 +1,9 @@
+## Release notes 26.11.23
+
+Improved:
+- Finance pages now open faster and scroll more smoothly, with fewer stutters when swiping between them.
+- Home screen widgets now use less battery while still keeping your prices up to date.
+
 ## Release notes 26.11.22
 
 Improved:
