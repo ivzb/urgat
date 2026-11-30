@@ -45,7 +45,7 @@ class CarMaintenanceTest {
             date = 1000L,
         )
         assertEquals(
-            "\"id1\", \"Oil change\", \"P1\", \"https://example.com\", \"Car A\", 150000, 1000, 1000",
+            """"id1", "Oil change", "P1", "https://example.com", "Car A", 150000, 1000, 1000""",
             cm.formatCsv()
         )
     }

@@ -25,7 +25,7 @@ data class Expense(
     val isDebit by lazy { amount < BigDecimal.ZERO }
 
     fun formatCsv(): String =
-        "\"$id\", \"$name\", \"$amount\", \"$currency\", \"$category\", $date, ${excludeFromAnalytics.toInt()}, $createdAt"
+        """"$id", "$name", "$amount", "$currency", "$category", $date, ${excludeFromAnalytics.toInt()}, $createdAt"""
 
     companion object {
 

@@ -14,7 +14,7 @@ data class Saving(
 ) {
 
     fun formatCsv(): String =
-        "\"$id\", \"$name\", \"$amount\", \"$currency\", $date, $createdAt"
+        """"$id", "$name", "$amount", "$currency", $date, $createdAt"""
 
     companion object {
 

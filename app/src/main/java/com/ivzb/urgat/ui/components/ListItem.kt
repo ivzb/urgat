@@ -237,4 +237,3 @@ private fun ListItemWithColorPreview() {
         )
     }
 }
-

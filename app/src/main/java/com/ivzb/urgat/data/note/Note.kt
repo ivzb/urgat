@@ -8,6 +8,6 @@ data class Note(
 ) {
 
     fun formatCsv(): String =
-        "\"$id\", \"$content\", $createdAt"
+        """"$id", "$content", $createdAt"""
 
 }

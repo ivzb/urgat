@@ -12,6 +12,6 @@ data class Todo(
         get() = !isCompleted && !isDeleted
 
     fun formatCsv(): String =
-        "\"$id\", \"$content\", $isCompleted, $createdAt"
+        """"$id", "$content", $isCompleted, $createdAt"""
 
 }

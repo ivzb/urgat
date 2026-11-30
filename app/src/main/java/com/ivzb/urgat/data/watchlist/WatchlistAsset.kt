@@ -59,6 +59,6 @@ data class WatchlistAsset(
     }
 
     fun formatCsv(): String =
-        "\"$id\", \"$name\", $createdAt"
+        """"$id", "$name", $createdAt"""
 
 }

@@ -21,6 +21,6 @@ data class CarMaintenance(
         }
 
     fun formatCsv(): String =
-        "\"$id\", \"$description\", \"$partNumber\", \"$url\", \"$carName\", $odometer, $date, $createdAt"
+        """"$id", "$description", "$partNumber", "$url", "$carName", $odometer, $date, $createdAt"""
 
 }

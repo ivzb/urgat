@@ -61,7 +61,7 @@ data class Investment(
         }
 
     fun formatCsv(): String =
-        "\"$id\", \"$name\", \"$shares\", \"$costPrice\", \"$category\", \"$currency\", $date, $createdAt"
+        """"$id", "$name", "$shares", "$costPrice", "$category", "$currency", $date, $createdAt"""
 
     companion object {
 

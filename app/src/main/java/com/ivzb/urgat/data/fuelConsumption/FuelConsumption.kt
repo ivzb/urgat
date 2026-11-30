@@ -36,7 +36,7 @@ data class FuelConsumption(
         }
 
     fun formatCsv(): String =
-        "\"$id\", \"$amount\", \"$price\", \"$currency\", \"$type\", \"$carName\", $odometer, $date, $createdAt"
+        """"$id", "$amount", "$price", "$currency", "$type", "$carName", $odometer, $date, $createdAt"""
 
     companion object {
 

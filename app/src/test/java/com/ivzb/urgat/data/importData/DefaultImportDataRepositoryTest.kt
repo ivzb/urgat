@@ -71,16 +71,24 @@ class DefaultImportDataRepositoryTest {
         val inserted = mutableListOf<String>()
 
         repository.importString(
-            content = "\"1\", \"first\"\n\"2\", \"second\nline\"\n\"3\", \"third\"",
+            content = """
+                |"1", "first"
+                |"2", "second
+                |line"
+                |"3", "third"
+            """.trimMargin(),
             parseEntity = { it },
             insertEntities = { inserted += it },
         )
 
         assertEquals(
             listOf(
-                "\"1\", \"first\"",
-                "\"2\", \"second\nline\"",
-                "\"3\", \"third\"",
+                """"1", "first"""",
+                """
+                    |"2", "second
+                    |line"
+                """.trimMargin(),
+                """"3", "third"""",
             ),
             inserted,
         )

@@ -35,7 +35,7 @@ data class Budget(
         }
 
     fun formatCsv(): String =
-        "\"$id\", \"$income\", \"$bankStart\", \"$bankEnd\", \"$currency\", $date, $createdAt"
+        """"$id", "$income", "$bankStart", "$bankEnd", "$currency", $date, $createdAt"""
 
     companion object {
 

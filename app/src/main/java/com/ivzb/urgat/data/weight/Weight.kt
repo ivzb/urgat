@@ -11,6 +11,6 @@ data class Weight(
 ) {
 
     fun formatCsv(): String =
-        "\"$id\", \"$value\", $date, $createdAt"
+        """"$id", "$value", $date, $createdAt"""
 
 }
