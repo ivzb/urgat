@@ -1,3 +1,8 @@
+## Release notes 26.11.24
+
+Improved:
+- Smoother scrolling and faster charts and date pickers.
+
 ## Release notes 26.11.23
 
 Improved:
