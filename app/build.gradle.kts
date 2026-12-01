@@ -75,6 +75,14 @@ android {
         // Declared here so the baselineprofile plugin doesn't copy release's R8 optimization into it, which would
         // record the baseline profile with obfuscated class names.
         create("nonMinifiedRelease")
+
+        // Release build with Compose composition tracing, for profiling composables with Perfetto. Kept out of the
+        // production release because runtime-tracing adds an exported receiver that any app can use to start tracing.
+        create("profiling") {
+            initWith(getByName("release"))
+            isProfileable = true
+            matchingFallbacks += "release"
+        }
     }
 
     compileOptions {
@@ -180,6 +188,7 @@ dependencies {
 
     // Compose
     implementation(libs.androidx.compose.ui)
+    "profilingImplementation"(libs.androidx.compose.runtime.tracing)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.ui.text.google.fonts)
     implementation(libs.androidx.compose.material.icons.core)

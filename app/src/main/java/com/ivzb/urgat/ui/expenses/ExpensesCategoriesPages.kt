@@ -10,6 +10,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
@@ -165,41 +166,46 @@ private fun CategoriesChart(
     modifier: Modifier = Modifier,
 ) {
     val lastExpandedName = expandedCategoryNames.lastOrNull()
-    val expandedCategory = categories.firstOrNull { it.name == lastExpandedName }
 
-    val averageTotals = expandedCategory
-        ?.let { average.categories[it.name].orEmpty() }
-        ?: average.totals
+    // formatting every slice is costly, so it is only redone when the chart's inputs change
+    val (data, defaultText) = remember(group, total, categories, lastExpandedName, average, averagePrefix) {
+        val expandedCategory = categories.firstOrNull { it.name == lastExpandedName }
 
-    val averageText = annotateExpensesTotals(averageTotals, prefix = "$averagePrefix ")
+        val averageTotals = expandedCategory
+            ?.let { average.categories[it.name].orEmpty() }
+            ?: average.totals
 
-    val data: List<PieChartItem>
-    val defaultText: AnnotatedString
+        val averageText = annotateExpensesTotals(averageTotals, prefix = "$averagePrefix ")
 
-    if (expandedCategory == null) {
-        // all categories pie chart
-        data = categories.map {
-            PieChartItem(
-                value = it.expenses.sumOf { it.amount }.toFloat(),
-                title = it.name,
-                total = annotateExpensesTotals(it.totals),
-            )
-        }
-        defaultText = annotateChart(group, total, averageText)
-    } else {
-        // expanded category pie chart
-        data = expandedCategory.expenses
-            .groupBy { it.name }
-            .map { (name, expenses) ->
-                val expenseTotal = Expense.total(expenses)
-
+        if (expandedCategory == null) {
+            // all categories pie chart
+            val allCategories = categories.map {
                 PieChartItem(
-                    value = expenses.sumOf { it.amount }.toFloat(),
-                    title = name,
-                    total = annotateExpensesTotals(expenseTotal),
+                    value = it.expenses.sumOf { it.amount }.toFloat(),
+                    title = it.name,
+                    total = annotateExpensesTotals(it.totals),
                 )
             }
-        defaultText = annotateChart(expandedCategory.name, annotateExpensesTotals(expandedCategory.totals), averageText)
+            allCategories to annotateChart(group, total, averageText)
+        } else {
+            // expanded category pie chart
+            val categoryExpenses = expandedCategory.expenses
+                .groupBy { it.name }
+                .map { (name, expenses) ->
+                    val expenseTotal = Expense.total(expenses)
+
+                    PieChartItem(
+                        value = expenses.sumOf { it.amount }.toFloat(),
+                        title = name,
+                        total = annotateExpensesTotals(expenseTotal),
+                    )
+                }
+            categoryExpenses to annotateChart(
+                expandedCategory.name,
+                annotateExpensesTotals(expandedCategory.totals),
+                averageText,
+            )
+        }
     }
 
     PieChart(

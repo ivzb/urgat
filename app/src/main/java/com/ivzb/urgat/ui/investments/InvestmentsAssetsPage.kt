@@ -5,6 +5,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -100,42 +101,43 @@ private fun AssetsChart(
     modifier: Modifier = Modifier,
 ) {
     val lastExpandedName = expandedAssetNames.lastOrNull()
-    val expandedAsset = assets.firstOrNull { it.name == lastExpandedName }
 
-    val averageTotals = expandedAsset
-        ?.let { average.assets[it.name].orEmpty() }
-        ?: average.totals
+    // formatting every slice is costly, so it is only redone when the chart's inputs change
+    val (data, defaultText) = remember(group, total, assets, lastExpandedName, average, averagePrefix) {
+        val expandedAsset = assets.firstOrNull { it.name == lastExpandedName }
 
-    // the average is what was put in per month, so it reads the cost price without its P&L
-    val averageText = annotateCostPrice(averageTotals, withPnL = false, prefix = "$averagePrefix ")
+        val averageTotals = expandedAsset
+            ?.let { average.assets[it.name].orEmpty() }
+            ?: average.totals
 
-    val data: List<PieChartItem>
-    val defaultText: AnnotatedString
+        // the average is what was put in per month, so it reads the cost price without its P&L
+        val averageText = annotateCostPrice(averageTotals, withPnL = false, prefix = "$averagePrefix ")
 
-    if (expandedAsset == null) {
-        // all assets pie chart
-        data = assets.map {
-            PieChartItem(
-                value = it.marketPrice.toFloat(),
-                title = it.name,
-                total = annotateMarketPrice(it.totals),
-            )
-        }
-        defaultText = annotateChart(group, total, averageText)
-    } else {
-        // expanded asset pie chart
-        data = expandedAsset.investments
-            .groupBy { it.name }
-            .map { (name, investments) ->
-                val investmentTotal = Investment.total(investments)
-
+        if (expandedAsset == null) {
+            // all assets pie chart
+            val allAssets = assets.map {
                 PieChartItem(
-                    value = investments.sumOf { it.totalMarketPrice }.toFloat(),
-                    title = name,
-                    total = annotateMarketPrice(investmentTotal),
+                    value = it.marketPrice.toFloat(),
+                    title = it.name,
+                    total = annotateMarketPrice(it.totals),
                 )
             }
-        defaultText = annotateChart(expandedAsset.name, annotateMarketPrice(expandedAsset.totals), averageText)
+            allAssets to annotateChart(group, total, averageText)
+        } else {
+            // expanded asset pie chart
+            val assetInvestments = expandedAsset.investments
+                .groupBy { it.name }
+                .map { (name, investments) ->
+                    val investmentTotal = Investment.total(investments)
+
+                    PieChartItem(
+                        value = investments.sumOf { it.totalMarketPrice }.toFloat(),
+                        title = name,
+                        total = annotateMarketPrice(investmentTotal),
+                    )
+                }
+            assetInvestments to annotateChart(expandedAsset.name, annotateMarketPrice(expandedAsset.totals), averageText)
+        }
     }
 
     PieChart(

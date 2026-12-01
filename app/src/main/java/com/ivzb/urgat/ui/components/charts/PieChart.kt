@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -82,9 +83,10 @@ fun PieChart(
             .aspectRatio(1f),
     ) {
 
+        // read in the draw phase only, so the selection animation redraws instead of recomposing
         val offsets = data.mapIndexed { index, _ ->
             val isSelected = selectedIndex == index && data.size > 1
-            animateFloatAsState(targetValue = if (isSelected) 50f else 0f).value
+            animateFloatAsState(targetValue = if (isSelected) 50f else 0f)
         }
 
         PieChartCanvas(
@@ -122,7 +124,7 @@ private fun PieChartCanvas(
     data: List<PieChartItem>,
     total: Float,
     strokeWidth: Float,
-    offsets: List<Float>,
+    offsets: List<State<Float>>,
     sliceAngles: MutableList<PieChartSliceAngle>,
     onSliceClick: (PieChartSliceAngle) -> Unit,
 ) {
@@ -174,7 +176,7 @@ private fun DrawScope.drawPieSlices(
     data: List<PieChartItem>,
     total: Float,
     strokeWidth: Float,
-    offsets: List<Float>,
+    offsets: List<State<Float>>,
     sliceAngles: MutableList<PieChartSliceAngle>,
 ) {
 
@@ -192,7 +194,7 @@ private fun DrawScope.drawPieSlices(
 
         val halfStroke = strokeWidth / 2
         val diameter = size.minDimension - strokeWidth
-        val offset = offsets[index]
+        val offset = offsets[index].value
 
         val rad = Math.toRadians((startAngle + sweepAngle / 2).toDouble())
         val dx = (offset * kotlin.math.cos(rad)).toFloat()

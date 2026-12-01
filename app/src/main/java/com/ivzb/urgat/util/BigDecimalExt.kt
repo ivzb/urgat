@@ -8,7 +8,22 @@ import kotlin.math.cos
 
 private val PERCENT = 100.toBigDecimal()
 
-fun BigDecimal.format(digits: Int? = null): String = NumberFormat.getInstance(Locale.getDefault()).apply {
+// NumberFormat is expensive to create and not thread safe, so each thread reuses its own,
+// recreated only when the default locale changes
+private val cachedNumberFormat = ThreadLocal<Pair<Locale, NumberFormat>>()
+
+private fun numberFormat(): NumberFormat {
+    val locale = Locale.getDefault()
+    val cached = cachedNumberFormat.get()
+
+    if (cached != null && cached.first == locale) {
+        return cached.second
+    }
+
+    return NumberFormat.getInstance(locale).also { cachedNumberFormat.set(locale to it) }
+}
+
+fun BigDecimal.format(digits: Int? = null): String = numberFormat().apply {
     minimumFractionDigits = digits ?: 0
     maximumFractionDigits = digits ?: 2
     isGroupingUsed = true

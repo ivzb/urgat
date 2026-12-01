@@ -281,7 +281,7 @@ private fun IncomeAndDateRow(
             onTimestampSelected = {
                 onIntent(AddEditBudgetIntent.UpdateDate(it))
             }
-        ) { selectedDate, dialog ->
+        ) { selectedDate, showDatePicker ->
 
             TextField(
                 value = selectedDate,
@@ -301,7 +301,7 @@ private fun IncomeAndDateRow(
                     .focusRequester(focusRequesters[FieldId.Date.ordinal])
                     .onFocusChanged {
                         if (it.isFocused) {
-                            dialog.show()
+                            showDatePicker()
                             focusManager.clearFocus()
                         }
                     },

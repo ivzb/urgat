@@ -324,7 +324,7 @@ private fun DateRow(
             onTimestampSelected = {
                 onIntent(AddEditSavingIntent.UpdateDate(it))
             }
-        ) { selectedDate, dialog ->
+        ) { selectedDate, showDatePicker ->
 
             TextField(
                 value = selectedDate,
@@ -344,7 +344,7 @@ private fun DateRow(
                     .focusRequester(focusRequesters[FieldId.Date.ordinal])
                     .onFocusChanged {
                         if (it.isFocused) {
-                            dialog.show()
+                            showDatePicker()
                             focusManager.clearFocus()
                         }
                     },

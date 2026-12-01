@@ -6,6 +6,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -157,42 +158,47 @@ private fun CategoriesChart(
     modifier: Modifier = Modifier,
 ) {
     val lastExpandedName = expandedCategoryNames.lastOrNull()
-    val expandedCategory = categories.firstOrNull { it.name == lastExpandedName }
 
-    val averageTotals = expandedCategory
-        ?.let { average.categories[it.name].orEmpty() }
-        ?: average.totals
+    // formatting every slice is costly, so it is only redone when the chart's inputs change
+    val (data, defaultText) = remember(group, total, categories, lastExpandedName, average, averagePrefix) {
+        val expandedCategory = categories.firstOrNull { it.name == lastExpandedName }
 
-    // the average is what was put in per month, so it reads the cost price without its P&L
-    val averageText = annotateCostPrice(averageTotals, withPnL = false, prefix = "$averagePrefix ")
+        val averageTotals = expandedCategory
+            ?.let { average.categories[it.name].orEmpty() }
+            ?: average.totals
 
-    val data: List<PieChartItem>
-    val defaultText: AnnotatedString
+        // the average is what was put in per month, so it reads the cost price without its P&L
+        val averageText = annotateCostPrice(averageTotals, withPnL = false, prefix = "$averagePrefix ")
 
-    if (expandedCategory == null) {
-        // all categories pie chart
-        data = categories.map {
-            PieChartItem(
-                value = it.investments.sumOf { it.totalMarketPrice }.toFloat(),
-                title = it.name,
-                total = annotateMarketPrice(it.totals),
-            )
-        }
-        defaultText = annotateChart(group, total, averageText)
-    } else {
-        // expanded category pie chart
-        data = expandedCategory.investments
-            .groupBy { it.name }
-            .map { (name, investments) ->
-                val investmentTotal = Investment.total(investments)
-
+        if (expandedCategory == null) {
+            // all categories pie chart
+            val allCategories = categories.map {
                 PieChartItem(
-                    value = investments.sumOf { it.totalMarketPrice }.toFloat(),
-                    title = name,
-                    total = annotateMarketPrice(investmentTotal),
+                    value = it.investments.sumOf { it.totalMarketPrice }.toFloat(),
+                    title = it.name,
+                    total = annotateMarketPrice(it.totals),
                 )
             }
-        defaultText = annotateChart(expandedCategory.name, annotateMarketPrice(expandedCategory.totals), averageText)
+            allCategories to annotateChart(group, total, averageText)
+        } else {
+            // expanded category pie chart
+            val categoryInvestments = expandedCategory.investments
+                .groupBy { it.name }
+                .map { (name, investments) ->
+                    val investmentTotal = Investment.total(investments)
+
+                    PieChartItem(
+                        value = investments.sumOf { it.totalMarketPrice }.toFloat(),
+                        title = name,
+                        total = annotateMarketPrice(investmentTotal),
+                    )
+                }
+            categoryInvestments to annotateChart(
+                expandedCategory.name,
+                annotateMarketPrice(expandedCategory.totals),
+                averageText,
+            )
+        }
     }
 
     PieChart(

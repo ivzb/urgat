@@ -18,6 +18,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -159,6 +160,10 @@ private fun InvestmentsPageContent(
     listState: LazyListState,
     onListStateChanged: (LazyListState) -> Unit,
 ) {
+    val netWorthTotal = remember(uiState.netWorth) {
+        annotateMarketPrice(uiState.netWorth?.totals ?: listOf())
+    }
+
     when (page) {
         InvestmentsPage.Yearly -> GroupedCategoriesPage(
             categories = uiState.categoriesYearly,
@@ -175,7 +180,7 @@ private fun InvestmentsPageContent(
 
         InvestmentsPage.AllTime -> CategoriesPage(
             group = stringResource(R.string.all_time),
-            total = annotateMarketPrice(uiState.netWorth?.totals ?: listOf()),
+            total = netWorthTotal,
             categories = uiState.categories,
             expandedCategoryNames = expandedCategoryNames,
 
@@ -196,7 +201,7 @@ private fun InvestmentsPageContent(
 
         InvestmentsPage.Assets -> AssetsPage(
             group = stringResource(R.string.assets),
-            total = annotateMarketPrice(uiState.netWorth?.totals ?: listOf()),
+            total = netWorthTotal,
 
             assets = uiState.assets,
             expandedAssetNames = expandedAssetNames,
