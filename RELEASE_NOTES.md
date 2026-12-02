@@ -1,3 +1,8 @@
+## Release notes 26.11.25
+
+Improved:
+- Under-the-hood improvements to keep the app stable and secure.
+
 ## Release notes 26.11.24
 
 Improved:
