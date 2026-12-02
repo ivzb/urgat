@@ -5,6 +5,7 @@
 - write UI tests
 - consider making generic add/edit screen with forms abstraction
 - make add/edit screens generic
+- remove the kotlin-metadata-jvm resolutionStrategy workaround in app/build.gradle.kts once Hilt is updated and supports Kotlin 2.5.0
 
 ## Improvements
 - add localizations

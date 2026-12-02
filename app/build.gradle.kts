@@ -253,6 +253,18 @@ dependencies {
     "baselineProfile"(project(":baselineprofile"))
 }
 
+// Hilt's processors bundle a kotlin-metadata-jvm that can't read metadata from newer Kotlin compilers, so align it
+// with the Kotlin version until Hilt catches up.
+// NOTE: Workaround for Hilt 2.60.1 + Kotlin 2.5.0 ("Provided Metadata instance has version 2.5.0, while maximum
+// supported version is 2.4.0"). TODO: remove once Hilt ships with a kotlin-metadata-jvm that supports Kotlin 2.5.0
+// (tracked in TODO.md).
+// See https://github.com/google/dagger/issues/5190
+configurations.configureEach {
+    resolutionStrategy {
+        force(libs.kotlin.metadata.jvm)
+    }
+}
+
 kotlin {
     compilerOptions {
         extraWarnings.set(true)
