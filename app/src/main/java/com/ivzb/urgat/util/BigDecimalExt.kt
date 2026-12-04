@@ -46,7 +46,7 @@ fun calculatePnL(costPrice: BigDecimal, marketPrice: BigDecimal?): BigDecimal? {
         return BigDecimal.ZERO
     }
 
-    return (marketPrice - costPrice) / costPrice * PERCENT
+    return (marketPrice - costPrice) * PERCENT / costPrice
 }
 
 fun calculateFuelConsumption(fuelAmount: BigDecimal, distance: Int?): BigDecimal? {

@@ -112,7 +112,6 @@
 - check if bulbank has an API so transactions can be automatically imported
 - add chart for investment instruments and watchlist symbols (maybe a link to the chart?)
 - make a screen for daily results of investments
-- check why WatchlistAsset is using priceChangePercentage instead of calculatePnL
 - consider changing ObserveNetWorthUseCase to deliver investment like data - look at ObserveInvestmentCategoriesUseCase for reference - there we show total gains % instead of daily % change
 - check if it makes sense to replace the existing screenshot tests with the new android studio feature - https://developer.android.com/studio/preview/compose-screenshot-testing
 - add support for btc wallet watchlist

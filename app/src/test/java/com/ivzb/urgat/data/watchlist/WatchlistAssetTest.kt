@@ -39,7 +39,7 @@ class WatchlistAssetTest {
             pricePrecision = 2,
         )
 
-        assertEquals("+3.45 (+2.79%)", asset.formatPriceChange())
+        assertEquals("+3.45 (+2.88%)", asset.formatPriceChange())
     }
 
     @Test
@@ -50,7 +50,7 @@ class WatchlistAssetTest {
             pricePrecision = 2,
         )
 
-        assertEquals("-10.00 (-10%)", asset.formatPriceChange())
+        assertEquals("-10.00 (-9.09%)", asset.formatPriceChange())
     }
 
     @Test
@@ -118,8 +118,19 @@ class WatchlistAssetTest {
             pricePrecision = 2,
         )
 
-        // the percentage is undefined against a zero price, the absolute change still is not
-        assertEquals("-10.00", asset.formatPriceChange())
+        assertEquals("-10.00 (-100%)", asset.formatPriceChange())
+    }
+
+    @Test
+    fun formatPriceChange_zeroPreviousClose() {
+        val asset = watchlistAsset(
+            marketPrice = "10",
+            previousClosePrice = "0.00",
+            pricePrecision = 2,
+        )
+
+        // the percentage is undefined against a zero previous close of any scale, the absolute change still is not
+        assertEquals("+10.00", asset.formatPriceChange())
     }
 
     @Test

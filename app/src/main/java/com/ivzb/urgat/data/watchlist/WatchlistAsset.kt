@@ -1,11 +1,11 @@
 package com.ivzb.urgat.data.watchlist
 
 import com.ivzb.urgat.util.UNKNOWN
+import com.ivzb.urgat.util.calculatePnL
 import com.ivzb.urgat.util.format
 import com.ivzb.urgat.util.formatCurrency
 import com.ivzb.urgat.util.formatPnL
 import java.math.BigDecimal
-import java.math.RoundingMode
 
 data class WatchlistAsset(
     val id: String,
@@ -25,11 +25,7 @@ data class WatchlistAsset(
     }
 
     val priceChangePercentage: BigDecimal? by lazy {
-        marketPrice?.takeIf { it != BigDecimal.ZERO }?.let {
-            priceChange
-                ?.divide(marketPrice, 10, RoundingMode.HALF_UP)
-                ?.multiply(BigDecimal(100))
-        }
+        previousClosePrice?.let { calculatePnL(it, marketPrice) }
     }
 
     /**
@@ -52,7 +48,7 @@ data class WatchlistAsset(
         val priceChange = priceChange ?: return UNKNOWN
 
         val change = priceChange.formatPnL(digits = pricePrecision, withPercentageSign = false)
-        // the percentage is unavailable on its own when the price is zero, the change still is not
+        // the percentage is unavailable on its own when the previous close is zero, the change still is not
         val percentage = priceChangePercentage?.formatPnL() ?: return change
 
         return "$change ($percentage)"
