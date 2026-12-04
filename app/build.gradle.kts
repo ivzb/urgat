@@ -31,8 +31,8 @@ android {
         applicationId = "com.ivzb.urgat"
         minSdk = 26
         targetSdk = 37
-        versionCode = 26_11_25
-        versionName = "26.11.25"
+        versionCode = 26_12_00
+        versionName = "26.12.00"
 
         testInstrumentationRunner = "com.ivzb.urgat.HiltTestRunner"
         vectorDrawables {

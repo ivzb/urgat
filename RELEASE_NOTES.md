@@ -1,3 +1,8 @@
+## Release notes 26.12.00
+
+Fixed:
+- Fixed the daily price change percentage on watchlist assets, and made profit and loss figures more precise across the app.
+
 ## Release notes 26.11.25
 
 Improved:
