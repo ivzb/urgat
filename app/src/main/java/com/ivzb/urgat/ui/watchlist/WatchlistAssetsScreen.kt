@@ -74,12 +74,8 @@ fun WatchlistAssetItem(
         subTextRight = annotateWatchlistAsset(asset),
 
         trailing = {
-            Sparkline(
-                prices = asset.priceHistory,
-                baseline = asset.previousClosePrice?.toDouble(),
-                lineColor = financeColor(asset.priceChange)
-                    .takeUnless { it == Color.Unspecified }
-                    ?: MaterialTheme.colorScheme.onSurfaceVariant,
+            WatchlistAssetSparkline(
+                asset = asset,
                 modifier = Modifier.size(
                     width = dimensionResource(R.dimen.sparkline_width),
                     height = dimensionResource(R.dimen.sparkline_height),
@@ -88,5 +84,20 @@ fun WatchlistAssetItem(
         },
 
         onClick = { onWatchlistAssetClick(asset) }
+    )
+}
+
+@Composable
+internal fun WatchlistAssetSparkline(
+    asset: WatchlistAsset,
+    modifier: Modifier = Modifier,
+) {
+    Sparkline(
+        prices = asset.priceHistory,
+        baseline = asset.previousClosePrice?.toDouble(),
+        lineColor = financeColor(asset.priceChange)
+            .takeUnless { it == Color.Unspecified }
+            ?: MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier,
     )
 }

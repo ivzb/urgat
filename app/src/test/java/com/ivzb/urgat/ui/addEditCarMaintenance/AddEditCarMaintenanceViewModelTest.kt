@@ -7,6 +7,7 @@ import com.ivzb.urgat.domain.carMaintenance.FakeDeleteCarMaintenanceUseCase
 import com.ivzb.urgat.domain.carMaintenance.FakeGetCarMaintenanceUseCase
 import com.ivzb.urgat.domain.carMaintenance.FakeGetLastUsedCarMaintenanceCarNameUseCase
 import com.ivzb.urgat.domain.carMaintenance.FakeUpdateCarMaintenanceUseCase
+import com.ivzb.urgat.ui.components.PreviewMode
 import kotlin.test.assertFailsWith
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -91,8 +92,39 @@ class AddEditCarMaintenanceViewModelTest {
         assertTrue(state.withDelete)
         assertTrue(state.withDuplicate)
         assertFalse(state.withClearDefaults)
+        assertEquals(PreviewMode.Enabled, state.previewMode)
         assertFalse(state.shouldNavigateBack)
-        assertEquals(R.string.edit_car_maintenance, state.screenTitleResId)
+        assertEquals(R.string.view_car_maintenance, state.screenTitleResId)
+    }
+
+    @Test
+    fun `togglePreviewMode switches between preview and edit keeping edits`() = runTest {
+        getUseCase.toReturn = carMaintenance
+
+        viewModel = createViewModel(id = CAR_MAINTENANCE_ID)
+
+        advanceUntilIdle()
+
+        viewModel.onIntent(AddEditCarMaintenanceIntent.TogglePreviewMode)
+        assertFalse(viewModel.uiState.value.previewMode.isEnabled)
+        assertEquals(R.string.edit_car_maintenance, viewModel.uiState.value.screenTitleResId)
+
+        viewModel.onIntent(AddEditCarMaintenanceIntent.UpdateDescription("Brake pads"))
+        viewModel.onIntent(AddEditCarMaintenanceIntent.TogglePreviewMode)
+
+        val state = viewModel.uiState.value
+        assertTrue(state.previewMode.isEnabled)
+        assertEquals(R.string.view_car_maintenance, state.screenTitleResId)
+        assertEquals("Brake pads", state.description)
+    }
+
+    @Test
+    fun `togglePreviewMode for new car maintenance previews the draft`() = runTest {
+        viewModel.onIntent(AddEditCarMaintenanceIntent.TogglePreviewMode)
+
+        val state = viewModel.uiState.value
+        assertTrue(state.previewMode.isEnabled)
+        assertEquals(R.string.view_car_maintenance, state.screenTitleResId)
     }
 
     @Test

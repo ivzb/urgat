@@ -8,6 +8,7 @@ import com.ivzb.urgat.domain.trade.FakeGetLastUsedTradeCurrencyUseCase
 import com.ivzb.urgat.domain.trade.FakeGetLastUsedTradeNameUseCase
 import com.ivzb.urgat.domain.trade.FakeGetTradeUseCase
 import com.ivzb.urgat.domain.trade.FakeUpdateTradeUseCase
+import com.ivzb.urgat.ui.components.PreviewMode
 import java.math.BigDecimal
 import kotlin.test.assertFailsWith
 import kotlinx.coroutines.Dispatchers
@@ -106,7 +107,48 @@ class AddEditTradeViewModelTest {
         assertEquals("USD", state.currency)
         assertEquals(1L, state.date)
         assertEquals(true, state.withDelete)
+        assertEquals(PreviewMode.Enabled, state.previewMode)
+        assertEquals(R.string.view_trade, state.screenTitleResId)
         assertEquals(false, state.shouldNavigateBack)
+    }
+
+    @Test
+    fun `togglePreviewMode switches between preview and edit keeping edits`() = runTest {
+        val tradeId = "123"
+        getUseCase.toReturn = Trade(
+            id = tradeId,
+            name = "AAPL",
+            amount = BigDecimal("150"),
+            currency = "USD",
+            date = 1L,
+            isDeleted = false,
+            createdAt = 1L,
+        )
+
+        viewModel = createViewModel(id = tradeId)
+
+        advanceUntilIdle()
+
+        viewModel.onIntent(AddEditTradeIntent.TogglePreviewMode)
+        assertFalse(viewModel.uiState.value.previewMode.isEnabled)
+        assertEquals(R.string.edit_trade, viewModel.uiState.value.screenTitleResId)
+
+        viewModel.onIntent(AddEditTradeIntent.UpdateName("NVDA"))
+        viewModel.onIntent(AddEditTradeIntent.TogglePreviewMode)
+
+        val state = viewModel.uiState.value
+        assertTrue(state.previewMode.isEnabled)
+        assertEquals(R.string.view_trade, state.screenTitleResId)
+        assertEquals("NVDA", state.name)
+    }
+
+    @Test
+    fun `togglePreviewMode for new trade previews the draft`() = runTest {
+        viewModel.onIntent(AddEditTradeIntent.TogglePreviewMode)
+
+        val state = viewModel.uiState.value
+        assertTrue(state.previewMode.isEnabled)
+        assertEquals(R.string.view_trade, state.screenTitleResId)
     }
 
     @Test
@@ -291,6 +333,7 @@ class AddEditTradeViewModelTest {
         assertTrue(state.date > 123L)
         assertFalse(state.withDelete)
         assertFalse(state.withDuplicate)
+        assertEquals(PreviewMode(), state.previewMode)
         assertFalse(state.shouldNavigateBack)
     }
 

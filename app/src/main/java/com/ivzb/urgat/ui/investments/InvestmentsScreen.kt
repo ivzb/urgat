@@ -335,7 +335,15 @@ fun InvestmentItem(
         ),
 
         trailing = if (showSparkline) {
-            { InvestmentSparkline(investment) }
+            {
+                InvestmentSparkline(
+                    investment = investment,
+                    modifier = Modifier.size(
+                        width = dimensionResource(R.dimen.sparkline_width),
+                        height = dimensionResource(R.dimen.sparkline_height),
+                    ),
+                )
+            }
         } else {
             null
         },
@@ -345,17 +353,17 @@ fun InvestmentItem(
 }
 
 @Composable
-internal fun InvestmentSparkline(investment: Investment) {
+internal fun InvestmentSparkline(
+    investment: Investment,
+    modifier: Modifier = Modifier,
+) {
     Sparkline(
         prices = investment.priceHistory,
         baseline = investment.previousClosePrice?.toDouble(),
         lineColor = financeColor(investment.priceChange)
             .takeUnless { it == Color.Unspecified }
             ?: MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.size(
-            width = dimensionResource(R.dimen.sparkline_width),
-            height = dimensionResource(R.dimen.sparkline_height),
-        ),
+        modifier = modifier,
     )
 }
 

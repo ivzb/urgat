@@ -37,13 +37,21 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ivzb.urgat.R
+import com.ivzb.urgat.data.watchlist.WatchlistAsset
 import com.ivzb.urgat.ui.components.AllDevicesPreview
 import com.ivzb.urgat.ui.components.DeleteButton
 import com.ivzb.urgat.ui.components.LoadingState
+import com.ivzb.urgat.ui.components.PreviewChart
+import com.ivzb.urgat.ui.components.PreviewField
+import com.ivzb.urgat.ui.components.PreviewMode
+import com.ivzb.urgat.ui.components.PreviewModeToggleButton
 import com.ivzb.urgat.ui.components.TextTopAppBar
 import com.ivzb.urgat.ui.components.rememberDebouncedClick
 import com.ivzb.urgat.ui.components.responsiveButtonWidth
 import com.ivzb.urgat.ui.theme.UrgatTheme
+import com.ivzb.urgat.ui.watchlist.WatchlistAssetSparkline
+import com.ivzb.urgat.util.annotateWatchlistAsset
+import java.math.BigDecimal
 import kotlinx.coroutines.launch
 
 private enum class FieldId {
@@ -119,6 +127,8 @@ fun AddEditWatchlistAssetScreen(
                     label = R.string.loading,
                     modifier = Modifier.weight(1f)
                 )
+            } else if (uiState.previewMode.isEnabled) {
+                WatchlistAssetPreviewContent(uiState = uiState)
             } else {
                 AddEditWatchlistAssetForm(
                     uiState = uiState,
@@ -151,11 +161,42 @@ private fun AddEditWatchlistAssetTopAppBar(
         title = uiState.screenTitleResId,
         onBack = onBack,
         actionsContent = {
+            PreviewModeToggleButton(
+                previewMode = uiState.previewMode,
+                onClick = { onIntent(AddEditWatchlistAssetIntent.TogglePreviewMode) },
+            )
+
             if (uiState.withDelete) {
                 DeleteButton(onClick = { onIntent(AddEditWatchlistAssetIntent.DeleteWatchlistAsset) })
             }
         },
     )
+}
+
+@Composable
+private fun WatchlistAssetPreviewContent(
+    uiState: AddEditWatchlistAssetUiState,
+) {
+    PreviewField(label = R.string.name, value = uiState.name)
+
+    val asset = uiState.asset ?: return
+
+    asset.description?.let { description ->
+        PreviewField(label = R.string.description, value = description)
+    }
+
+    // nothing but the name is known until a quote was fetched
+    if (!asset.hasMarketPrice) return
+
+    PreviewChart(prices = asset.priceHistory) { modifier ->
+        WatchlistAssetSparkline(asset = asset, modifier = modifier)
+    }
+
+    PreviewField(label = R.string.market_price, value = asset.formatMarketPrice())
+
+    if (asset.priceChange != null) {
+        PreviewField(label = R.string.price_change_today, value = annotateWatchlistAsset(asset))
+    }
 }
 
 @Composable
@@ -260,6 +301,38 @@ private fun EditWatchlistAssetContentPreview() {
                 uiState = AddEditWatchlistAssetUiState(
                     screenTitleResId = R.string.edit_watchlist_asset,
                     name = "AAPL",
+                ),
+                onIntent = {},
+                onBack = {},
+                modifier = Modifier
+            )
+        }
+    }
+}
+
+@AllDevicesPreview
+@Composable
+private fun PreviewWatchlistAssetContentPreview() {
+    UrgatTheme {
+        Surface {
+            AddEditWatchlistAssetScreen(
+                uiState = AddEditWatchlistAssetUiState(
+                    screenTitleResId = R.string.view_watchlist_asset,
+                    name = "AAPL",
+                    withDelete = true,
+                    previewMode = PreviewMode.Enabled,
+                    asset = WatchlistAsset(
+                        id = "1",
+                        name = "AAPL",
+                        description = "Apple Inc.",
+                        marketPrice = BigDecimal("231.45"),
+                        currency = "USD",
+                        previousClosePrice = BigDecimal("228.10"),
+                        pricePrecision = 2,
+                        isDeleted = false,
+                        createdAt = 0L,
+                        priceHistory = listOf(228.6, 229.4, 228.9, 230.2, 231.0, 230.4, 231.8, 231.45),
+                    ),
                 ),
                 onIntent = {},
                 onBack = {},

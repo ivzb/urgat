@@ -12,9 +12,9 @@
         <action>Type '1000' in the 'Bank start' field and leave 'Bank end (optional)' empty</action>
         <action>Leave the date at its default value. If the date field is empty, tap it and confirm today's date in the date picker</action>
         <action>Tap 'Save'. The app should return to the Budgets tab and a budget with an income of 3210 should be visible (it may be formatted with a thousands separator or decimals, for example 3,210.00), scrolling if needed</action>
-        <action>Tap the budget with an income of 3210. The 'Edit Budget' screen should open with an income of 3210 and a bank start of 1000 (values may be shown with decimals, for example 3210.0)</action>
-        <action>Replace the income with '3450' and tap 'Save'. The Budgets tab should show a budget with an income of 3450</action>
-        <action>Tap the budget with an income of 3450 to open the 'Edit Budget' screen</action>
+        <action>Tap the budget with an income of 3210. A screen titled 'Budget' should open in read only preview mode showing an income of 3210 EUR and a bank start of 1000 EUR (values may be shown with decimals, for example 3210.0 EUR)</action>
+        <action>Tap the 'Edit' icon in the top app bar, replace the income with '3450' and tap 'Save'. The Budgets tab should show a budget with an income of 3450</action>
+        <action>Tap the budget with an income of 3450 to open the 'Budget' screen</action>
         <action>Tap the 'Delete' icon in the top app bar. The app should return to the Budgets tab and the budget with an income of 3450 should no longer be visible</action>
     </actions>
 </journey>

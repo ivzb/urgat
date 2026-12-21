@@ -10,6 +10,7 @@ import com.ivzb.urgat.domain.fuelConsumption.GetLastUsedFuelConsumptionCarNameUs
 import com.ivzb.urgat.domain.fuelConsumption.GetLastUsedFuelConsumptionCurrencyUseCase
 import com.ivzb.urgat.domain.fuelConsumption.GetLastUsedFuelConsumptionTypeUseCase
 import com.ivzb.urgat.domain.fuelConsumption.UpdateFuelConsumptionUseCase
+import com.ivzb.urgat.ui.components.PreviewMode
 import com.ivzb.urgat.util.Assert
 import com.ivzb.urgat.util.sanitize
 import dagger.assisted.Assisted
@@ -70,7 +71,23 @@ class AddEditFuelConsumptionViewModel @AssistedInject constructor(
             AddEditFuelConsumptionIntent.DeleteFuelConsumption -> deleteFuelConsumption()
             AddEditFuelConsumptionIntent.DuplicateFuelConsumption -> duplicateFuelConsumption()
             AddEditFuelConsumptionIntent.ClearDefaults -> clearDefaults()
+            AddEditFuelConsumptionIntent.TogglePreviewMode -> togglePreviewMode()
             AddEditFuelConsumptionIntent.UserMessageShown -> userMessageShown()
+        }
+    }
+
+    private fun togglePreviewMode() {
+        _uiState.update {
+            val previewMode = it.previewMode.toggle()
+
+            it.copy(
+                previewMode = previewMode,
+                screenTitleResId = when {
+                    previewMode.isEnabled -> R.string.view_fuel_consumption
+                    fuelConsumptionId == null -> R.string.add_fuel_consumption
+                    else -> R.string.edit_fuel_consumption
+                },
+            )
         }
     }
 
@@ -203,6 +220,7 @@ class AddEditFuelConsumptionViewModel @AssistedInject constructor(
                 date = System.currentTimeMillis(),
                 withDelete = false,
                 withDuplicate = false,
+                previewMode = PreviewMode(),
             )
         }
     }
@@ -289,6 +307,8 @@ class AddEditFuelConsumptionViewModel @AssistedInject constructor(
                             date = fuelConsumption.date,
                             isLoading = false,
                             withDelete = true,
+                            previewMode = PreviewMode.Enabled,
+                            screenTitleResId = R.string.view_fuel_consumption,
                         )
                     }
                 } else {

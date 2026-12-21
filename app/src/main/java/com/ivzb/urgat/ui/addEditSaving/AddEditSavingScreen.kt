@@ -50,10 +50,16 @@ import com.ivzb.urgat.ui.components.DatePicker
 import com.ivzb.urgat.ui.components.DeleteButton
 import com.ivzb.urgat.ui.components.LoadingState
 import com.ivzb.urgat.ui.components.MoreMenu
+import com.ivzb.urgat.ui.components.PreviewField
+import com.ivzb.urgat.ui.components.PreviewMode
+import com.ivzb.urgat.ui.components.PreviewModeToggleButton
 import com.ivzb.urgat.ui.components.TextTopAppBar
 import com.ivzb.urgat.ui.components.rememberDebouncedClick
 import com.ivzb.urgat.ui.components.responsiveButtonWidth
 import com.ivzb.urgat.ui.theme.UrgatTheme
+import com.ivzb.urgat.util.format
+import com.ivzb.urgat.util.formatCurrency
+import com.ivzb.urgat.util.toLocalDate
 import kotlinx.coroutines.launch
 
 private enum class FieldId {
@@ -132,6 +138,8 @@ fun AddEditSavingScreen(
                     label = R.string.loading,
                     modifier = Modifier.weight(1f)
                 )
+            } else if (uiState.previewMode.isEnabled) {
+                SavingPreviewContent(uiState = uiState)
             } else {
                 AddEditSavingForm(
                     uiState = uiState,
@@ -164,6 +172,11 @@ private fun AddEditSavingTopAppBar(
         title = uiState.screenTitleResId,
         onBack = onBack,
         actionsContent = {
+            PreviewModeToggleButton(
+                previewMode = uiState.previewMode,
+                onClick = { onIntent(AddEditSavingIntent.TogglePreviewMode) },
+            )
+
             if (uiState.withDelete) {
                 DeleteButton(onClick = { onIntent(AddEditSavingIntent.DeleteSaving) })
             }
@@ -354,6 +367,18 @@ private fun DateRow(
 }
 
 @Composable
+private fun SavingPreviewContent(
+    uiState: AddEditSavingUiState,
+) {
+    PreviewField(label = R.string.name, value = uiState.name)
+    PreviewField(
+        label = R.string.amount_hint,
+        value = "${uiState.amount} ${uiState.currency.formatCurrency()}".trim(),
+    )
+    PreviewField(label = R.string.date, value = uiState.date.toLocalDate().format())
+}
+
+@Composable
 private fun SaveButton(
     onIntent: (AddEditSavingIntent) -> Unit,
 ) {
@@ -395,6 +420,30 @@ private fun EditSavingContentPreview() {
                     screenTitleResId = R.string.edit_saving,
                     name = "Emergency fund",
                     amount = "500",
+                ),
+                onIntent = {},
+                onBack = {},
+                modifier = Modifier
+            )
+        }
+    }
+}
+
+@AllDevicesPreview
+@Composable
+private fun PreviewSavingContentPreview() {
+    UrgatTheme {
+        Surface {
+            AddEditSavingScreen(
+                uiState = AddEditSavingUiState(
+                    screenTitleResId = R.string.view_saving,
+                    name = "Emergency fund",
+                    amount = "500",
+                    currency = "EUR",
+                    date = 0L,
+                    withDelete = true,
+                    withDuplicate = true,
+                    previewMode = PreviewMode.Enabled,
                 ),
                 onIntent = {},
                 onBack = {},

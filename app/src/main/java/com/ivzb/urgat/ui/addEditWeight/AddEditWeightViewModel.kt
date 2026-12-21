@@ -7,6 +7,7 @@ import com.ivzb.urgat.domain.weight.CreateWeightUseCase
 import com.ivzb.urgat.domain.weight.DeleteWeightUseCase
 import com.ivzb.urgat.domain.weight.GetWeightUseCase
 import com.ivzb.urgat.domain.weight.UpdateWeightUseCase
+import com.ivzb.urgat.ui.components.PreviewMode
 import com.ivzb.urgat.util.Assert
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -49,7 +50,23 @@ class AddEditWeightViewModel @AssistedInject constructor(
             is AddEditWeightIntent.UpdateDate -> updateDate(intent.date)
             AddEditWeightIntent.SaveWeight -> saveWeight()
             AddEditWeightIntent.DeleteWeight -> deleteWeight()
+            AddEditWeightIntent.TogglePreviewMode -> togglePreviewMode()
             AddEditWeightIntent.UserMessageShown -> userMessageShown()
+        }
+    }
+
+    private fun togglePreviewMode() {
+        _uiState.update {
+            val previewMode = it.previewMode.toggle()
+
+            it.copy(
+                previewMode = previewMode,
+                screenTitleResId = when {
+                    previewMode.isEnabled -> R.string.view_weight
+                    weightId == null -> R.string.add_weight
+                    else -> R.string.edit_weight
+                },
+            )
         }
     }
 
@@ -164,7 +181,9 @@ class AddEditWeightViewModel @AssistedInject constructor(
                             value = weight.value.toString(),
                             date = weight.date,
                             isLoading = false,
-                            withDelete = true
+                            withDelete = true,
+                            previewMode = PreviewMode.Enabled,
+                            screenTitleResId = R.string.view_weight,
                         )
                     }
                 } else {

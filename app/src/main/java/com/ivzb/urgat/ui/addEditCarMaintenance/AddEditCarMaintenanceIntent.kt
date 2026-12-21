@@ -11,5 +11,6 @@ sealed class AddEditCarMaintenanceIntent {
     object DeleteCarMaintenance: AddEditCarMaintenanceIntent()
     object DuplicateCarMaintenance: AddEditCarMaintenanceIntent()
     object ClearDefaults: AddEditCarMaintenanceIntent()
+    object TogglePreviewMode: AddEditCarMaintenanceIntent()
     object UserMessageShown: AddEditCarMaintenanceIntent()
 }

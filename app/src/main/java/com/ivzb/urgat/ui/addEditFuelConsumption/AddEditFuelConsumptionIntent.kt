@@ -12,5 +12,6 @@ sealed class AddEditFuelConsumptionIntent {
     object DeleteFuelConsumption: AddEditFuelConsumptionIntent()
     object DuplicateFuelConsumption: AddEditFuelConsumptionIntent()
     object ClearDefaults: AddEditFuelConsumptionIntent()
+    object TogglePreviewMode: AddEditFuelConsumptionIntent()
     object UserMessageShown: AddEditFuelConsumptionIntent()
 }

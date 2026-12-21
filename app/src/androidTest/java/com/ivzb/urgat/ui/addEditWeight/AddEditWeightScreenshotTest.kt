@@ -6,6 +6,7 @@ import com.ivzb.urgat.R
 import com.ivzb.urgat.annotations.Screenshot
 import com.ivzb.urgat.data.source.sample.SampleData
 import com.ivzb.urgat.ui.base.ScreenshotTest
+import com.ivzb.urgat.ui.components.PreviewMode
 import com.ivzb.urgat.ui.theme.UrgatTheme
 import org.junit.Test
 
@@ -26,6 +27,19 @@ class AddEditWeightScreenshotTest: ScreenshotTest() {
                 screenTitleResId = R.string.edit_weight,
                 value = weight.value.toString(),
                 date = weight.date,
+            )
+        },
+    )
+
+    @Test
+    fun screenshotTest_AddEditWeightScreen_previewWeight() = screenshotTest(
+        uiState = SampleData.SAMPLE_WEIGHTS.first().let { weight ->
+            AddEditWeightUiState(
+                screenTitleResId = R.string.view_weight,
+                value = weight.value.toString(),
+                date = weight.date,
+                withDelete = true,
+                previewMode = PreviewMode.Enabled,
             )
         },
     )

@@ -10,5 +10,6 @@ sealed class AddEditInvestmentIntent {
     object SaveInvestment: AddEditInvestmentIntent()
     object DeleteInvestment: AddEditInvestmentIntent()
     object DuplicateInvestment: AddEditInvestmentIntent()
+    object TogglePreviewMode: AddEditInvestmentIntent()
     object UserMessageShown: AddEditInvestmentIntent()
 }

@@ -7,6 +7,7 @@ import com.ivzb.urgat.domain.saving.FakeDeleteSavingUseCase
 import com.ivzb.urgat.domain.saving.FakeGetLastUsedSavingCurrencyUseCase
 import com.ivzb.urgat.domain.saving.FakeGetSavingUseCase
 import com.ivzb.urgat.domain.saving.FakeUpdateSavingUseCase
+import com.ivzb.urgat.ui.components.PreviewMode
 import java.math.BigDecimal
 import kotlin.test.assertFailsWith
 import kotlinx.coroutines.Dispatchers
@@ -90,7 +91,48 @@ class AddEditSavingViewModelTest {
         Assert.assertEquals(123L, state.date)
         Assert.assertEquals(false, state.isLoading)
         Assert.assertEquals(true, state.withDelete)
+        Assert.assertEquals(PreviewMode.Enabled, state.previewMode)
+        Assert.assertEquals(R.string.view_saving, state.screenTitleResId)
         Assert.assertEquals(false, state.shouldNavigateBack)
+    }
+
+    @Test
+    fun `togglePreviewMode switches between preview and edit keeping edits`() = runTest {
+        val savingId = "123"
+        getUseCase.toReturn = Saving(
+            id = savingId,
+            name = "Emergency fund",
+            amount = BigDecimal("500"),
+            currency = "EUR",
+            date = 123L,
+            isDeleted = false,
+            createdAt = 1L,
+        )
+
+        viewModel = createViewModel(id = savingId)
+
+        advanceUntilIdle()
+
+        viewModel.onIntent(AddEditSavingIntent.TogglePreviewMode)
+        Assert.assertFalse(viewModel.uiState.value.previewMode.isEnabled)
+        Assert.assertEquals(R.string.edit_saving, viewModel.uiState.value.screenTitleResId)
+
+        viewModel.onIntent(AddEditSavingIntent.UpdateName("Vacation"))
+        viewModel.onIntent(AddEditSavingIntent.TogglePreviewMode)
+
+        val state = viewModel.uiState.value
+        Assert.assertTrue(state.previewMode.isEnabled)
+        Assert.assertEquals(R.string.view_saving, state.screenTitleResId)
+        Assert.assertEquals("Vacation", state.name)
+    }
+
+    @Test
+    fun `togglePreviewMode for new saving previews the draft`() = runTest {
+        viewModel.onIntent(AddEditSavingIntent.TogglePreviewMode)
+
+        val state = viewModel.uiState.value
+        Assert.assertTrue(state.previewMode.isEnabled)
+        Assert.assertEquals(R.string.view_saving, state.screenTitleResId)
     }
 
     @Test
@@ -306,6 +348,7 @@ class AddEditSavingViewModelTest {
         assertTrue(state.date > 123L)
         Assert.assertFalse(state.withDelete)
         Assert.assertFalse(state.withDuplicate)
+        Assert.assertEquals(PreviewMode(), state.previewMode)
         Assert.assertFalse(state.shouldNavigateBack)
     }
 

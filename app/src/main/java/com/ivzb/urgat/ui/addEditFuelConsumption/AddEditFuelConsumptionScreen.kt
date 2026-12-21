@@ -46,10 +46,16 @@ import com.ivzb.urgat.ui.components.DatePicker
 import com.ivzb.urgat.ui.components.DeleteButton
 import com.ivzb.urgat.ui.components.LoadingState
 import com.ivzb.urgat.ui.components.MoreMenu
+import com.ivzb.urgat.ui.components.PreviewField
+import com.ivzb.urgat.ui.components.PreviewMode
+import com.ivzb.urgat.ui.components.PreviewModeToggleButton
 import com.ivzb.urgat.ui.components.TextTopAppBar
 import com.ivzb.urgat.ui.components.rememberDebouncedClick
 import com.ivzb.urgat.ui.components.responsiveButtonWidth
 import com.ivzb.urgat.ui.theme.UrgatTheme
+import com.ivzb.urgat.util.format
+import com.ivzb.urgat.util.formatCurrency
+import com.ivzb.urgat.util.toLocalDate
 import kotlinx.coroutines.launch
 
 private enum class FieldId {
@@ -130,6 +136,8 @@ fun AddEditFuelConsumptionScreen(
                     label = R.string.loading,
                     modifier = Modifier.weight(1f)
                 )
+            } else if (uiState.previewMode.isEnabled) {
+                FuelConsumptionPreviewContent(uiState = uiState)
             } else {
                 AddEditFuelConsumptionForm(
                     uiState = uiState,
@@ -162,6 +170,11 @@ private fun AddEditFuelConsumptionTopAppBar(
         title = uiState.screenTitleResId,
         onBack = onBack,
         actionsContent = {
+            PreviewModeToggleButton(
+                previewMode = uiState.previewMode,
+                onClick = { onIntent(AddEditFuelConsumptionIntent.TogglePreviewMode) },
+            )
+
             if (uiState.withDelete) {
                 DeleteButton(onClick = { onIntent(AddEditFuelConsumptionIntent.DeleteFuelConsumption) })
             }
@@ -416,6 +429,21 @@ private fun DateRow(
 }
 
 @Composable
+private fun FuelConsumptionPreviewContent(
+    uiState: AddEditFuelConsumptionUiState,
+) {
+    PreviewField(label = R.string.fuel_consumption_amount_hint, value = uiState.amount)
+    PreviewField(
+        label = R.string.fuel_consumption_price_hint,
+        value = "${uiState.price} ${uiState.currency.formatCurrency()}".trim(),
+    )
+    PreviewField(label = R.string.fuel_consumption_type_hint, value = uiState.type)
+    PreviewField(label = R.string.fuel_consumption_car_name_hint, value = uiState.carName)
+    PreviewField(label = R.string.fuel_consumption_odometer_hint, value = uiState.odometer)
+    PreviewField(label = R.string.date, value = uiState.date.toLocalDate().format())
+}
+
+@Composable
 private fun SaveButton(
     onIntent: (AddEditFuelConsumptionIntent) -> Unit,
 ) {
@@ -462,6 +490,33 @@ private fun EditFuelConsumptionScreenPreview() {
                     carName = "Mercedes w140",
                     odometer = "150000",
                     date = 0L,
+                ),
+                onIntent = {},
+                onBack = {},
+                modifier = Modifier
+            )
+        }
+    }
+}
+
+@AllDevicesPreview
+@Composable
+private fun PreviewFuelConsumptionScreenPreview() {
+    UrgatTheme {
+        Surface {
+            AddEditFuelConsumptionScreen(
+                uiState = AddEditFuelConsumptionUiState(
+                    screenTitleResId = R.string.view_fuel_consumption,
+                    amount = "45.5",
+                    price = "2.35",
+                    currency = "EUR",
+                    type = "Diesel",
+                    carName = "Mercedes w140",
+                    odometer = "150000",
+                    date = 0L,
+                    withDelete = true,
+                    withDuplicate = true,
+                    previewMode = PreviewMode.Enabled,
                 ),
                 onIntent = {},
                 onBack = {},

@@ -7,6 +7,7 @@ import com.ivzb.urgat.domain.note.CreateNoteUseCase
 import com.ivzb.urgat.domain.note.DeleteNoteUseCase
 import com.ivzb.urgat.domain.note.GetNoteUseCase
 import com.ivzb.urgat.domain.note.UpdateNoteUseCase
+import com.ivzb.urgat.ui.components.PreviewMode
 import com.ivzb.urgat.util.Assert
 import com.ivzb.urgat.util.sanitize
 import dagger.assisted.Assisted
@@ -49,7 +50,23 @@ class AddEditNoteViewModel @AssistedInject constructor(
             is AddEditNoteIntent.UpdateContent -> updateContent(intent.value)
             AddEditNoteIntent.SaveNote -> saveNote()
             AddEditNoteIntent.DeleteNote -> deleteNote()
+            AddEditNoteIntent.TogglePreviewMode -> togglePreviewMode()
             AddEditNoteIntent.UserMessageShown -> userMessageShown()
+        }
+    }
+
+    private fun togglePreviewMode() {
+        _uiState.update {
+            val previewMode = it.previewMode.toggle()
+
+            it.copy(
+                previewMode = previewMode,
+                screenTitleResId = when {
+                    previewMode.isEnabled -> R.string.view_note
+                    noteId == null -> R.string.add_note
+                    else -> R.string.edit_note
+                },
+            )
         }
     }
 
@@ -155,7 +172,9 @@ class AddEditNoteViewModel @AssistedInject constructor(
                         it.copy(
                             content = note.content,
                             isLoading = false,
-                            withDelete = true
+                            withDelete = true,
+                            previewMode = PreviewMode.Enabled,
+                            screenTitleResId = R.string.view_note,
                         )
                     }
                 } else {

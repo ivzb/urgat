@@ -7,6 +7,7 @@ import com.ivzb.urgat.domain.todo.CreateTodoUseCase
 import com.ivzb.urgat.domain.todo.DeleteTodoUseCase
 import com.ivzb.urgat.domain.todo.GetTodoUseCase
 import com.ivzb.urgat.domain.todo.UpdateTodoUseCase
+import com.ivzb.urgat.ui.components.PreviewMode
 import com.ivzb.urgat.util.Assert
 import com.ivzb.urgat.util.sanitize
 import dagger.assisted.Assisted
@@ -49,7 +50,23 @@ class AddEditTodoViewModel @AssistedInject constructor(
             is AddEditTodoIntent.UpdateContent -> updateContent(intent.value)
             AddEditTodoIntent.SaveTodo -> saveTodo()
             AddEditTodoIntent.DeleteTodo -> deleteTodo()
+            AddEditTodoIntent.TogglePreviewMode -> togglePreviewMode()
             AddEditTodoIntent.UserMessageShown -> userMessageShown()
+        }
+    }
+
+    private fun togglePreviewMode() {
+        _uiState.update {
+            val previewMode = it.previewMode.toggle()
+
+            it.copy(
+                previewMode = previewMode,
+                screenTitleResId = when {
+                    previewMode.isEnabled -> R.string.view_todo
+                    todoId == null -> R.string.add_todo
+                    else -> R.string.edit_todo
+                },
+            )
         }
     }
 
@@ -157,6 +174,8 @@ class AddEditTodoViewModel @AssistedInject constructor(
                             isTodoCompleted = todo.isCompleted,
                             isLoading = false,
                             withDelete = true,
+                            previewMode = PreviewMode.Enabled,
+                            screenTitleResId = R.string.view_todo,
                         )
                     }
                 } else {

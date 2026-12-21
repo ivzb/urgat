@@ -11,9 +11,10 @@
         <action>Type '10' in the 'Shares' field and '100' in the 'Market cost price' field</action>
         <action>Type 'Journey ETFs' in the 'Category' field and 'EUR' in the 'Currency' field. Leave the date at its default value</action>
         <action>Tap 'Save'. The app should return to the Investments tab and show an investment 'Journey index fund' in category 'Journey ETFs' with 10 shares. Ignore the market price, which may be shown as '—'</action>
-        <action>Tap 'Journey index fund'. The 'Edit Investment' screen should open with 10 shares, market cost price 100, Category 'Journey ETFs' and Currency 'EUR'</action>
+        <action>Tap 'Journey index fund'. A screen titled 'Investment' should open in read only preview mode showing Name 'Journey index fund', 10 shares, market cost price 100, Category 'Journey ETFs' and Currency 'EUR', with no text fields and no 'Save' button</action>
+        <action>Tap the 'Edit' icon in the top app bar. The editable form should be shown with the same values and a 'Save' button</action>
         <action>Replace the shares with '12' and tap 'Save'. The Investments tab should show 'Journey index fund' with 12 shares</action>
-        <action>Tap 'Journey index fund' to open the 'Edit Investment' screen</action>
+        <action>Tap 'Journey index fund' to open the 'Investment' preview screen</action>
         <action>Tap the 'Delete' icon in the top app bar. The app should return to the Investments tab and 'Journey index fund' should no longer be visible</action>
     </actions>
 </journey>

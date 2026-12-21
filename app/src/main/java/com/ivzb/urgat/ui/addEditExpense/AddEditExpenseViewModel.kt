@@ -8,6 +8,7 @@ import com.ivzb.urgat.domain.expense.DeleteExpenseUseCase
 import com.ivzb.urgat.domain.expense.GetExpenseUseCase
 import com.ivzb.urgat.domain.expense.GetLastUsedCurrencyUseCase
 import com.ivzb.urgat.domain.expense.UpdateExpenseUseCase
+import com.ivzb.urgat.ui.components.PreviewMode
 import com.ivzb.urgat.util.Assert
 import com.ivzb.urgat.util.sanitize
 import dagger.assisted.Assisted
@@ -63,7 +64,23 @@ class AddEditExpenseViewModel @AssistedInject constructor(
             AddEditExpenseIntent.SaveExpense -> saveExpense()
             AddEditExpenseIntent.DeleteExpense -> deleteExpense()
             AddEditExpenseIntent.DuplicateExpense -> duplicateExpense()
+            AddEditExpenseIntent.TogglePreviewMode -> togglePreviewMode()
             AddEditExpenseIntent.UserMessageShown -> userMessageShown()
+        }
+    }
+
+    private fun togglePreviewMode() {
+        _uiState.update {
+            val previewMode = it.previewMode.toggle()
+
+            it.copy(
+                previewMode = previewMode,
+                screenTitleResId = when {
+                    previewMode.isEnabled -> R.string.view_expense
+                    expenseId == null -> R.string.add_expense
+                    else -> R.string.edit_expense
+                },
+            )
         }
     }
 
@@ -187,6 +204,7 @@ class AddEditExpenseViewModel @AssistedInject constructor(
                 date = System.currentTimeMillis(),
                 withDelete = false,
                 withDuplicate = false,
+                previewMode = PreviewMode(),
             )
         }
     }
@@ -257,6 +275,8 @@ class AddEditExpenseViewModel @AssistedInject constructor(
                             excludeFromAnalytics = expense.excludeFromAnalytics,
                             isLoading = false,
                             withDelete = true,
+                            previewMode = PreviewMode.Enabled,
+                            screenTitleResId = R.string.view_expense,
                         )
                     }
                 } else {

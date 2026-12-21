@@ -10,5 +10,6 @@ sealed class AddEditExpenseIntent {
     object SaveExpense: AddEditExpenseIntent()
     object DeleteExpense: AddEditExpenseIntent()
     object DuplicateExpense: AddEditExpenseIntent()
+    object TogglePreviewMode: AddEditExpenseIntent()
     object UserMessageShown: AddEditExpenseIntent()
 }

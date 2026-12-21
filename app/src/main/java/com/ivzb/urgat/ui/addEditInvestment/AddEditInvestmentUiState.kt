@@ -1,6 +1,8 @@
 package com.ivzb.urgat.ui.addEditInvestment
 
 import androidx.annotation.StringRes
+import com.ivzb.urgat.data.investment.Investment
+import com.ivzb.urgat.ui.components.PreviewMode
 
 data class AddEditInvestmentUiState(
     @StringRes
@@ -16,5 +18,7 @@ data class AddEditInvestmentUiState(
     val userMessage: Int? = null,
     val withDelete: Boolean = false,
     val withDuplicate: Boolean = false,
+    val previewMode: PreviewMode = PreviewMode(),
+    val investment: Investment? = null,
     val shouldNavigateBack: Boolean = false,
 )

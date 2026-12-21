@@ -8,6 +8,7 @@ import com.ivzb.urgat.domain.investment.DeleteInvestmentUseCase
 import com.ivzb.urgat.domain.investment.GetInvestmentUseCase
 import com.ivzb.urgat.domain.investment.GetLastUsedInvestmentCurrencyUseCase
 import com.ivzb.urgat.domain.investment.UpdateInvestmentUseCase
+import com.ivzb.urgat.ui.components.PreviewMode
 import com.ivzb.urgat.util.Assert
 import com.ivzb.urgat.util.sanitize
 import dagger.assisted.Assisted
@@ -64,7 +65,23 @@ class AddEditInvestmentViewModel @AssistedInject constructor(
             AddEditInvestmentIntent.SaveInvestment -> saveInvestment()
             AddEditInvestmentIntent.DeleteInvestment -> deleteInvestment()
             AddEditInvestmentIntent.DuplicateInvestment -> duplicateInvestment()
+            AddEditInvestmentIntent.TogglePreviewMode -> togglePreviewMode()
             AddEditInvestmentIntent.UserMessageShown -> userMessageShown()
+        }
+    }
+
+    private fun togglePreviewMode() {
+        _uiState.update {
+            val previewMode = it.previewMode.toggle()
+
+            it.copy(
+                previewMode = previewMode,
+                screenTitleResId = when {
+                    previewMode.isEnabled -> R.string.view_investment
+                    investmentId == null -> R.string.add_investment
+                    else -> R.string.edit_investment
+                },
+            )
         }
     }
 
@@ -219,6 +236,8 @@ class AddEditInvestmentViewModel @AssistedInject constructor(
                 date = System.currentTimeMillis(),
                 withDelete = false,
                 withDuplicate = false,
+                previewMode = PreviewMode(),
+                investment = null,
             )
         }
     }
@@ -258,7 +277,10 @@ class AddEditInvestmentViewModel @AssistedInject constructor(
                             currency = investment.currency,
                             date = investment.date,
                             isLoading = false,
-                            withDelete = true
+                            withDelete = true,
+                            previewMode = PreviewMode.Enabled,
+                            screenTitleResId = R.string.view_investment,
+                            investment = investment,
                         )
                     }
                 } else {

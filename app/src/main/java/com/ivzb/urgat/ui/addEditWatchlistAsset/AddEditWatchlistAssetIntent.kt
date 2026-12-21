@@ -5,4 +5,5 @@ sealed class AddEditWatchlistAssetIntent {
     object SaveWatchlistAsset: AddEditWatchlistAssetIntent()
     object DeleteWatchlistAsset: AddEditWatchlistAssetIntent()
     object UserMessageShown: AddEditWatchlistAssetIntent()
+    object TogglePreviewMode: AddEditWatchlistAssetIntent()
 }

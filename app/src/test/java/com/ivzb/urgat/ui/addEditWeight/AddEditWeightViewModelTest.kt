@@ -6,6 +6,7 @@ import com.ivzb.urgat.domain.weight.FakeCreateWeightUseCase
 import com.ivzb.urgat.domain.weight.FakeDeleteWeightUseCase
 import com.ivzb.urgat.domain.weight.FakeGetWeightUseCase
 import com.ivzb.urgat.domain.weight.FakeUpdateWeightUseCase
+import com.ivzb.urgat.ui.components.PreviewMode
 import io.mockk.InternalPlatformDsl.toStr
 import java.math.BigDecimal
 import kotlin.test.assertFailsWith
@@ -92,7 +93,46 @@ class AddEditWeightViewModelTest {
         assertEquals(1L, state.date)
         assertEquals(false, state.isLoading)
         assertEquals(true, state.withDelete)
+        assertEquals(PreviewMode.Enabled, state.previewMode)
+        assertEquals(R.string.view_weight, state.screenTitleResId)
         assertEquals(false, state.shouldNavigateBack)
+    }
+
+    @Test
+    fun `togglePreviewMode switches between preview and edit keeping edits`() = runTest {
+        val weightId = "123"
+        getUseCase.toReturn = Weight(
+            id = weightId,
+            value = "80.5".toBigDecimal(),
+            date = 1L,
+            isDeleted = false,
+            createdAt = 1L,
+        )
+
+        val viewModel = createViewModel(id = weightId)
+
+        advanceUntilIdle()
+
+        viewModel.onIntent(AddEditWeightIntent.TogglePreviewMode)
+        assertFalse(viewModel.uiState.value.previewMode.isEnabled)
+        assertEquals(R.string.edit_weight, viewModel.uiState.value.screenTitleResId)
+
+        viewModel.onIntent(AddEditWeightIntent.UpdateValue("81.5"))
+        viewModel.onIntent(AddEditWeightIntent.TogglePreviewMode)
+
+        val state = viewModel.uiState.value
+        assertTrue(state.previewMode.isEnabled)
+        assertEquals(R.string.view_weight, state.screenTitleResId)
+        assertEquals("81.5", state.value)
+    }
+
+    @Test
+    fun `togglePreviewMode for new weight previews the draft`() = runTest {
+        viewModel.onIntent(AddEditWeightIntent.TogglePreviewMode)
+
+        val state = viewModel.uiState.value
+        assertTrue(state.previewMode.isEnabled)
+        assertEquals(R.string.view_weight, state.screenTitleResId)
     }
 
     @Test

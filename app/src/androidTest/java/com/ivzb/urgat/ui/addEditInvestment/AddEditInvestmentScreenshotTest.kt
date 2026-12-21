@@ -6,7 +6,9 @@ import com.ivzb.urgat.R
 import com.ivzb.urgat.annotations.Screenshot
 import com.ivzb.urgat.data.source.sample.SampleData
 import com.ivzb.urgat.ui.base.ScreenshotTest
+import com.ivzb.urgat.ui.components.PreviewMode
 import com.ivzb.urgat.ui.theme.UrgatTheme
+import java.math.BigDecimal
 import org.junit.Test
 
 @Screenshot
@@ -31,6 +33,32 @@ class AddEditInvestmentScreenshotTest: ScreenshotTest() {
                 currency = investment.currency,
                 date = investment.date,
                 focusIndex = -1,
+            )
+        },
+    )
+
+    @Test
+    fun screenshotTest_AddEditInvestmentScreen_previewInvestment() = screenshotTest(
+        uiState = SampleData.SAMPLE_INVESTMENTS.first().let { investment ->
+            AddEditInvestmentUiState(
+                screenTitleResId = R.string.view_investment,
+                name = investment.name,
+                shares = investment.shares.toString(),
+                costPrice = investment.costPrice.toString(),
+                category = investment.category,
+                currency = investment.currency,
+                date = investment.date,
+                withDelete = true,
+                withDuplicate = true,
+                previewMode = PreviewMode.Enabled,
+                investment = investment.copy(
+                    marketPrice = investment.costPrice + BigDecimal("5.12"),
+                    pricePrecision = 2,
+                    previousClosePrice = investment.costPrice,
+                    priceChange = BigDecimal("5.12"),
+                    priceHistory = listOf(0.0, -1.2, 1.4, 2.1, 1.6, 3.8, 5.12)
+                        .map { investment.costPrice.toDouble() + it },
+                ),
             )
         },
     )

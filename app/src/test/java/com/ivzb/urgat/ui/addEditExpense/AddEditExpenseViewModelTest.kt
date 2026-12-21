@@ -7,6 +7,7 @@ import com.ivzb.urgat.domain.expense.FakeDeleteExpenseUseCase
 import com.ivzb.urgat.domain.expense.FakeGetExpenseUseCase
 import com.ivzb.urgat.domain.expense.FakeGetLastUsedCurrencyUseCase
 import com.ivzb.urgat.domain.expense.FakeUpdateExpenseUseCase
+import com.ivzb.urgat.ui.components.PreviewMode
 import java.math.BigDecimal
 import kotlin.test.assertFailsWith
 import kotlinx.coroutines.Dispatchers
@@ -95,7 +96,50 @@ class AddEditExpenseViewModelTest {
         assertEquals(false, state.excludeFromAnalytics)
         assertEquals(false, state.isLoading)
         assertEquals(true, state.withDelete)
+        assertEquals(PreviewMode.Enabled, state.previewMode)
+        assertEquals(R.string.view_expense, state.screenTitleResId)
         assertEquals(false, state.shouldNavigateBack)
+    }
+
+    @Test
+    fun `togglePreviewMode switches between preview and edit keeping edits`() = runTest {
+        val expenseId = "123"
+        getUseCase.toReturn = Expense(
+            id = expenseId,
+            name = "Taxi",
+            amount = BigDecimal("15"),
+            currency = "EUR",
+            category = "Transport",
+            date = 123L,
+            excludeFromAnalytics = false,
+            isDeleted = false,
+            createdAt = 1L,
+        )
+
+        viewModel = createViewModel(id = expenseId)
+
+        advanceUntilIdle()
+
+        viewModel.onIntent(AddEditExpenseIntent.TogglePreviewMode)
+        assertFalse(viewModel.uiState.value.previewMode.isEnabled)
+        assertEquals(R.string.edit_expense, viewModel.uiState.value.screenTitleResId)
+
+        viewModel.onIntent(AddEditExpenseIntent.UpdateName("Bus"))
+        viewModel.onIntent(AddEditExpenseIntent.TogglePreviewMode)
+
+        val state = viewModel.uiState.value
+        assertTrue(state.previewMode.isEnabled)
+        assertEquals(R.string.view_expense, state.screenTitleResId)
+        assertEquals("Bus", state.name)
+    }
+
+    @Test
+    fun `togglePreviewMode for new expense previews the draft`() = runTest {
+        viewModel.onIntent(AddEditExpenseIntent.TogglePreviewMode)
+
+        val state = viewModel.uiState.value
+        assertTrue(state.previewMode.isEnabled)
+        assertEquals(R.string.view_expense, state.screenTitleResId)
     }
 
     @Test
@@ -307,6 +351,7 @@ class AddEditExpenseViewModelTest {
         assertEquals(false, state.excludeFromAnalytics)
         assertFalse(state.withDelete)
         assertFalse(state.withDuplicate)
+        assertEquals(PreviewMode(), state.previewMode)
         assertFalse(state.shouldNavigateBack)
     }
 

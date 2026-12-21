@@ -8,5 +8,6 @@ sealed class AddEditSavingIntent {
     object SaveSaving: AddEditSavingIntent()
     object DeleteSaving: AddEditSavingIntent()
     object DuplicateSaving: AddEditSavingIntent()
+    object TogglePreviewMode: AddEditSavingIntent()
     object UserMessageShown: AddEditSavingIntent()
 }

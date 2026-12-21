@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions")
+
 package com.ivzb.urgat.ui.addEditCarMaintenance
 
 import androidx.annotation.VisibleForTesting
@@ -46,10 +48,15 @@ import com.ivzb.urgat.ui.components.DatePicker
 import com.ivzb.urgat.ui.components.DeleteButton
 import com.ivzb.urgat.ui.components.LoadingState
 import com.ivzb.urgat.ui.components.MoreMenu
+import com.ivzb.urgat.ui.components.PreviewField
+import com.ivzb.urgat.ui.components.PreviewMode
+import com.ivzb.urgat.ui.components.PreviewModeToggleButton
 import com.ivzb.urgat.ui.components.TextTopAppBar
 import com.ivzb.urgat.ui.components.rememberDebouncedClick
 import com.ivzb.urgat.ui.components.responsiveButtonWidth
 import com.ivzb.urgat.ui.theme.UrgatTheme
+import com.ivzb.urgat.util.format
+import com.ivzb.urgat.util.toLocalDate
 import kotlinx.coroutines.launch
 
 private enum class FieldId {
@@ -129,6 +136,8 @@ fun AddEditCarMaintenanceScreen(
                     label = R.string.loading,
                     modifier = Modifier.weight(1f)
                 )
+            } else if (uiState.previewMode.isEnabled) {
+                CarMaintenancePreviewContent(uiState = uiState)
             } else {
                 AddEditCarMaintenanceForm(
                     uiState = uiState,
@@ -161,6 +170,11 @@ private fun AddEditCarMaintenanceTopAppBar(
         title = uiState.screenTitleResId,
         onBack = onBack,
         actionsContent = {
+            PreviewModeToggleButton(
+                previewMode = uiState.previewMode,
+                onClick = { onIntent(AddEditCarMaintenanceIntent.TogglePreviewMode) },
+            )
+
             if (uiState.withDelete) {
                 DeleteButton(onClick = { onIntent(AddEditCarMaintenanceIntent.DeleteCarMaintenance) })
             }
@@ -247,6 +261,25 @@ private fun ColumnScope.AddEditCarMaintenanceForm(
     LaunchedEffect(uiState.isLoading) {
         focusRequesters.getOrNull(uiState.focusIndex)?.requestFocus()
     }
+}
+
+@Composable
+private fun CarMaintenancePreviewContent(
+    uiState: AddEditCarMaintenanceUiState,
+) {
+    PreviewField(label = R.string.car_maintenance_description_hint, value = uiState.description)
+
+    if (uiState.partNumber.isNotBlank()) {
+        PreviewField(label = R.string.part_number, value = uiState.partNumber)
+    }
+
+    if (uiState.url.isNotBlank()) {
+        PreviewField(label = R.string.url, value = uiState.url)
+    }
+
+    PreviewField(label = R.string.car_maintenance_car_name_hint, value = uiState.carName)
+    PreviewField(label = R.string.car_maintenance_odometer_hint, value = uiState.odometer)
+    PreviewField(label = R.string.date, value = uiState.date.toLocalDate().format())
 }
 
 @Composable
@@ -463,6 +496,32 @@ private fun EditCarMaintenanceScreenPreview() {
                     carName = "Mercedes w140",
                     odometer = "150000",
                     date = 0L,
+                ),
+                onIntent = {},
+                onBack = {},
+                modifier = Modifier
+            )
+        }
+    }
+}
+
+@AllDevicesPreview
+@Composable
+private fun PreviewCarMaintenanceScreenPreview() {
+    UrgatTheme {
+        Surface {
+            AddEditCarMaintenanceScreen(
+                uiState = AddEditCarMaintenanceUiState(
+                    screenTitleResId = R.string.view_car_maintenance,
+                    description = "Oil change",
+                    partNumber = "ABC123",
+                    url = "https://example.com",
+                    carName = "Mercedes w140",
+                    odometer = "150000",
+                    date = 0L,
+                    withDelete = true,
+                    withDuplicate = true,
+                    previewMode = PreviewMode.Enabled,
                 ),
                 onIntent = {},
                 onBack = {},

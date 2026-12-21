@@ -27,4 +27,5 @@
     <dimen name="menu_badge_size">12dp</dimen>
     <dimen name="sparkline_width">48dp</dimen>
     <dimen name="sparkline_height">24dp</dimen>
+    <dimen name="price_chart_height">160dp</dimen>
 </resources>

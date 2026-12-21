@@ -8,6 +8,7 @@ import com.ivzb.urgat.domain.saving.DeleteSavingUseCase
 import com.ivzb.urgat.domain.saving.GetLastUsedSavingCurrencyUseCase
 import com.ivzb.urgat.domain.saving.GetSavingUseCase
 import com.ivzb.urgat.domain.saving.UpdateSavingUseCase
+import com.ivzb.urgat.ui.components.PreviewMode
 import com.ivzb.urgat.util.Assert
 import com.ivzb.urgat.util.sanitize
 import dagger.assisted.Assisted
@@ -62,7 +63,23 @@ class AddEditSavingViewModel @AssistedInject constructor(
             AddEditSavingIntent.SaveSaving -> saveSaving()
             AddEditSavingIntent.DeleteSaving -> deleteSaving()
             AddEditSavingIntent.DuplicateSaving -> duplicateSaving()
+            AddEditSavingIntent.TogglePreviewMode -> togglePreviewMode()
             AddEditSavingIntent.UserMessageShown -> userMessageShown()
+        }
+    }
+
+    private fun togglePreviewMode() {
+        _uiState.update {
+            val previewMode = it.previewMode.toggle()
+
+            it.copy(
+                previewMode = previewMode,
+                screenTitleResId = when {
+                    previewMode.isEnabled -> R.string.view_saving
+                    savingId == null -> R.string.add_saving
+                    else -> R.string.edit_saving
+                },
+            )
         }
     }
 
@@ -199,6 +216,7 @@ class AddEditSavingViewModel @AssistedInject constructor(
                 date = System.currentTimeMillis(),
                 withDelete = false,
                 withDuplicate = false,
+                previewMode = PreviewMode(),
             )
         }
     }
@@ -236,7 +254,9 @@ class AddEditSavingViewModel @AssistedInject constructor(
                             currency = saving.currency,
                             date = saving.date,
                             isLoading = false,
-                            withDelete = true
+                            withDelete = true,
+                            previewMode = PreviewMode.Enabled,
+                            screenTitleResId = R.string.view_saving,
                         )
                     }
                 } else {

@@ -6,6 +6,7 @@ import com.ivzb.urgat.domain.note.FakeCreateNoteUseCase
 import com.ivzb.urgat.domain.note.FakeDeleteNoteUseCase
 import com.ivzb.urgat.domain.note.FakeGetNoteUseCase
 import com.ivzb.urgat.domain.note.FakeUpdateNoteUseCase
+import com.ivzb.urgat.ui.components.PreviewMode
 import kotlin.test.assertFailsWith
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -82,7 +83,45 @@ class AddEditNoteViewModelTest {
         assertFalse(state.isLoading)
         assertEquals("123", getUseCase.calledWithId)
         assertEquals(true, state.withDelete)
+        assertEquals(PreviewMode.Enabled, state.previewMode)
+        assertEquals(R.string.view_note, state.screenTitleResId)
         assertEquals(false, state.shouldNavigateBack)
+    }
+
+    @Test
+    fun `togglePreviewMode switches between preview and edit keeping edits`() = runTest {
+        val noteId = "123"
+        getUseCase.toReturn = Note(
+            id = noteId,
+            content = "Note",
+            isDeleted = false,
+            createdAt = 123
+        )
+
+        viewModel = createViewModel(id = noteId)
+
+        advanceUntilIdle()
+
+        viewModel.onIntent(AddEditNoteIntent.TogglePreviewMode)
+        assertFalse(viewModel.uiState.value.previewMode.isEnabled)
+        assertEquals(R.string.edit_note, viewModel.uiState.value.screenTitleResId)
+
+        viewModel.onIntent(AddEditNoteIntent.UpdateContent("Edited"))
+        viewModel.onIntent(AddEditNoteIntent.TogglePreviewMode)
+
+        val state = viewModel.uiState.value
+        assertTrue(state.previewMode.isEnabled)
+        assertEquals(R.string.view_note, state.screenTitleResId)
+        assertEquals("Edited", state.content)
+    }
+
+    @Test
+    fun `togglePreviewMode for new note previews the draft`() = runTest {
+        viewModel.onIntent(AddEditNoteIntent.TogglePreviewMode)
+
+        val state = viewModel.uiState.value
+        assertTrue(state.previewMode.isEnabled)
+        assertEquals(R.string.view_note, state.screenTitleResId)
     }
 
     @Test

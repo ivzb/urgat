@@ -7,6 +7,7 @@ import com.ivzb.urgat.domain.watchlist.CreateWatchlistAssetUseCase
 import com.ivzb.urgat.domain.watchlist.DeleteWatchlistAssetUseCase
 import com.ivzb.urgat.domain.watchlist.GetWatchlistAssetUseCase
 import com.ivzb.urgat.domain.watchlist.UpdateWatchlistAssetUseCase
+import com.ivzb.urgat.ui.components.PreviewMode
 import com.ivzb.urgat.util.Assert
 import com.ivzb.urgat.util.sanitize
 import dagger.assisted.Assisted
@@ -51,6 +52,22 @@ class AddEditWatchlistAssetViewModel @AssistedInject constructor(
             AddEditWatchlistAssetIntent.SaveWatchlistAsset -> saveWatchlistAsset()
             AddEditWatchlistAssetIntent.DeleteWatchlistAsset -> deleteWatchlistAsset()
             AddEditWatchlistAssetIntent.UserMessageShown -> userMessageShown()
+            AddEditWatchlistAssetIntent.TogglePreviewMode -> togglePreviewMode()
+        }
+    }
+
+    private fun togglePreviewMode() {
+        _uiState.update {
+            val previewMode = it.previewMode.toggle()
+
+            it.copy(
+                previewMode = previewMode,
+                screenTitleResId = when {
+                    previewMode.isEnabled -> R.string.view_watchlist_asset
+                    watchlistAssetId == null -> R.string.add_watchlist_asset
+                    else -> R.string.edit_watchlist_asset
+                },
+            )
         }
     }
 
@@ -156,7 +173,10 @@ class AddEditWatchlistAssetViewModel @AssistedInject constructor(
                         it.copy(
                             name = watchlistAsset.name,
                             isLoading = false,
-                            withDelete = true
+                            withDelete = true,
+                            previewMode = PreviewMode.Enabled,
+                            screenTitleResId = R.string.view_watchlist_asset,
+                            asset = watchlistAsset,
                         )
                     }
                 } else {

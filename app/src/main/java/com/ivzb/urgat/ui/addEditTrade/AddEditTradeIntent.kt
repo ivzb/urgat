@@ -8,5 +8,6 @@ sealed class AddEditTradeIntent {
     object SaveTrade: AddEditTradeIntent()
     object DeleteTrade: AddEditTradeIntent()
     object DuplicateTrade: AddEditTradeIntent()
+    object TogglePreviewMode: AddEditTradeIntent()
     object UserMessageShown: AddEditTradeIntent()
 }

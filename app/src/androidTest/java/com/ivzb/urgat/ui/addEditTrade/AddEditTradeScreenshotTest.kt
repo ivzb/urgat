@@ -6,6 +6,7 @@ import com.ivzb.urgat.R
 import com.ivzb.urgat.annotations.Screenshot
 import com.ivzb.urgat.data.source.sample.SampleData
 import com.ivzb.urgat.ui.base.ScreenshotTest
+import com.ivzb.urgat.ui.components.PreviewMode
 import com.ivzb.urgat.ui.theme.UrgatTheme
 import org.junit.Test
 
@@ -29,6 +30,22 @@ class AddEditTradeScreenshotTest: ScreenshotTest() {
                 currency = trade.currency,
                 date = trade.date,
                 focusIndex = -1,
+            )
+        },
+    )
+
+    @Test
+    fun screenshotTest_AddEditTradeScreen_previewTrade() = screenshotTest(
+        uiState = SampleData.SAMPLE_TRADES.first().let { trade ->
+            AddEditTradeUiState(
+                screenTitleResId = R.string.view_trade,
+                name = trade.name,
+                amount = trade.amount.toString(),
+                currency = trade.currency,
+                date = trade.date,
+                withDelete = true,
+                withDuplicate = true,
+                previewMode = PreviewMode.Enabled,
             )
         },
     )

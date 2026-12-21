@@ -45,15 +45,28 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ivzb.urgat.R
+import com.ivzb.urgat.data.investment.Investment
 import com.ivzb.urgat.ui.components.AllDevicesPreview
 import com.ivzb.urgat.ui.components.DatePicker
 import com.ivzb.urgat.ui.components.DeleteButton
 import com.ivzb.urgat.ui.components.LoadingState
 import com.ivzb.urgat.ui.components.MoreMenu
+import com.ivzb.urgat.ui.components.PreviewChart
+import com.ivzb.urgat.ui.components.PreviewField
+import com.ivzb.urgat.ui.components.PreviewMode
+import com.ivzb.urgat.ui.components.PreviewModeToggleButton
 import com.ivzb.urgat.ui.components.TextTopAppBar
 import com.ivzb.urgat.ui.components.rememberDebouncedClick
 import com.ivzb.urgat.ui.components.responsiveButtonWidth
+import com.ivzb.urgat.ui.investments.InvestmentSparkline
 import com.ivzb.urgat.ui.theme.UrgatTheme
+import com.ivzb.urgat.util.annotateFinance
+import com.ivzb.urgat.util.format
+import com.ivzb.urgat.util.formatCurrency
+import com.ivzb.urgat.util.formatPrice
+import com.ivzb.urgat.util.formatPriceChange
+import com.ivzb.urgat.util.toLocalDate
+import java.math.BigDecimal
 import kotlinx.coroutines.launch
 
 private enum class FieldId {
@@ -134,6 +147,8 @@ fun AddEditInvestmentScreen(
                     label = R.string.loading,
                     modifier = Modifier.weight(1f)
                 )
+            } else if (uiState.previewMode.isEnabled) {
+                InvestmentPreviewContent(uiState = uiState)
             } else {
                 AddEditInvestmentForm(
                     uiState = uiState,
@@ -166,6 +181,11 @@ private fun AddEditInvestmentTopAppBar(
         title = uiState.screenTitleResId,
         onBack = onBack,
         actionsContent = {
+            PreviewModeToggleButton(
+                previewMode = uiState.previewMode,
+                onClick = { onIntent(AddEditInvestmentIntent.TogglePreviewMode) },
+            )
+
             if (uiState.withDelete) {
                 DeleteButton(onClick = { onIntent(AddEditInvestmentIntent.DeleteInvestment) })
             }
@@ -405,6 +425,56 @@ private fun CurrencyAndDateRow(
 }
 
 @Composable
+private fun InvestmentPreviewContent(
+    uiState: AddEditInvestmentUiState,
+) {
+    val currency = uiState.currency.formatCurrency()
+
+    PreviewField(label = R.string.name, value = uiState.name)
+
+    uiState.investment?.let { investment ->
+        InvestmentMarketPreview(investment = investment)
+    }
+
+    PreviewField(label = R.string.shares_hint, value = uiState.shares)
+    PreviewField(label = R.string.cost_price_hint, value = "${uiState.costPrice} $currency".trim())
+    PreviewField(label = R.string.category_hint, value = uiState.category)
+    PreviewField(label = R.string.currency_hint, value = currency)
+    PreviewField(label = R.string.date, value = uiState.date.toLocalDate().format())
+}
+
+@Composable
+private fun InvestmentMarketPreview(
+    investment: Investment,
+) {
+    investment.description?.let { description ->
+        PreviewField(label = R.string.description, value = description)
+    }
+
+    // a stale quote is only the cost price, there is no market data to show
+    if (investment.isMarketPriceStale) return
+
+    PreviewChart(prices = investment.priceHistory) { modifier ->
+        InvestmentSparkline(investment = investment, modifier = modifier)
+    }
+
+    PreviewField(
+        label = R.string.market_price,
+        value = investment.marketPrice.formatPrice(investment.currency, digits = investment.pricePrecision),
+    )
+
+    investment.priceChange?.let { priceChange ->
+        PreviewField(
+            label = R.string.price_change_today,
+            value = annotateFinance(
+                text = formatPriceChange(priceChange, investment.previousClosePrice, digits = investment.pricePrecision),
+                amount = priceChange,
+            ),
+        )
+    }
+}
+
+@Composable
 private fun SaveButton(
     onIntent: (AddEditInvestmentIntent) -> Unit,
 ) {
@@ -455,6 +525,50 @@ private fun EditInvestmentContentPreview() {
         }
     }
 }
+
+@AllDevicesPreview
+@Composable
+private fun PreviewInvestmentContentPreview() {
+    UrgatTheme {
+        Surface {
+            AddEditInvestmentScreen(
+                uiState = AddEditInvestmentUiState(
+                    screenTitleResId = R.string.view_investment,
+                    name = "SNP 500",
+                    currency = "USD",
+                    shares = "500",
+                    costPrice = "512.34",
+                    category = "ETF",
+                    withDelete = true,
+                    withDuplicate = true,
+                    previewMode = PreviewMode.Enabled,
+                    investment = previewInvestment,
+                ),
+                onIntent = {},
+                onBack = {},
+                modifier = Modifier
+            )
+        }
+    }
+}
+
+private val previewInvestment = Investment(
+    id = "1",
+    name = "SNP 500",
+    shares = BigDecimal("500"),
+    costPrice = BigDecimal("512.34"),
+    marketPrice = BigDecimal("530.12"),
+    category = "ETF",
+    currency = "USD",
+    date = 0L,
+    isDeleted = false,
+    createdAt = 0L,
+    description = "SPDR S&P 500 ETF Trust",
+    pricePrecision = 2,
+    previousClosePrice = BigDecimal("525.00"),
+    priceChange = BigDecimal("5.12"),
+    priceHistory = listOf(525.4, 524.1, 526.8, 527.3, 526.2, 528.9, 529.5, 528.7, 530.12),
+)
 
 @AllDevicesPreview
 @Composable

@@ -3,8 +3,8 @@ package com.ivzb.urgat.data.investment
 import com.ivzb.urgat.util.UNKNOWN
 import com.ivzb.urgat.util.calculatePnL
 import com.ivzb.urgat.util.div
-import com.ivzb.urgat.util.format
 import com.ivzb.urgat.util.formatCurrency
+import com.ivzb.urgat.util.formatPrice
 import com.ivzb.urgat.util.toLocalDate
 import java.math.BigDecimal
 import java.time.YearMonth
@@ -57,7 +57,7 @@ data class Investment(
         if (isMarketPriceStale) {
             UNKNOWN
         } else {
-            "${totalMarketPrice.format(digits = pricePrecision)} ${currency.formatCurrency()}"
+            totalMarketPrice.formatPrice(currency, digits = pricePrecision)
         }
 
     fun formatCsv(): String =

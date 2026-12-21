@@ -1,6 +1,7 @@
 package com.ivzb.urgat.ui.addEditFuelConsumption
 
 import androidx.annotation.StringRes
+import com.ivzb.urgat.ui.components.PreviewMode
 
 data class AddEditFuelConsumptionUiState(
     @StringRes
@@ -18,5 +19,6 @@ data class AddEditFuelConsumptionUiState(
     val withDelete: Boolean = false,
     val withDuplicate: Boolean = false,
     val withClearDefaults: Boolean = false,
+    val previewMode: PreviewMode = PreviewMode(),
     val shouldNavigateBack: Boolean = false
 )

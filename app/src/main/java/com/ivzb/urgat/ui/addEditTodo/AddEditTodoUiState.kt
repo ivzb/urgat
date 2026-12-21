@@ -1,6 +1,7 @@
 package com.ivzb.urgat.ui.addEditTodo
 
 import androidx.annotation.StringRes
+import com.ivzb.urgat.ui.components.PreviewMode
 
 data class AddEditTodoUiState(
     @StringRes
@@ -11,5 +12,6 @@ data class AddEditTodoUiState(
     val isLoading: Boolean = false,
     val userMessage: Int? = null,
     val withDelete: Boolean = false,
+    val previewMode: PreviewMode = PreviewMode(),
     val shouldNavigateBack: Boolean = false
 )

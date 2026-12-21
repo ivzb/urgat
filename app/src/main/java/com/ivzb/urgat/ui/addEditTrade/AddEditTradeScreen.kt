@@ -50,10 +50,16 @@ import com.ivzb.urgat.ui.components.DatePicker
 import com.ivzb.urgat.ui.components.DeleteButton
 import com.ivzb.urgat.ui.components.LoadingState
 import com.ivzb.urgat.ui.components.MoreMenu
+import com.ivzb.urgat.ui.components.PreviewField
+import com.ivzb.urgat.ui.components.PreviewMode
+import com.ivzb.urgat.ui.components.PreviewModeToggleButton
 import com.ivzb.urgat.ui.components.TextTopAppBar
 import com.ivzb.urgat.ui.components.rememberDebouncedClick
 import com.ivzb.urgat.ui.components.responsiveButtonWidth
 import com.ivzb.urgat.ui.theme.UrgatTheme
+import com.ivzb.urgat.util.format
+import com.ivzb.urgat.util.formatCurrency
+import com.ivzb.urgat.util.toLocalDate
 import kotlinx.coroutines.launch
 
 private enum class FieldId {
@@ -129,6 +135,8 @@ fun AddEditTradeScreen(
                     label = R.string.loading,
                     modifier = Modifier.weight(1f)
                 )
+            } else if (uiState.previewMode.isEnabled) {
+                TradePreviewContent(uiState = uiState)
             } else {
                 AddEditTradeForm(
                     uiState = uiState,
@@ -161,6 +169,11 @@ private fun AddEditTradeTopAppBar(
         title = uiState.screenTitleResId,
         onBack = onBack,
         actionsContent = {
+            PreviewModeToggleButton(
+                previewMode = uiState.previewMode,
+                onClick = { onIntent(AddEditTradeIntent.TogglePreviewMode) },
+            )
+
             if (uiState.withDelete) {
                 DeleteButton(onClick = { onIntent(AddEditTradeIntent.DeleteTrade) })
             }
@@ -345,6 +358,18 @@ private fun DateRow(
 }
 
 @Composable
+private fun TradePreviewContent(
+    uiState: AddEditTradeUiState,
+) {
+    PreviewField(label = R.string.trade_hint, value = uiState.name)
+    PreviewField(
+        label = R.string.amount_hint,
+        value = "${uiState.amount} ${uiState.currency.formatCurrency()}".trim(),
+    )
+    PreviewField(label = R.string.date, value = uiState.date.toLocalDate().format())
+}
+
+@Composable
 private fun SaveButton(
     onIntent: (AddEditTradeIntent) -> Unit,
 ) {
@@ -387,6 +412,30 @@ private fun EditTradeContentPreview() {
                     name = "AAPL",
                     amount = "150.00",
                     currency = "USD",
+                ),
+                onIntent = {},
+                onBack = {},
+                modifier = Modifier
+            )
+        }
+    }
+}
+
+@AllDevicesPreview
+@Composable
+private fun PreviewTradeContentPreview() {
+    UrgatTheme {
+        Surface {
+            AddEditTradeScreen(
+                uiState = AddEditTradeUiState(
+                    screenTitleResId = R.string.view_trade,
+                    name = "AAPL",
+                    amount = "150.00",
+                    currency = "USD",
+                    date = 0L,
+                    withDelete = true,
+                    withDuplicate = true,
+                    previewMode = PreviewMode.Enabled,
                 ),
                 onIntent = {},
                 onBack = {},

@@ -6,6 +6,7 @@ import com.ivzb.urgat.R
 import com.ivzb.urgat.annotations.Screenshot
 import com.ivzb.urgat.data.source.sample.SampleData
 import com.ivzb.urgat.ui.base.ScreenshotTest
+import com.ivzb.urgat.ui.components.PreviewMode
 import com.ivzb.urgat.ui.theme.UrgatTheme
 import org.junit.Test
 
@@ -28,6 +29,22 @@ class AddEditSavingScreenshotTest: ScreenshotTest() {
                 amount = saving.amount.toString(),
                 date = saving.date,
                 focusIndex = -1,
+            )
+        },
+    )
+
+    @Test
+    fun screenshotTest_AddEditSavingScreen_previewSaving() = screenshotTest(
+        uiState = SampleData.SAMPLE_SAVINGS.first().let { saving ->
+            AddEditSavingUiState(
+                screenTitleResId = R.string.view_saving,
+                name = saving.name,
+                amount = saving.amount.toString(),
+                currency = saving.currency,
+                date = saving.date,
+                withDelete = true,
+                withDuplicate = true,
+                previewMode = PreviewMode.Enabled,
             )
         },
     )

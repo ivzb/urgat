@@ -6,6 +6,7 @@ import com.ivzb.urgat.domain.todo.FakeCreateTodoUseCase
 import com.ivzb.urgat.domain.todo.FakeDeleteTodoUseCase
 import com.ivzb.urgat.domain.todo.FakeGetTodoUseCase
 import com.ivzb.urgat.domain.todo.FakeUpdateTodoUseCase
+import com.ivzb.urgat.ui.components.PreviewMode
 import kotlin.collections.component1
 import kotlin.test.assertFailsWith
 import kotlinx.coroutines.*
@@ -82,7 +83,46 @@ class AddEditTodoViewModelTest {
         assertFalse(state.isLoading)
         assertEquals("123", getUseCase.calledWithId)
         assertEquals(true, state.withDelete)
+        assertEquals(PreviewMode.Enabled, state.previewMode)
+        assertEquals(R.string.view_todo, state.screenTitleResId)
         assertEquals(false, state.shouldNavigateBack)
+    }
+
+    @Test
+    fun `togglePreviewMode switches between preview and edit keeping edits`() = runTest {
+        val todoId = "123"
+        getUseCase.toReturn = Todo(
+            id = todoId,
+            content = "Hello World",
+            isCompleted = false,
+            isDeleted = false,
+            createdAt = 1L,
+        )
+
+        val viewModel = createViewModel(id = todoId)
+
+        advanceUntilIdle()
+
+        viewModel.onIntent(AddEditTodoIntent.TogglePreviewMode)
+        assertFalse(viewModel.uiState.value.previewMode.isEnabled)
+        assertEquals(R.string.edit_todo, viewModel.uiState.value.screenTitleResId)
+
+        viewModel.onIntent(AddEditTodoIntent.UpdateContent("Edited"))
+        viewModel.onIntent(AddEditTodoIntent.TogglePreviewMode)
+
+        val state = viewModel.uiState.value
+        assertTrue(state.previewMode.isEnabled)
+        assertEquals(R.string.view_todo, state.screenTitleResId)
+        assertEquals("Edited", state.content)
+    }
+
+    @Test
+    fun `togglePreviewMode for new todo previews the draft`() = runTest {
+        viewModel.onIntent(AddEditTodoIntent.TogglePreviewMode)
+
+        val state = viewModel.uiState.value
+        assertTrue(state.previewMode.isEnabled)
+        assertEquals(R.string.view_todo, state.screenTitleResId)
     }
 
     @Test

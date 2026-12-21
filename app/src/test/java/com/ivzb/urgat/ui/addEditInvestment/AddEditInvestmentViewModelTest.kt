@@ -7,6 +7,7 @@ import com.ivzb.urgat.domain.investment.FakeDeleteInvestmentUseCase
 import com.ivzb.urgat.domain.investment.FakeGetInvestmentUseCase
 import com.ivzb.urgat.domain.investment.FakeGetLastUsedInvestmentCurrencyUseCase
 import com.ivzb.urgat.domain.investment.FakeUpdateInvestmentUseCase
+import com.ivzb.urgat.ui.components.PreviewMode
 import java.math.BigDecimal
 import kotlin.test.assertFailsWith
 import kotlinx.coroutines.Dispatchers
@@ -96,7 +97,52 @@ class AddEditInvestmentViewModelTest {
         assertEquals("USD", state.currency)
         assertEquals(1L, state.date)
         assertEquals(true, state.withDelete)
+        assertEquals(PreviewMode.Enabled, state.previewMode)
+        assertEquals(R.string.view_investment, state.screenTitleResId)
+        assertEquals(investment, state.investment)
         assertEquals(false, state.shouldNavigateBack)
+    }
+
+    @Test
+    fun `togglePreviewMode switches between preview and edit keeping edits`() = runTest {
+        val investmentId = "123"
+        getUseCase.toReturn = Investment(
+            id = investmentId,
+            name = "SNP 500",
+            shares = BigDecimal("150"),
+            costPrice = BigDecimal("250"),
+            marketPrice = BigDecimal("0"),
+            category = "etfs",
+            currency = "USD",
+            date = 1L,
+            isDeleted = false,
+            createdAt = 1L,
+        )
+
+        viewModel = createViewModel(id = investmentId)
+
+        advanceUntilIdle()
+
+        viewModel.onIntent(AddEditInvestmentIntent.TogglePreviewMode)
+        assertFalse(viewModel.uiState.value.previewMode.isEnabled)
+        assertEquals(R.string.edit_investment, viewModel.uiState.value.screenTitleResId)
+
+        viewModel.onIntent(AddEditInvestmentIntent.UpdateShares("200"))
+        viewModel.onIntent(AddEditInvestmentIntent.TogglePreviewMode)
+
+        val state = viewModel.uiState.value
+        assertTrue(state.previewMode.isEnabled)
+        assertEquals(R.string.view_investment, state.screenTitleResId)
+        assertEquals("200", state.shares)
+    }
+
+    @Test
+    fun `togglePreviewMode for new investment previews the draft`() = runTest {
+        viewModel.onIntent(AddEditInvestmentIntent.TogglePreviewMode)
+
+        val state = viewModel.uiState.value
+        assertTrue(state.previewMode.isEnabled)
+        assertEquals(R.string.view_investment, state.screenTitleResId)
     }
 
     @Test
@@ -330,6 +376,8 @@ class AddEditInvestmentViewModelTest {
         assertTrue(state.date > 123L)
         assertFalse(state.withDelete)
         assertFalse(state.withDuplicate)
+        assertEquals(PreviewMode(), state.previewMode)
+        assertNull(state.investment)
         assertFalse(state.shouldNavigateBack)
     }
 

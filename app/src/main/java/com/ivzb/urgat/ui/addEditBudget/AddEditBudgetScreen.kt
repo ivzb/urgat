@@ -50,10 +50,16 @@ import com.ivzb.urgat.ui.components.DatePicker
 import com.ivzb.urgat.ui.components.DeleteButton
 import com.ivzb.urgat.ui.components.LoadingState
 import com.ivzb.urgat.ui.components.MoreMenu
+import com.ivzb.urgat.ui.components.PreviewField
+import com.ivzb.urgat.ui.components.PreviewMode
+import com.ivzb.urgat.ui.components.PreviewModeToggleButton
 import com.ivzb.urgat.ui.components.TextTopAppBar
 import com.ivzb.urgat.ui.components.rememberDebouncedClick
 import com.ivzb.urgat.ui.components.responsiveButtonWidth
 import com.ivzb.urgat.ui.theme.UrgatTheme
+import com.ivzb.urgat.util.format
+import com.ivzb.urgat.util.formatCurrency
+import com.ivzb.urgat.util.toLocalDate
 import kotlinx.coroutines.launch
 
 private enum class FieldId {
@@ -132,6 +138,8 @@ fun AddEditBudgetScreen(
                     label = R.string.loading,
                     modifier = Modifier.weight(1f)
                 )
+            } else if (uiState.previewMode.isEnabled) {
+                BudgetPreviewContent(uiState = uiState)
             } else {
                 AddEditBudgetForm(
                     uiState = uiState,
@@ -164,6 +172,11 @@ private fun AddEditBudgetTopAppBar(
         title = uiState.screenTitleResId,
         onBack = onBack,
         actionsContent = {
+            PreviewModeToggleButton(
+                previewMode = uiState.previewMode,
+                onClick = { onIntent(AddEditBudgetIntent.TogglePreviewMode) },
+            )
+
             if (uiState.withDelete) {
                 DeleteButton(onClick = { onIntent(AddEditBudgetIntent.DeleteBudget) })
             }
@@ -387,6 +400,30 @@ private fun CurrencyRow(
     }
 }
 
+@Composable
+private fun BudgetPreviewContent(
+    uiState: AddEditBudgetUiState,
+) {
+    val currency = uiState.currency.formatCurrency()
+
+    PreviewField(
+        label = R.string.income_hint,
+        value = "${uiState.income} $currency".trim(),
+    )
+    PreviewField(
+        label = R.string.bank_start_hint,
+        value = "${uiState.bankStart} $currency".trim(),
+    )
+    if (uiState.bankEnd.isNotBlank()) {
+        PreviewField(
+            label = R.string.bank_end,
+            value = "${uiState.bankEnd} $currency".trim(),
+        )
+    }
+    PreviewField(label = R.string.currency_hint, value = uiState.currency)
+    PreviewField(label = R.string.date, value = uiState.date.toLocalDate().format())
+}
+
 @AllDevicesPreview
 @Composable
 private fun AddBudgetScreenPreview() {
@@ -416,6 +453,31 @@ private fun EditBudgetScreenPreview() {
                     bankStart = "9900",
                     bankEnd = "11800",
                     date = 0L,
+                ),
+                onIntent = {},
+                onBack = {},
+                modifier = Modifier
+            )
+        }
+    }
+}
+
+@AllDevicesPreview
+@Composable
+private fun PreviewBudgetScreenPreview() {
+    UrgatTheme {
+        Surface {
+            AddEditBudgetScreen(
+                uiState = AddEditBudgetUiState(
+                    screenTitleResId = R.string.view_budget,
+                    income = "5000",
+                    bankStart = "9900",
+                    bankEnd = "11800",
+                    currency = "EUR",
+                    date = 0L,
+                    withDelete = true,
+                    withDuplicate = true,
+                    previewMode = PreviewMode.Enabled,
                 ),
                 onIntent = {},
                 onBack = {},

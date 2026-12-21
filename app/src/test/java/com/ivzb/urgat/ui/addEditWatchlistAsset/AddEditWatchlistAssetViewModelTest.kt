@@ -6,6 +6,7 @@ import com.ivzb.urgat.domain.watchlist.FakeCreateWatchlistAssetUseCase
 import com.ivzb.urgat.domain.watchlist.FakeDeleteWatchlistAssetUseCase
 import com.ivzb.urgat.domain.watchlist.FakeGetWatchlistAssetUseCase
 import com.ivzb.urgat.domain.watchlist.FakeUpdateWatchlistAssetUseCase
+import com.ivzb.urgat.ui.components.PreviewMode
 import java.math.BigDecimal
 import kotlin.test.assertFailsWith
 import kotlinx.coroutines.Dispatchers
@@ -88,7 +89,59 @@ class AddEditWatchlistAssetViewModelTest {
         assertEquals("AAPL", state.name)
         assertEquals(true, state.withDelete)
         assertEquals(false, state.shouldNavigateBack)
+        assertEquals(PreviewMode.Enabled, state.previewMode)
+        assertEquals(R.string.view_watchlist_asset, state.screenTitleResId)
+        assertEquals(asset, state.asset)
     }
+
+    @Test
+    fun `init without id stays in edit mode`() = runTest {
+        val state = viewModel.uiState.value
+        assertEquals(PreviewMode(), state.previewMode)
+        assertNull(state.asset)
+    }
+
+    @Test
+    fun `togglePreviewMode switches between preview and edit keeping edits`() = runTest {
+        getUseCase.toReturn = sampleAsset()
+        viewModel = createViewModel(id = "123")
+        advanceUntilIdle()
+
+        viewModel.onIntent(AddEditWatchlistAssetIntent.TogglePreviewMode)
+
+        assertFalse(viewModel.uiState.value.previewMode.isEnabled)
+        assertEquals(R.string.edit_watchlist_asset, viewModel.uiState.value.screenTitleResId)
+
+        viewModel.onIntent(AddEditWatchlistAssetIntent.UpdateName("GOOGL"))
+        viewModel.onIntent(AddEditWatchlistAssetIntent.TogglePreviewMode)
+
+        val state = viewModel.uiState.value
+        assertTrue(state.previewMode.isEnabled)
+        assertEquals(R.string.view_watchlist_asset, state.screenTitleResId)
+        assertEquals("GOOGL", state.name)
+    }
+
+    @Test
+    fun `togglePreviewMode for new watchlist asset previews the draft`() = runTest {
+        viewModel.onIntent(AddEditWatchlistAssetIntent.TogglePreviewMode)
+
+        val state = viewModel.uiState.value
+        assertTrue(state.previewMode.isEnabled)
+        assertEquals(R.string.view_watchlist_asset, state.screenTitleResId)
+    }
+
+    private fun sampleAsset() = WatchlistAsset(
+        id = "123",
+        name = "AAPL",
+        description = "Apple Inc. (AAPL)",
+        marketPrice = BigDecimal("246.63"),
+        currency = "USD",
+        previousClosePrice = BigDecimal("244.46"),
+        pricePrecision = 2,
+        isDeleted = false,
+        createdAt = 1L,
+        priceHistory = listOf(244.5, 245.8, 246.63),
+    )
 
     @Test
     fun `updateName updates uiState`() = runTest {

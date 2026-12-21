@@ -41,6 +41,9 @@ import com.ivzb.urgat.R
 import com.ivzb.urgat.ui.components.AllDevicesPreview
 import com.ivzb.urgat.ui.components.DeleteButton
 import com.ivzb.urgat.ui.components.LoadingState
+import com.ivzb.urgat.ui.components.PreviewMode
+import com.ivzb.urgat.ui.components.PreviewModeToggleButton
+import com.ivzb.urgat.ui.components.PreviewText
 import com.ivzb.urgat.ui.components.TextTopAppBar
 import com.ivzb.urgat.ui.components.rememberDebouncedClick
 import com.ivzb.urgat.ui.components.responsiveButtonWidth
@@ -119,6 +122,8 @@ fun AddEditTodoScreen(
                     label = R.string.loading,
                     modifier = Modifier.weight(1f)
                 )
+            } else if (uiState.previewMode.isEnabled) {
+                PreviewText(text = uiState.content)
             } else {
                 AddEditTodoForm(
                     uiState = uiState,
@@ -151,6 +156,11 @@ private fun AddEditTodoTopAppBar(
         title = uiState.screenTitleResId,
         onBack = onBack,
         actionsContent = {
+            PreviewModeToggleButton(
+                previewMode = uiState.previewMode,
+                onClick = { onIntent(AddEditTodoIntent.TogglePreviewMode) },
+            )
+
             if (uiState.withDelete) {
                 DeleteButton(onClick = { onIntent(AddEditTodoIntent.DeleteTodo) })
             }
@@ -261,6 +271,26 @@ private fun EditTodoScreen() {
                 uiState = AddEditTodoUiState(
                     screenTitleResId = R.string.edit_todo,
                     content = "Todo content",
+                ),
+                onIntent = {},
+                onBack = {},
+                modifier = Modifier
+            )
+        }
+    }
+}
+
+@AllDevicesPreview
+@Composable
+private fun PreviewTodoScreen() {
+    UrgatTheme {
+        Surface {
+            AddEditTodoScreen(
+                uiState = AddEditTodoUiState(
+                    screenTitleResId = R.string.view_todo,
+                    content = "Todo content",
+                    withDelete = true,
+                    previewMode = PreviewMode.Enabled,
                 ),
                 onIntent = {},
                 onBack = {},

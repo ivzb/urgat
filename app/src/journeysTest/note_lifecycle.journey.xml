@@ -8,12 +8,14 @@
         <action>Tap the 'Add' floating action button. The 'Add Note' screen should open</action>
         <action>Type 'Journey note about the weekend trip' in the text field with the hint 'Enter your note here.'</action>
         <action>Tap 'Save'. The app should return to the Notes list and show the note 'Journey note about the weekend trip'</action>
-        <action>Tap the note 'Journey note about the weekend trip'. The 'Edit Note' screen should open with that text</action>
-        <action>Replace the text with 'Journey note about the mountain trip' and tap 'Save'. The Notes list should show 'Journey note about the mountain trip'</action>
+        <action>Tap the note 'Journey note about the weekend trip'. A screen titled 'Note' should open in read only preview mode showing that text, with no text field and no 'Save' button</action>
+        <action>Tap the 'Edit' icon in the top app bar. The title should change to 'Edit Note' and the text field with 'Journey note about the weekend trip' and the 'Save' button should be shown</action>
+        <action>Replace the text with 'Journey note about the mountain trip' and tap the 'Preview' icon in the top app bar. The preview should show 'Journey note about the mountain trip'</action>
+        <action>Tap the 'Edit' icon in the top app bar and tap 'Save'. The Notes list should show 'Journey note about the mountain trip'</action>
         <action>Tap the 'Search' icon in the top app bar and type 'mountain trip'. The list should show 'Journey note about the mountain trip'</action>
         <action>Tap the 'Close' icon in the search field. The search text should be cleared and the full Notes list should be shown again</action>
         <action>Tap the 'Back' arrow in the search field. The search field should close and the 'Library' title should be shown in the top app bar</action>
-        <action>Tap 'Journey note about the mountain trip' to open the 'Edit Note' screen</action>
+        <action>Tap 'Journey note about the mountain trip' to open the 'Note' preview screen</action>
         <action>Tap the 'Delete' icon in the top app bar. The app should return to the Notes list and 'Journey note about the mountain trip' should no longer be visible</action>
     </actions>
 </journey>

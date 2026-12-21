@@ -11,6 +11,6 @@
         <action>Tap 'Save'. The message 'Data was imported.' should appear</action>
         <action>Tap the back arrow to leave the Import screen, tap 'Library' in the bottom navigation and then tap the 'Notes' tab</action>
         <action>Verify the note 'Journey imported note' is visible in the Notes list, scrolling down if needed</action>
-        <action>Tap 'Journey imported note' to open the 'Edit Note' screen and tap the 'Delete' icon in the top app bar. The note should no longer be visible in the Notes list</action>
+        <action>Tap 'Journey imported note' to open the 'Note' preview screen and tap the 'Delete' icon in the top app bar. The note should no longer be visible in the Notes list</action>
     </actions>
 </journey>

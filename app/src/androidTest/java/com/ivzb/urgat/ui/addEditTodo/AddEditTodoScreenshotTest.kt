@@ -7,6 +7,7 @@ import com.ivzb.urgat.annotations.Screenshot
 import com.ivzb.urgat.data.source.sample.SampleData
 import com.ivzb.urgat.suites.PlayStoreScreenshotTest
 import com.ivzb.urgat.ui.base.ScreenshotTest
+import com.ivzb.urgat.ui.components.PreviewMode
 import com.ivzb.urgat.ui.theme.UrgatTheme
 import org.junit.Test
 import org.junit.experimental.categories.Category
@@ -30,6 +31,19 @@ class AddEditTodoScreenshotTest: ScreenshotTest() {
                 content = todo.content,
                 isTodoCompleted = todo.isCompleted,
                 focusIndex = -1,
+            )
+        },
+    )
+
+    @Test
+    fun screenshotTest_AddEditTodoScreen_previewTodo() = screenshotTest(
+        uiState = SampleData.SAMPLE_TODOS.first().let { todo ->
+            AddEditTodoUiState(
+                screenTitleResId = R.string.view_todo,
+                content = todo.content,
+                isTodoCompleted = todo.isCompleted,
+                withDelete = true,
+                previewMode = PreviewMode.Enabled,
             )
         },
     )

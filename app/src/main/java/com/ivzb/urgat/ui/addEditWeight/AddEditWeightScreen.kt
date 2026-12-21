@@ -47,10 +47,15 @@ import com.ivzb.urgat.ui.components.AllDevicesPreview
 import com.ivzb.urgat.ui.components.DatePicker
 import com.ivzb.urgat.ui.components.DeleteButton
 import com.ivzb.urgat.ui.components.LoadingState
+import com.ivzb.urgat.ui.components.PreviewField
+import com.ivzb.urgat.ui.components.PreviewMode
+import com.ivzb.urgat.ui.components.PreviewModeToggleButton
 import com.ivzb.urgat.ui.components.TextTopAppBar
 import com.ivzb.urgat.ui.components.rememberDebouncedClick
 import com.ivzb.urgat.ui.components.responsiveButtonWidth
 import com.ivzb.urgat.ui.theme.UrgatTheme
+import com.ivzb.urgat.util.format
+import com.ivzb.urgat.util.toLocalDate
 import kotlinx.coroutines.launch
 
 private enum class FieldId {
@@ -127,6 +132,8 @@ fun AddEditWeightScreen(
                     label = R.string.loading,
                     modifier = Modifier.weight(1f)
                 )
+            } else if (uiState.previewMode.isEnabled) {
+                WeightPreviewContent(uiState = uiState)
             } else {
                 AddEditWeightForm(
                     uiState = uiState,
@@ -159,6 +166,11 @@ private fun AddEditWeightTopAppBar(
         title = uiState.screenTitleResId,
         onBack = onBack,
         actionsContent = {
+            PreviewModeToggleButton(
+                previewMode = uiState.previewMode,
+                onClick = { onIntent(AddEditWeightIntent.TogglePreviewMode) },
+            )
+
             if (uiState.withDelete) {
                 DeleteButton(onClick = { onIntent(AddEditWeightIntent.DeleteWeight) })
             }
@@ -281,6 +293,14 @@ private fun DateRow(
 }
 
 @Composable
+private fun WeightPreviewContent(
+    uiState: AddEditWeightUiState,
+) {
+    PreviewField(label = R.string.weight_hint, value = uiState.value)
+    PreviewField(label = R.string.date, value = uiState.date.toLocalDate().format())
+}
+
+@Composable
 private fun SaveButton(
     onIntent: (AddEditWeightIntent) -> Unit,
 ) {
@@ -321,6 +341,27 @@ private fun EditWeightScreenPreview() {
                 uiState = AddEditWeightUiState(
                     screenTitleResId = R.string.edit_weight,
                     value = "80.5",
+                ),
+                onIntent = {},
+                onBack = {},
+                modifier = Modifier
+            )
+        }
+    }
+}
+
+@AllDevicesPreview
+@Composable
+private fun PreviewWeightScreenPreview() {
+    UrgatTheme {
+        Surface {
+            AddEditWeightScreen(
+                uiState = AddEditWeightUiState(
+                    screenTitleResId = R.string.view_weight,
+                    value = "80.5",
+                    date = 0L,
+                    withDelete = true,
+                    previewMode = PreviewMode.Enabled,
                 ),
                 onIntent = {},
                 onBack = {},

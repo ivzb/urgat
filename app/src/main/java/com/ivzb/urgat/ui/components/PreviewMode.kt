@@ -1,0 +1,181 @@
+package com.ivzb.urgat.ui.components
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.tooling.preview.Preview
+import com.ivzb.urgat.R
+import com.ivzb.urgat.ui.theme.UrgatTheme
+
+/**
+ * Whether an add / edit screen shows its item read only, as a preview, instead of the editable form.
+ */
+data class PreviewMode(
+    val isEnabled: Boolean = false,
+) {
+
+    fun toggle(): PreviewMode = copy(isEnabled = !isEnabled)
+
+    companion object {
+        val Enabled = PreviewMode(isEnabled = true)
+    }
+}
+
+/**
+ * Top app bar action switching between the read only preview and the editable form.
+ * Shows the action it leads to - "Edit" while previewing and "Preview" while editing.
+ */
+@Composable
+fun PreviewModeToggleButton(
+    previewMode: PreviewMode,
+    onClick: () -> Unit,
+) {
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+
+    IconButton(
+        onClick = {
+            focusManager.clearFocus()
+            keyboardController?.hide()
+            onClick()
+        }
+    ) {
+        if (previewMode.isEnabled) {
+            Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.edit))
+        } else {
+            Icon(Icons.Default.Visibility, contentDescription = stringResource(R.string.preview))
+        }
+    }
+}
+
+/**
+ * Read only, selectable rendering of a long free text, such as a todo or a note.
+ */
+@Composable
+fun PreviewText(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    SelectionContainer(modifier = modifier.fillMaxWidth()) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyLarge,
+        )
+    }
+}
+
+/**
+ * Read only, selectable label - value pair of a single field.
+ */
+@Composable
+fun PreviewField(
+    @StringRes label: Int,
+    value: String,
+    modifier: Modifier = Modifier,
+) {
+    PreviewField(
+        label = label,
+        value = AnnotatedString(value),
+        modifier = modifier,
+    )
+}
+
+/**
+ * Read only, selectable label - value pair of a single field with a styled value, e.g. a colored price change.
+ */
+@Composable
+fun PreviewField(
+    @StringRes label: Int,
+    value: AnnotatedString,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = dimensionResource(R.dimen.content_padding_vertical)),
+    ) {
+        Text(
+            text = stringResource(label),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+
+        SelectionContainer {
+            Text(
+                text = value,
+                style = MaterialTheme.typography.bodyLarge,
+            )
+        }
+    }
+}
+
+/**
+ * Full width slot for an intraday [chart] of [prices], e.g. the list rows' sparkline enlarged.
+ *
+ * Takes no space at all when there are fewer than two prices to draw.
+ */
+@Composable
+fun PreviewChart(
+    prices: List<Double>,
+    chart: @Composable (Modifier) -> Unit,
+) {
+    if (prices.size < 2) return
+
+    chart(
+        Modifier
+            .fillMaxWidth()
+            .padding(vertical = dimensionResource(R.dimen.vertical_margin))
+            .height(dimensionResource(R.dimen.price_chart_height))
+    )
+}
+
+@Preview
+@DarkModePreview
+@Composable
+private fun PreviewModeToggleButtonPreview() {
+    UrgatTheme {
+        Surface {
+            PreviewModeToggleButton(previewMode = PreviewMode.Enabled, onClick = {})
+        }
+    }
+}
+
+@Preview
+@DarkModePreview
+@Composable
+private fun EditModeToggleButtonPreview() {
+    UrgatTheme {
+        Surface {
+            PreviewModeToggleButton(previewMode = PreviewMode(), onClick = {})
+        }
+    }
+}
+
+@Preview
+@DarkModePreview
+@Composable
+private fun PreviewFieldPreview() {
+    UrgatTheme {
+        Surface {
+            PreviewField(label = R.string.category_hint, value = "Groceries")
+        }
+    }
+}

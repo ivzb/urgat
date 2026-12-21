@@ -8,6 +8,7 @@ import com.ivzb.urgat.domain.carMaintenance.DeleteCarMaintenanceUseCase
 import com.ivzb.urgat.domain.carMaintenance.GetCarMaintenanceUseCase
 import com.ivzb.urgat.domain.carMaintenance.GetLastUsedCarMaintenanceCarNameUseCase
 import com.ivzb.urgat.domain.carMaintenance.UpdateCarMaintenanceUseCase
+import com.ivzb.urgat.ui.components.PreviewMode
 import com.ivzb.urgat.util.Assert
 import com.ivzb.urgat.util.sanitize
 import dagger.assisted.Assisted
@@ -63,7 +64,23 @@ class AddEditCarMaintenanceViewModel @AssistedInject constructor(
             AddEditCarMaintenanceIntent.DeleteCarMaintenance -> deleteCarMaintenance()
             AddEditCarMaintenanceIntent.DuplicateCarMaintenance -> duplicateCarMaintenance()
             AddEditCarMaintenanceIntent.ClearDefaults -> clearDefaults()
+            AddEditCarMaintenanceIntent.TogglePreviewMode -> togglePreviewMode()
             AddEditCarMaintenanceIntent.UserMessageShown -> userMessageShown()
+        }
+    }
+
+    private fun togglePreviewMode() {
+        _uiState.update {
+            val previewMode = it.previewMode.toggle()
+
+            it.copy(
+                previewMode = previewMode,
+                screenTitleResId = when {
+                    previewMode.isEnabled -> R.string.view_car_maintenance
+                    carMaintenanceId == null -> R.string.add_car_maintenance
+                    else -> R.string.edit_car_maintenance
+                },
+            )
         }
     }
 
@@ -211,6 +228,8 @@ class AddEditCarMaintenanceViewModel @AssistedInject constructor(
                             date = carMaintenance.date,
                             isLoading = false,
                             withDelete = true,
+                            previewMode = PreviewMode.Enabled,
+                            screenTitleResId = R.string.view_car_maintenance,
                         )
                     }
                 } else {

@@ -14,8 +14,8 @@
         <action>Tap the 'Search' icon and type 'Journey sal'. 'Journey salary' should be visible and 'Journey rent' should not</action>
         <action>Replace the search text with 'Journey nothing'. The message 'You have no expenses with this search criteria!' and a 'Reset filters' button should appear</action>
         <action>Tap 'Reset filters'. The search should be cleared and both 'Journey salary' and 'Journey rent' should be visible again</action>
-        <action>Tap 'Journey rent'. The 'Edit Expense' screen should open with Expense 'Journey rent', an amount of 500 (it may be shown as 500.0), Currency 'EUR', Category 'Journey housing' and 'Exclude from analytics' checked. Replace the amount with '650' and tap 'Save'. The Expenses tab should show 'Journey rent' with amount 650 (costs are shown with a minus sign, e.g. -650.00 EUR)</action>
-        <action>Tap 'Journey rent' to open the 'Edit Expense' screen and tap the 'Delete' icon in the top app bar. 'Journey rent' should no longer be visible</action>
-        <action>Tap 'Journey salary' to open the 'Edit Expense' screen and tap the 'Delete' icon in the top app bar. 'Journey salary' should no longer be visible</action>
+        <action>Tap 'Journey rent'. A screen titled 'Expense' should open in read only preview mode showing Expense 'Journey rent', an amount of 500 EUR (it may be shown as 500.0 EUR), Category 'Journey housing' and 'Exclude from analytics' 'Yes'. Tap the 'Edit' icon in the top app bar, replace the amount with '650' and tap 'Save'. The Expenses tab should show 'Journey rent' with amount 650 (costs are shown with a minus sign, e.g. -650.00 EUR)</action>
+        <action>Tap 'Journey rent' to open the 'Expense' preview screen and tap the 'Delete' icon in the top app bar. 'Journey rent' should no longer be visible</action>
+        <action>Tap 'Journey salary' to open the 'Expense' preview screen and tap the 'Delete' icon in the top app bar. 'Journey salary' should no longer be visible</action>
     </actions>
 </journey>

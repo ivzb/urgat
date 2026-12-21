@@ -8,6 +8,7 @@ import com.ivzb.urgat.domain.budget.DeleteBudgetUseCase
 import com.ivzb.urgat.domain.budget.GetBudgetUseCase
 import com.ivzb.urgat.domain.budget.GetLastUsedBudgetCurrencyUseCase
 import com.ivzb.urgat.domain.budget.UpdateBudgetUseCase
+import com.ivzb.urgat.ui.components.PreviewMode
 import com.ivzb.urgat.util.Assert
 import com.ivzb.urgat.util.sanitize
 import dagger.assisted.Assisted
@@ -62,7 +63,23 @@ class AddEditBudgetViewModel @AssistedInject constructor(
             AddEditBudgetIntent.SaveBudget -> saveBudget()
             AddEditBudgetIntent.DeleteBudget -> deleteBudget()
             AddEditBudgetIntent.DuplicateBudget -> duplicateBudget()
+            AddEditBudgetIntent.TogglePreviewMode -> togglePreviewMode()
             AddEditBudgetIntent.UserMessageShown -> userMessageShown()
+        }
+    }
+
+    private fun togglePreviewMode() {
+        _uiState.update {
+            val previewMode = it.previewMode.toggle()
+
+            it.copy(
+                previewMode = previewMode,
+                screenTitleResId = when {
+                    previewMode.isEnabled -> R.string.view_budget
+                    budgetId == null -> R.string.add_budget
+                    else -> R.string.edit_budget
+                },
+            )
         }
     }
 
@@ -178,6 +195,7 @@ class AddEditBudgetViewModel @AssistedInject constructor(
                 date = System.currentTimeMillis(),
                 withDelete = false,
                 withDuplicate = false,
+                previewMode = PreviewMode(),
             )
         }
     }
@@ -246,6 +264,8 @@ class AddEditBudgetViewModel @AssistedInject constructor(
                             date = budget.date,
                             isLoading = false,
                             withDelete = true,
+                            previewMode = PreviewMode.Enabled,
+                            screenTitleResId = R.string.view_budget,
                         )
                     }
                 } else {

@@ -34,6 +34,26 @@ fun BigDecimal?.formatPnL(digits: Int? = null, withPercentageSign: Boolean = tru
     "${if (this >= BigDecimal.ZERO) "+" else ""}${this.format(digits)}${if (withPercentageSign) "%" else ""}"
 }.orEmpty()
 
+fun BigDecimal.formatPrice(currency: String, digits: Int? = null): String =
+    "${format(digits)} ${currency.formatCurrency()}"
+
+/**
+ * Change of a quote since its [previousClose], e.g. `+3.45 (+2.88%)`.
+ *
+ * The percentage is left out when there is no previous close to compare against (or it is zero),
+ * [UNKNOWN] is returned when there is no change at all.
+ */
+fun formatPriceChange(priceChange: BigDecimal?, previousClose: BigDecimal?, digits: Int? = null): String {
+    if (priceChange == null) {
+        return UNKNOWN
+    }
+
+    val change = priceChange.formatPnL(digits = digits, withPercentageSign = false)
+    val percentage = previousClose?.let { calculatePnL(it, it + priceChange) } ?: return change
+
+    return "$change (${percentage.formatPnL()})"
+}
+
 // signum, not ==, as BigDecimal equality is scale sensitive (0.00 != 0)
 fun BigDecimal.isZero(): Boolean = signum() == 0
 

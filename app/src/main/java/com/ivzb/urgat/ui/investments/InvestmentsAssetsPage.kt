@@ -1,5 +1,6 @@
 package com.ivzb.urgat.ui.investments
 
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.MaterialTheme
@@ -7,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import com.ivzb.urgat.R
@@ -196,7 +198,13 @@ private fun AssetItem(
             val investment = asset.investments.firstOrNull { it.priceHistory.isNotEmpty() }
                 ?: asset.investments.first()
 
-            InvestmentSparkline(investment)
+            InvestmentSparkline(
+                investment = investment,
+                modifier = Modifier.size(
+                    width = dimensionResource(R.dimen.sparkline_width),
+                    height = dimensionResource(R.dimen.sparkline_height),
+                ),
+            )
         },
 
         onClick = onClick,

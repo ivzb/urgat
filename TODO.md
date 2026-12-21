@@ -57,7 +57,6 @@
 - add multiselect delete
 - add onboarding screen
 - name and category should be auto-suggested in a dropdown while typing name
-- add preview screens with switch button between preview/edit for each individual todo, expense, note and investment (long todos and notes are not readable)
 - add info cards on the place of top buttons (use current design for top header buttons - check git history)
 - add investments overview / dashboard
 - add category to notes
@@ -118,3 +117,5 @@
 - inspect the UI thread for janky frames
 - use health connect api for the wellbeing tab https://developer.android.com/health-and-fitness/health-connect/get-started
 - publish foldable screenshots to play store once there is support in the API. While Google added foldable screenshot support to the Google Play Console UI on November 18, 2026, the REST API has not been updated to include a foldable asset type. Current API Status: Supported imageType Enums: According to the live androidpublisher v3 discovery document (revision 20261119) and the Google Play Developer API AppImageType Reference, edits.images.upload only accepts:
+- add preview screens with switch button between preview/edit for each individual todo, expense, note and investment (long todos and notes are not readable)
+- add price values to the investment and watchlist preview chart

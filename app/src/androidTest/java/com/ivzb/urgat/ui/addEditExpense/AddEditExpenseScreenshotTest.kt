@@ -6,6 +6,7 @@ import com.ivzb.urgat.R
 import com.ivzb.urgat.annotations.Screenshot
 import com.ivzb.urgat.data.source.sample.SampleData
 import com.ivzb.urgat.ui.base.ScreenshotTest
+import com.ivzb.urgat.ui.components.PreviewMode
 import com.ivzb.urgat.ui.theme.UrgatTheme
 import org.junit.Test
 
@@ -29,6 +30,24 @@ class AddEditExpenseScreenshotTest: ScreenshotTest() {
                 category = expense.category,
                 date = expense.date,
                 focusIndex = -1,
+            )
+        },
+    )
+
+    @Test
+    fun screenshotTest_AddEditExpenseScreen_previewExpense() = screenshotTest(
+        uiState = SampleData.SAMPLE_EXPENSES.first().let { expense ->
+            AddEditExpenseUiState(
+                screenTitleResId = R.string.view_expense,
+                name = expense.name,
+                amount = expense.amount.toString(),
+                currency = expense.currency,
+                category = expense.category,
+                date = expense.date,
+                excludeFromAnalytics = expense.excludeFromAnalytics,
+                withDelete = true,
+                withDuplicate = true,
+                previewMode = PreviewMode.Enabled,
             )
         },
     )

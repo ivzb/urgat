@@ -1,6 +1,7 @@
 package com.ivzb.urgat.ui.addEditExpense
 
 import androidx.annotation.StringRes
+import com.ivzb.urgat.ui.components.PreviewMode
 
 data class AddEditExpenseUiState(
     @StringRes
@@ -16,5 +17,6 @@ data class AddEditExpenseUiState(
     val userMessage: Int? = null,
     val withDelete: Boolean = false,
     val withDuplicate: Boolean = false,
+    val previewMode: PreviewMode = PreviewMode(),
     val shouldNavigateBack: Boolean = false
 )

@@ -9,6 +9,7 @@ import com.ivzb.urgat.domain.fuelConsumption.FakeGetLastUsedFuelConsumptionCarNa
 import com.ivzb.urgat.domain.fuelConsumption.FakeGetLastUsedFuelConsumptionCurrencyUseCase
 import com.ivzb.urgat.domain.fuelConsumption.FakeGetLastUsedFuelConsumptionTypeUseCase
 import com.ivzb.urgat.domain.fuelConsumption.FakeUpdateFuelConsumptionUseCase
+import com.ivzb.urgat.ui.components.PreviewMode
 import java.math.BigDecimal
 import kotlin.test.assertFailsWith
 import kotlinx.coroutines.Dispatchers
@@ -107,7 +108,52 @@ class AddEditFuelConsumptionViewModelTest {
         assertEquals(123L, state.date)
         assertEquals(false, state.isLoading)
         assertEquals(true, state.withDelete)
+        assertEquals(PreviewMode.Enabled, state.previewMode)
+        assertEquals(R.string.view_fuel_consumption, state.screenTitleResId)
         assertEquals(false, state.shouldNavigateBack)
+    }
+
+    @Test
+    fun `togglePreviewMode switches between preview and edit keeping edits`() = runTest {
+        val fuelConsumptionId = "123"
+        getUseCase.toReturn = FuelConsumption(
+            id = fuelConsumptionId,
+            amount = BigDecimal("40"),
+            price = BigDecimal("85"),
+            currency = "EUR",
+            type = "Diesel",
+            carName = "Toyota",
+            odometer = 50000,
+            distance = 500,
+            date = 123L,
+            isDeleted = false,
+            createdAt = 1L,
+        )
+
+        viewModel = createViewModel(id = fuelConsumptionId)
+
+        advanceUntilIdle()
+
+        viewModel.onIntent(AddEditFuelConsumptionIntent.TogglePreviewMode)
+        assertFalse(viewModel.uiState.value.previewMode.isEnabled)
+        assertEquals(R.string.edit_fuel_consumption, viewModel.uiState.value.screenTitleResId)
+
+        viewModel.onIntent(AddEditFuelConsumptionIntent.UpdateAmount("45"))
+        viewModel.onIntent(AddEditFuelConsumptionIntent.TogglePreviewMode)
+
+        val state = viewModel.uiState.value
+        assertTrue(state.previewMode.isEnabled)
+        assertEquals(R.string.view_fuel_consumption, state.screenTitleResId)
+        assertEquals("45", state.amount)
+    }
+
+    @Test
+    fun `togglePreviewMode for new fuel consumption previews the draft`() = runTest {
+        viewModel.onIntent(AddEditFuelConsumptionIntent.TogglePreviewMode)
+
+        val state = viewModel.uiState.value
+        assertTrue(state.previewMode.isEnabled)
+        assertEquals(R.string.view_fuel_consumption, state.screenTitleResId)
     }
 
     @Test
@@ -367,6 +413,7 @@ class AddEditFuelConsumptionViewModelTest {
         assertTrue(state.date > 123L)
         assertFalse(state.withDelete)
         assertFalse(state.withDuplicate)
+        assertEquals(PreviewMode(), state.previewMode)
         assertFalse(state.shouldNavigateBack)
     }
 
@@ -439,6 +486,7 @@ class AddEditFuelConsumptionViewModelTest {
 
         val state = viewModel.uiState.value
         assertEquals(R.string.add_fuel_consumption, state.screenTitleResId)
+        assertEquals(PreviewMode(), state.previewMode)
         assertTrue(createUseCase.created.isNotEmpty())
         assertTrue(updateUseCase.updated.isEmpty())
         assertTrue(state.shouldNavigateBack)

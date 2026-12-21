@@ -41,6 +41,9 @@ import com.ivzb.urgat.R
 import com.ivzb.urgat.ui.components.AllDevicesPreview
 import com.ivzb.urgat.ui.components.DeleteButton
 import com.ivzb.urgat.ui.components.LoadingState
+import com.ivzb.urgat.ui.components.PreviewMode
+import com.ivzb.urgat.ui.components.PreviewModeToggleButton
+import com.ivzb.urgat.ui.components.PreviewText
 import com.ivzb.urgat.ui.components.TextTopAppBar
 import com.ivzb.urgat.ui.components.rememberDebouncedClick
 import com.ivzb.urgat.ui.components.responsiveButtonWidth
@@ -120,6 +123,8 @@ fun AddEditNoteScreen(
                     label = R.string.loading,
                     modifier = Modifier.weight(1f)
                 )
+            } else if (uiState.previewMode.isEnabled) {
+                PreviewText(text = uiState.content)
             } else {
                 AddEditNoteForm(
                     uiState = uiState,
@@ -152,6 +157,11 @@ private fun AddEditNoteTopAppBar(
         title = uiState.screenTitleResId,
         onBack = onBack,
         actionsContent = {
+            PreviewModeToggleButton(
+                previewMode = uiState.previewMode,
+                onClick = { onIntent(AddEditNoteIntent.TogglePreviewMode) },
+            )
+
             if (uiState.withDelete) {
                 DeleteButton(onClick = { onIntent(AddEditNoteIntent.DeleteNote) })
             }
@@ -262,6 +272,26 @@ private fun EditNoteContentPreview() {
                 uiState = AddEditNoteUiState(
                     screenTitleResId = R.string.edit_note,
                     content = "Note content",
+                ),
+                onIntent = {},
+                onBack = {},
+                modifier = Modifier
+            )
+        }
+    }
+}
+
+@AllDevicesPreview
+@Composable
+private fun PreviewNoteContentPreview() {
+    UrgatTheme {
+        Surface {
+            AddEditNoteScreen(
+                uiState = AddEditNoteUiState(
+                    screenTitleResId = R.string.view_note,
+                    content = "Note content",
+                    withDelete = true,
+                    previewMode = PreviewMode.Enabled,
                 ),
                 onIntent = {},
                 onBack = {},

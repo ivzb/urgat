@@ -53,10 +53,16 @@ import com.ivzb.urgat.ui.components.DatePicker
 import com.ivzb.urgat.ui.components.DeleteButton
 import com.ivzb.urgat.ui.components.LoadingState
 import com.ivzb.urgat.ui.components.MoreMenu
+import com.ivzb.urgat.ui.components.PreviewField
+import com.ivzb.urgat.ui.components.PreviewMode
+import com.ivzb.urgat.ui.components.PreviewModeToggleButton
 import com.ivzb.urgat.ui.components.TextTopAppBar
 import com.ivzb.urgat.ui.components.rememberDebouncedClick
 import com.ivzb.urgat.ui.components.responsiveButtonWidth
 import com.ivzb.urgat.ui.theme.UrgatTheme
+import com.ivzb.urgat.util.format
+import com.ivzb.urgat.util.formatCurrency
+import com.ivzb.urgat.util.toLocalDate
 import kotlinx.coroutines.launch
 
 private enum class FieldId {
@@ -135,6 +141,8 @@ fun AddEditExpenseScreen(
                     label = R.string.loading,
                     modifier = Modifier.weight(1f)
                 )
+            } else if (uiState.previewMode.isEnabled) {
+                ExpensePreviewContent(uiState = uiState)
             } else {
                 AddEditExpenseForm(
                     uiState = uiState,
@@ -167,6 +175,11 @@ private fun AddEditExpenseTopAppBar(
         title = uiState.screenTitleResId,
         onBack = onBack,
         actionsContent = {
+            PreviewModeToggleButton(
+                previewMode = uiState.previewMode,
+                onClick = { onIntent(AddEditExpenseIntent.TogglePreviewMode) },
+            )
+
             if (uiState.withDelete) {
                 DeleteButton(onClick = { onIntent(AddEditExpenseIntent.DeleteExpense) })
             }
@@ -396,6 +409,23 @@ private fun ExcludeFromAnalyticsRow(
 }
 
 @Composable
+private fun ExpensePreviewContent(
+    uiState: AddEditExpenseUiState,
+) {
+    PreviewField(label = R.string.expense_hint, value = uiState.name)
+    PreviewField(
+        label = R.string.amount_hint,
+        value = "${uiState.amount} ${uiState.currency.formatCurrency()}".trim(),
+    )
+    PreviewField(label = R.string.category_hint, value = uiState.category)
+    PreviewField(label = R.string.date, value = uiState.date.toLocalDate().format())
+    PreviewField(
+        label = R.string.exclude_from_analytics,
+        value = stringResource(if (uiState.excludeFromAnalytics) R.string.yes else R.string.no),
+    )
+}
+
+@Composable
 private fun SaveButton(
     onIntent: (AddEditExpenseIntent) -> Unit,
 ) {
@@ -439,6 +469,31 @@ private fun EditExpenseScreenPreview() {
                     amount = "12.3",
                     category = "",
                     date = 0L,
+                ),
+                onIntent = {},
+                onBack = {},
+                modifier = Modifier
+            )
+        }
+    }
+}
+
+@AllDevicesPreview
+@Composable
+private fun PreviewExpenseScreenPreview() {
+    UrgatTheme {
+        Surface {
+            AddEditExpenseScreen(
+                uiState = AddEditExpenseUiState(
+                    screenTitleResId = R.string.view_expense,
+                    name = "Title",
+                    amount = "12.3",
+                    currency = "EUR",
+                    category = "Groceries",
+                    date = 0L,
+                    withDelete = true,
+                    withDuplicate = true,
+                    previewMode = PreviewMode.Enabled,
                 ),
                 onIntent = {},
                 onBack = {},

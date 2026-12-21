@@ -11,8 +11,8 @@
         <action>Tap the 'Filter' icon in the top app bar and choose 'Active' (the option may show a count in parentheses). 'Journey buy milk' should be visible and 'Journey pay rent' should not</action>
         <action>Tap the 'Filter' icon and choose 'Completed'. 'Journey pay rent' should be visible with a checked checkbox and 'Journey buy milk' should not</action>
         <action>Tap the 'Filter' icon and choose 'All'. Both 'Journey buy milk' and 'Journey pay rent' should be visible</action>
-        <action>Tap 'Journey buy milk'. The 'Edit Todo' screen should open with the text 'Journey buy milk'. Replace the text with 'Journey buy oat milk' and tap 'Save'. The Todos list should show 'Journey buy oat milk' and no longer show 'Journey buy milk'</action>
-        <action>Tap 'Journey buy oat milk' to open the 'Edit Todo' screen and tap the 'Delete' icon in the top app bar. 'Journey buy oat milk' should no longer be visible</action>
-        <action>Tap 'Journey pay rent' to open the 'Edit Todo' screen and tap the 'Delete' icon in the top app bar. 'Journey pay rent' should no longer be visible</action>
+        <action>Tap 'Journey buy milk'. A screen titled 'Todo' should open in read only preview mode showing the text 'Journey buy milk'. Tap the 'Edit' icon in the top app bar, replace the text with 'Journey buy oat milk' and tap 'Save'. The Todos list should show 'Journey buy oat milk' and no longer show 'Journey buy milk'</action>
+        <action>Tap 'Journey buy oat milk' to open the 'Todo' preview screen and tap the 'Delete' icon in the top app bar. 'Journey buy oat milk' should no longer be visible</action>
+        <action>Tap 'Journey pay rent' to open the 'Todo' preview screen and tap the 'Delete' icon in the top app bar. 'Journey pay rent' should no longer be visible</action>
     </actions>
 </journey>

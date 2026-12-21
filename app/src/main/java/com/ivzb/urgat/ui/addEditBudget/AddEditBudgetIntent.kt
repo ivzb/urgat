@@ -9,5 +9,6 @@ sealed class AddEditBudgetIntent {
     object SaveBudget: AddEditBudgetIntent()
     object DeleteBudget: AddEditBudgetIntent()
     object DuplicateBudget: AddEditBudgetIntent()
+    object TogglePreviewMode: AddEditBudgetIntent()
     object UserMessageShown: AddEditBudgetIntent()
 }
