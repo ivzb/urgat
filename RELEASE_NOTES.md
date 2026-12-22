@@ -1,3 +1,9 @@
+## Release notes 26.12.02
+
+Improved:
+- Investment and watchlist charts now show price values, including the day's high, low and previous close, so you can see at a glance how the price has moved.
+- Expense amounts now show in red or green in the expense preview, just like in the expenses list.
+
 ## Release notes 26.12.01
 
 New:
