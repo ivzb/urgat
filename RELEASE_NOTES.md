@@ -1,3 +1,8 @@
+## Release notes 26.12.01
+
+New:
+- View any item in a clean, easy-to-read preview, and switch to editing with a single tap.
+
 ## Release notes 26.12.00
 
 Fixed:
