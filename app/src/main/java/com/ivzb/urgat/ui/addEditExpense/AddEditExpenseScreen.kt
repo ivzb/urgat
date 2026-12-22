@@ -60,8 +60,9 @@ import com.ivzb.urgat.ui.components.TextTopAppBar
 import com.ivzb.urgat.ui.components.rememberDebouncedClick
 import com.ivzb.urgat.ui.components.responsiveButtonWidth
 import com.ivzb.urgat.ui.theme.UrgatTheme
+import com.ivzb.urgat.util.annotateExpenses
 import com.ivzb.urgat.util.format
-import com.ivzb.urgat.util.formatCurrency
+import com.ivzb.urgat.util.sanitize
 import com.ivzb.urgat.util.toLocalDate
 import kotlinx.coroutines.launch
 
@@ -413,10 +414,13 @@ private fun ExpensePreviewContent(
     uiState: AddEditExpenseUiState,
 ) {
     PreviewField(label = R.string.expense_hint, value = uiState.name)
-    PreviewField(
-        label = R.string.amount_hint,
-        value = "${uiState.amount} ${uiState.currency.formatCurrency()}".trim(),
-    )
+
+    val amount = uiState.amount.sanitize().toBigDecimalOrNull()
+
+    if (amount != null) {
+        PreviewField(label = R.string.amount_hint, value = annotateExpenses(amount, uiState.currency))
+    }
+
     PreviewField(label = R.string.category_hint, value = uiState.category)
     PreviewField(label = R.string.date, value = uiState.date.toLocalDate().format())
     PreviewField(
