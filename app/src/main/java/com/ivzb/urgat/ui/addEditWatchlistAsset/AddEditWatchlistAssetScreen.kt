@@ -51,6 +51,7 @@ import com.ivzb.urgat.ui.components.responsiveButtonWidth
 import com.ivzb.urgat.ui.theme.UrgatTheme
 import com.ivzb.urgat.ui.watchlist.WatchlistAssetSparkline
 import com.ivzb.urgat.util.annotateWatchlistAsset
+import com.ivzb.urgat.util.format
 import java.math.BigDecimal
 import kotlinx.coroutines.launch
 
@@ -188,7 +189,11 @@ private fun WatchlistAssetPreviewContent(
     // nothing but the name is known until a quote was fetched
     if (!asset.hasMarketPrice) return
 
-    PreviewChart(prices = asset.priceHistory) { modifier ->
+    PreviewChart(
+        prices = asset.priceHistory,
+        baseline = asset.previousClosePrice?.toDouble(),
+        formatPrice = { it.toBigDecimal().format(digits = asset.pricePrecision) },
+    ) { modifier ->
         WatchlistAssetSparkline(asset = asset, modifier = modifier)
     }
 

@@ -454,7 +454,11 @@ private fun InvestmentMarketPreview(
     // a stale quote is only the cost price, there is no market data to show
     if (investment.isMarketPriceStale) return
 
-    PreviewChart(prices = investment.priceHistory) { modifier ->
+    PreviewChart(
+        prices = investment.priceHistory,
+        baseline = investment.previousClosePrice?.toDouble(),
+        formatPrice = { it.toBigDecimal().format(digits = investment.pricePrecision) },
+    ) { modifier ->
         InvestmentSparkline(investment = investment, modifier = modifier)
     }
 

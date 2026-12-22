@@ -1,7 +1,10 @@
 package com.ivzb.urgat.ui.components
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -16,6 +19,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.dimensionResource
@@ -128,23 +133,95 @@ fun PreviewField(
 }
 
 /**
- * Full width slot for an intraday [chart] of [prices], e.g. the list rows' sparkline enlarged.
+ * Full width slot for an intraday [chart] of [prices], e.g. the list rows' sparkline enlarged, with a price axis next to
+ * it showing the top and bottom of the chart's range and where the [baseline] is.
  *
  * Takes no space at all when there are fewer than two prices to draw.
  */
 @Composable
 fun PreviewChart(
     prices: List<Double>,
+    baseline: Double?,
+    formatPrice: (Double) -> String,
     chart: @Composable (Modifier) -> Unit,
 ) {
     if (prices.size < 2) return
 
-    chart(
-        Modifier
+    // the same range the sparkline scales to, so the axis lines up with the line
+    val values = if (baseline != null) prices + baseline else prices
+
+    Row(
+        modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = dimensionResource(R.dimen.vertical_margin))
-            .height(dimensionResource(R.dimen.price_chart_height))
-    )
+            .height(dimensionResource(R.dimen.price_chart_height)),
+        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.content_padding_vertical)),
+    ) {
+        chart(
+            Modifier
+                .weight(1f)
+                .fillMaxHeight()
+        )
+
+        PriceAxis(
+            max = values.max(),
+            min = values.min(),
+            baseline = baseline,
+            formatPrice = formatPrice,
+            modifier = Modifier.fillMaxHeight(),
+        )
+    }
+}
+
+@Composable
+private fun PriceAxis(
+    max: Double,
+    min: Double,
+    baseline: Double?,
+    formatPrice: (Double) -> String,
+    modifier: Modifier = Modifier,
+) {
+    val style = MaterialTheme.typography.labelSmall
+    val color = MaterialTheme.colorScheme.onSurfaceVariant
+
+    Layout(
+        content = {
+            Text(text = formatPrice(max), style = style, color = color, maxLines = 1)
+            Text(text = formatPrice(min), style = style, color = color, maxLines = 1)
+
+            if (baseline != null) {
+                Text(text = formatPrice(baseline), style = style, color = MaterialTheme.colorScheme.outline, maxLines = 1)
+            }
+        },
+        modifier = modifier,
+    ) { measurables, constraints ->
+        val placeables = measurables.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
+        val width = placeables.maxOf { it.width }
+        val height = constraints.maxHeight
+
+        layout(width, height) {
+            val top = placeables[0]
+            val bottom = placeables[1]
+
+            top.placeRelative(x = width - top.width, y = 0)
+
+            // a flat day has a single price, there is no range to show
+            if (max == min) return@layout
+
+            bottom.placeRelative(x = width - bottom.width, y = height - bottom.height)
+
+            val label = placeables.getOrNull(2)
+
+            if (baseline == null || label == null) return@layout
+
+            val y = ((max - baseline) / (max - min) * height).toInt() - label.height / 2
+
+            // the baseline at either end of the range is already labelled there
+            if (y >= top.height && y + label.height <= height - bottom.height) {
+                label.placeRelative(x = width - label.width, y = y)
+            }
+        }
+    }
 }
 
 @Preview
@@ -176,6 +253,22 @@ private fun PreviewFieldPreview() {
     UrgatTheme {
         Surface {
             PreviewField(label = R.string.category_hint, value = "Groceries")
+        }
+    }
+}
+
+@Preview
+@DarkModePreview
+@Composable
+private fun PreviewChartPreview() {
+    val prices = listOf(228.6, 229.4, 228.9, 230.2, 231.0, 230.4, 231.8, 231.45)
+    val baseline = 229.1
+
+    UrgatTheme {
+        Surface {
+            PreviewChart(prices = prices, baseline = baseline, formatPrice = { "%.2f".format(it) }) { modifier ->
+                Sparkline(prices = prices, baseline = baseline, lineColor = Color(0xFF4CAF50), modifier = modifier)
+            }
         }
     }
 }
