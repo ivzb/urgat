@@ -35,7 +35,9 @@ class YahooFinanceMarketPriceRepository @Inject constructor(
     /** Fetched prices, kept until [clearCache]. Only ever holds successful fetches. */
     private val cache = ConcurrentHashMap<String, Deferred<MarketPrice?>>()
 
-    /** Symbols which failed recently, so they are not asked for again on every single update. */
+    private val historyCache = ConcurrentHashMap<String, Deferred<PriceHistory?>>()
+
+    /** Keys which failed recently, so they are not asked for again on every single update. */
     private val failures = ConcurrentHashMap<String, Failure>()
 
     @Volatile
@@ -46,90 +48,135 @@ class YahooFinanceMarketPriceRepository @Inject constructor(
     override suspend fun fetchPrice(symbol: String): MarketPrice? {
         val symbol = normalizeInstrument(symbol.uppercase())
 
-        if (isBackingOff(symbol)) {
-            logger.debug("market price fetch skipped while backing off: $symbol")
+        return fetchCached(key = symbol, cache = cache) {
+            val result = api.fetch(symbol).chart.result.first()
+            val meta = result.meta
+
+            MarketPrice(
+                symbol = symbol,
+                description = meta.shortName,
+                price = BigDecimal(meta.regularMarketPrice),
+                currency = meta.currency,
+                previousClosePrice = BigDecimal(
+                    meta.chartPreviousClose ?: throw SerializationException("Field 'chartPreviousClose' is required")
+                ),
+                pricePrecision = meta.priceHint,
+                priceHistory = result.prices(),
+            ).also {
+                fetchedAt = timeProvider.currentTimeMillis()
+                logger.debug("market price fetched: $it")
+            }
+        }
+    }
+
+    override suspend fun fetchPriceHistory(symbol: String, range: PriceHistoryRange): PriceHistory? {
+        if (range == PriceHistoryRange.DAY) {
+            return fetchPrice(symbol)?.let { marketPrice ->
+                PriceHistory(
+                    range = range,
+                    prices = marketPrice.priceHistory,
+                    baseline = marketPrice.previousClosePrice.toDouble(),
+                )
+            }
+        }
+
+        val symbol = normalizeInstrument(symbol.uppercase())
+
+        return fetchCached(key = historyKey(symbol, range), cache = historyCache) {
+            val result = api.fetch(symbol, interval = range.interval, range = range.range).chart.result.first()
+            val prices = result.prices()
+
+            PriceHistory(
+                range = range,
+                prices = prices,
+                baseline = result.meta.chartPreviousClose ?: prices.firstOrNull(),
+            ).also {
+                logger.debug("price history fetched: $symbol ${range.range} ${it.prices.size} prices")
+            }
+        }
+    }
+
+    private fun YahooFinanceResponse.Result.prices(): List<Double> =
+        indicators?.quote?.firstOrNull()
+            ?.close
+            ?.filterNotNull()
+            .orEmpty()
+
+    private fun historyKey(symbol: String, range: PriceHistoryRange): String = "$symbol ${range.name}"
+
+    private suspend fun <T : Any> fetchCached(
+        key: String,
+        cache: ConcurrentHashMap<String, Deferred<T?>>,
+        fetch: suspend () -> T,
+    ): T? {
+        if (isBackingOff(key)) {
+            logger.debug("market price fetch skipped while backing off: $key")
             return null
         }
 
-        val attempt = cache.getOrPut(symbol) {
+        val attempt = cache.getOrPut(key) {
             scope.async {
                 withContext(dispatcher) {
                     try {
-                        val result = api.fetch(symbol).chart.result.first()
-                        val meta = result.meta
-
-                        MarketPrice(
-                            symbol = symbol,
-                            description = meta.shortName,
-                            price = BigDecimal(meta.regularMarketPrice),
-                            currency = meta.currency,
-                            previousClosePrice = BigDecimal(meta.chartPreviousClose),
-                            pricePrecision = meta.priceHint,
-                            priceHistory = result.indicators?.quote?.firstOrNull()
-                                ?.close
-                                ?.filterNotNull()
-                                .orEmpty(),
-                        ).also {
-                            fetchedAt = timeProvider.currentTimeMillis()
-                            logger.debug("market price fetched: $it")
-                        }
+                        fetch()
                     } catch (e: IOException) {
-                        onFetchFailed(symbol, e)
+                        onFetchFailed(key, e)
                     } catch (e: HttpException) {
-                        onFetchFailed(symbol, e)
+                        onFetchFailed(key, e)
                     } catch (e: SerializationException) {
-                        onFetchFailed(symbol, e)
+                        onFetchFailed(key, e)
                     } catch (e: NoSuchElementException) {
-                        onFetchFailed(symbol, e)
+                        onFetchFailed(key, e)
                     } catch (e: NumberFormatException) {
-                        onFetchFailed(symbol, e)
+                        onFetchFailed(key, e)
                     }
                 }
             }
         }
 
-        val marketPrice = attempt.await()
+        val fetched = attempt.await()
 
-        if (marketPrice == null) {
+        if (fetched == null) {
             // a failure must never stay in the cache - it would turn one unreachable moment into
             // a permanently wrong widget which only a manual refresh could ever clear.
             // only this exact attempt is dropped, a newer one may already be in flight
-            cache.remove(symbol, attempt)
-            recordFailure(symbol)
+            cache.remove(key, attempt)
+            recordFailure(key)
         } else {
-            failures.remove(symbol)
+            failures.remove(key)
         }
 
-        return marketPrice
+        return fetched
     }
 
-    private fun onFetchFailed(symbol: String, e: Exception): MarketPrice? {
-        logger.debug("market price fetch failed: $symbol")
+    private fun onFetchFailed(key: String, e: Exception): Nothing? {
+        logger.debug("market price fetch failed: $key")
         Tracker.error(e)
         return null
     }
 
     override suspend fun clearCache() {
         cache.clear()
+        historyCache.clear()
         // an explicit refresh means "try right now", so the backoff goes with it
         failures.clear()
         _refreshFlow.emit(Unit)
     }
 
     /**
-     * Whether [symbol] failed recently enough that it is not worth asking again yet.
+     * Whether [key] failed recently enough that it is not worth asking again yet.
      *
      * Without this a dropped connection would be retried on every widget update and every
      * database change, which is the sort of burst that earns a rate limit.
      */
-    private fun isBackingOff(symbol: String): Boolean {
-        val failure = failures[symbol] ?: return false
+    private fun isBackingOff(key: String): Boolean {
+        val failure = failures[key] ?: return false
 
         return timeProvider.currentTimeMillis() - failure.at < backoffMillis(failure.count)
     }
 
-    private fun recordFailure(symbol: String) {
-        failures.compute(symbol) { _, previous ->
+    private fun recordFailure(key: String) {
+        failures.compute(key) { _, previous ->
             Failure(
                 count = (previous?.count ?: 0) + 1,
                 at = timeProvider.currentTimeMillis(),

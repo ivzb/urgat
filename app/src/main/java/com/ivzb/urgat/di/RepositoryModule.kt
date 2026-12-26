@@ -26,7 +26,9 @@ import com.ivzb.urgat.data.investmentMarketPrice.DefaultInvestmentMarketMarketPr
 import com.ivzb.urgat.data.investmentMarketPrice.InvestmentMarketPriceRepository
 import com.ivzb.urgat.data.library.DefaultLibraryRepository
 import com.ivzb.urgat.data.library.LibraryRepository
+import com.ivzb.urgat.data.marketPrice.DefaultPriceHistoryRangeRepository
 import com.ivzb.urgat.data.marketPrice.MarketPriceRepository
+import com.ivzb.urgat.data.marketPrice.PriceHistoryRangeRepository
 import com.ivzb.urgat.data.marketPrice.YahooFinanceMarketPriceRepository
 import com.ivzb.urgat.data.note.DefaultNotesRepository
 import com.ivzb.urgat.data.note.NotesRepository
@@ -111,6 +113,10 @@ interface RepositoryModule {
     @Singleton
     @Binds
     fun bindsMarketPriceRepository(marketPriceRepository: YahooFinanceMarketPriceRepository): MarketPriceRepository
+
+    @Singleton
+    @Binds
+    fun bindsPriceHistoryRangeRepository(priceHistoryRangeRepository: DefaultPriceHistoryRangeRepository): PriceHistoryRangeRepository
 
     @Singleton
     @Binds

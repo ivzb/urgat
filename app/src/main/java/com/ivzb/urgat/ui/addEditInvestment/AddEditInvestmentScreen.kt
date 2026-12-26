@@ -46,19 +46,20 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ivzb.urgat.R
 import com.ivzb.urgat.data.investment.Investment
+import com.ivzb.urgat.data.marketPrice.PriceHistory
+import com.ivzb.urgat.data.marketPrice.PriceHistoryRange
 import com.ivzb.urgat.ui.components.AllDevicesPreview
 import com.ivzb.urgat.ui.components.DatePicker
 import com.ivzb.urgat.ui.components.DeleteButton
 import com.ivzb.urgat.ui.components.LoadingState
 import com.ivzb.urgat.ui.components.MoreMenu
-import com.ivzb.urgat.ui.components.PreviewChart
 import com.ivzb.urgat.ui.components.PreviewField
 import com.ivzb.urgat.ui.components.PreviewMode
 import com.ivzb.urgat.ui.components.PreviewModeToggleButton
+import com.ivzb.urgat.ui.components.PreviewPriceHistory
 import com.ivzb.urgat.ui.components.TextTopAppBar
 import com.ivzb.urgat.ui.components.rememberDebouncedClick
 import com.ivzb.urgat.ui.components.responsiveButtonWidth
-import com.ivzb.urgat.ui.investments.InvestmentSparkline
 import com.ivzb.urgat.ui.theme.UrgatTheme
 import com.ivzb.urgat.util.annotateFinance
 import com.ivzb.urgat.util.format
@@ -148,7 +149,7 @@ fun AddEditInvestmentScreen(
                     modifier = Modifier.weight(1f)
                 )
             } else if (uiState.previewMode.isEnabled) {
-                InvestmentPreviewContent(uiState = uiState)
+                InvestmentPreviewContent(uiState = uiState, onIntent = onIntent)
             } else {
                 AddEditInvestmentForm(
                     uiState = uiState,
@@ -427,13 +428,19 @@ private fun CurrencyAndDateRow(
 @Composable
 private fun InvestmentPreviewContent(
     uiState: AddEditInvestmentUiState,
+    onIntent: (AddEditInvestmentIntent) -> Unit,
 ) {
     val currency = uiState.currency.formatCurrency()
 
     PreviewField(label = R.string.name, value = uiState.name)
 
     uiState.investment?.let { investment ->
-        InvestmentMarketPreview(investment = investment)
+        InvestmentMarketPreview(
+            investment = investment,
+            priceHistoryRange = uiState.priceHistoryRange,
+            priceHistory = uiState.priceHistory,
+            onIntent = onIntent,
+        )
     }
 
     PreviewField(label = R.string.shares_hint, value = uiState.shares)
@@ -446,6 +453,9 @@ private fun InvestmentPreviewContent(
 @Composable
 private fun InvestmentMarketPreview(
     investment: Investment,
+    priceHistoryRange: PriceHistoryRange,
+    priceHistory: PriceHistory?,
+    onIntent: (AddEditInvestmentIntent) -> Unit,
 ) {
     investment.description?.let { description ->
         PreviewField(label = R.string.description, value = description)
@@ -454,13 +464,12 @@ private fun InvestmentMarketPreview(
     // a stale quote is only the cost price, there is no market data to show
     if (investment.isMarketPriceStale) return
 
-    PreviewChart(
-        prices = investment.priceHistory,
-        baseline = investment.previousClosePrice?.toDouble(),
+    PreviewPriceHistory(
+        range = priceHistoryRange,
+        priceHistory = priceHistory,
         formatPrice = { it.toBigDecimal().format(digits = investment.pricePrecision) },
-    ) { modifier ->
-        InvestmentSparkline(investment = investment, modifier = modifier)
-    }
+        onRangeChange = { onIntent(AddEditInvestmentIntent.SelectPriceHistoryRange(it)) },
+    )
 
     PreviewField(
         label = R.string.market_price,
@@ -547,6 +556,11 @@ private fun PreviewInvestmentContentPreview() {
                     withDuplicate = true,
                     previewMode = PreviewMode.Enabled,
                     investment = previewInvestment,
+                    priceHistory = PriceHistory(
+                        range = PriceHistoryRange.DAY,
+                        prices = previewInvestment.priceHistory,
+                        baseline = previewInvestment.previousClosePrice?.toDouble(),
+                    ),
                 ),
                 onIntent = {},
                 onBack = {},

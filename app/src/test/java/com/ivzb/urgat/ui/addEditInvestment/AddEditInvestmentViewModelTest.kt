@@ -2,11 +2,14 @@ package com.ivzb.urgat.ui.addEditInvestment
 
 import com.ivzb.urgat.R
 import com.ivzb.urgat.data.investment.Investment
+import com.ivzb.urgat.data.marketPrice.PriceHistoryRange
 import com.ivzb.urgat.domain.investment.FakeCreateInvestmentUseCase
 import com.ivzb.urgat.domain.investment.FakeDeleteInvestmentUseCase
 import com.ivzb.urgat.domain.investment.FakeGetInvestmentUseCase
 import com.ivzb.urgat.domain.investment.FakeGetLastUsedInvestmentCurrencyUseCase
 import com.ivzb.urgat.domain.investment.FakeUpdateInvestmentUseCase
+import com.ivzb.urgat.domain.marketPrice.FakeGetPriceHistoryUseCase
+import com.ivzb.urgat.domain.marketPrice.FakePriceHistoryRangeUseCases
 import com.ivzb.urgat.ui.components.PreviewMode
 import java.math.BigDecimal
 import kotlin.test.assertFailsWith
@@ -41,6 +44,10 @@ class AddEditInvestmentViewModelTest {
 
     private lateinit var deleteUseCase: FakeDeleteInvestmentUseCase
 
+    private lateinit var priceHistoryRangeUseCases: FakePriceHistoryRangeUseCases
+
+    private lateinit var getPriceHistoryUseCase: FakeGetPriceHistoryUseCase
+
     private lateinit var viewModel: AddEditInvestmentViewModel
 
     @Before
@@ -52,6 +59,8 @@ class AddEditInvestmentViewModelTest {
         createUseCase = FakeCreateInvestmentUseCase()
         updateUseCase = FakeUpdateInvestmentUseCase()
         deleteUseCase = FakeDeleteInvestmentUseCase()
+        priceHistoryRangeUseCases = FakePriceHistoryRangeUseCases()
+        getPriceHistoryUseCase = FakeGetPriceHistoryUseCase()
 
         viewModel = createViewModel(id = null)
     }
@@ -60,6 +69,59 @@ class AddEditInvestmentViewModelTest {
     fun tearDown() {
         Dispatchers.resetMain()
     }
+
+    @Test
+    fun `init with id loads price history for the remembered range`() = runTest {
+        priceHistoryRangeUseCases.range.value = PriceHistoryRange.YEAR
+        getUseCase.toReturn = sampleInvestment()
+
+        viewModel = createViewModel(id = "123")
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertEquals(PriceHistoryRange.YEAR, state.priceHistoryRange)
+        assertEquals(PriceHistoryRange.YEAR, state.priceHistory?.range)
+        assertEquals(listOf("SNP" to PriceHistoryRange.YEAR), getPriceHistoryUseCase.calls)
+    }
+
+    @Test
+    fun `selecting a price history range remembers it and reloads the price history`() = runTest {
+        getUseCase.toReturn = sampleInvestment()
+        viewModel = createViewModel(id = "123")
+        advanceUntilIdle()
+
+        viewModel.onIntent(AddEditInvestmentIntent.SelectPriceHistoryRange(PriceHistoryRange.MONTH))
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertEquals(PriceHistoryRange.MONTH, priceHistoryRangeUseCases.range.value)
+        assertEquals(PriceHistoryRange.MONTH, state.priceHistoryRange)
+        assertEquals(PriceHistoryRange.MONTH, state.priceHistory?.range)
+    }
+
+    @Test
+    fun `stale investment does not load price history`() = runTest {
+        getUseCase.toReturn = sampleInvestment().copy(isMarketPriceStale = true)
+
+        viewModel = createViewModel(id = "123")
+        advanceUntilIdle()
+
+        assertTrue(getPriceHistoryUseCase.calls.isEmpty())
+        assertNull(viewModel.uiState.value.priceHistory)
+    }
+
+    private fun sampleInvestment() = Investment(
+        id = "123",
+        name = "SNP",
+        shares = BigDecimal("1"),
+        costPrice = BigDecimal("100"),
+        marketPrice = BigDecimal("110"),
+        category = "ETF",
+        currency = "USD",
+        date = 0L,
+        isDeleted = false,
+        createdAt = 0L,
+    )
 
     @Test
     fun `init without id does not load investment`() = runTest {
@@ -532,6 +594,9 @@ class AddEditInvestmentViewModelTest {
             createUseCase,
             updateUseCase,
             deleteUseCase,
+            priceHistoryRangeUseCases,
+            getPriceHistoryUseCase,
+            priceHistoryRangeUseCases,
         )
     }
 

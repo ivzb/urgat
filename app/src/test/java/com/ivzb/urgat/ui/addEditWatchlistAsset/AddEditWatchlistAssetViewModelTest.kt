@@ -1,7 +1,10 @@
 package com.ivzb.urgat.ui.addEditWatchlistAsset
 
 import com.ivzb.urgat.R
+import com.ivzb.urgat.data.marketPrice.PriceHistoryRange
 import com.ivzb.urgat.data.watchlist.WatchlistAsset
+import com.ivzb.urgat.domain.marketPrice.FakeGetPriceHistoryUseCase
+import com.ivzb.urgat.domain.marketPrice.FakePriceHistoryRangeUseCases
 import com.ivzb.urgat.domain.watchlist.FakeCreateWatchlistAssetUseCase
 import com.ivzb.urgat.domain.watchlist.FakeDeleteWatchlistAssetUseCase
 import com.ivzb.urgat.domain.watchlist.FakeGetWatchlistAssetUseCase
@@ -38,6 +41,10 @@ class AddEditWatchlistAssetViewModelTest {
 
     private lateinit var deleteUseCase: FakeDeleteWatchlistAssetUseCase
 
+    private lateinit var priceHistoryRangeUseCases: FakePriceHistoryRangeUseCases
+
+    private lateinit var getPriceHistoryUseCase: FakeGetPriceHistoryUseCase
+
     private lateinit var viewModel: AddEditWatchlistAssetViewModel
 
     @Before
@@ -48,6 +55,8 @@ class AddEditWatchlistAssetViewModelTest {
         createUseCase = FakeCreateWatchlistAssetUseCase()
         updateUseCase = FakeUpdateWatchlistAssetUseCase()
         deleteUseCase = FakeDeleteWatchlistAssetUseCase()
+        priceHistoryRangeUseCases = FakePriceHistoryRangeUseCases()
+        getPriceHistoryUseCase = FakeGetPriceHistoryUseCase()
 
         viewModel = createViewModel(id = null)
     }
@@ -55,6 +64,46 @@ class AddEditWatchlistAssetViewModelTest {
     @After
     fun tearDown() {
         Dispatchers.resetMain()
+    }
+
+    @Test
+    fun `init with id loads price history for the remembered range`() = runTest {
+        priceHistoryRangeUseCases.range.value = PriceHistoryRange.YEAR_TO_DATE
+        getUseCase.toReturn = sampleAsset()
+
+        viewModel = createViewModel(id = "123")
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertEquals(PriceHistoryRange.YEAR_TO_DATE, state.priceHistoryRange)
+        assertEquals(PriceHistoryRange.YEAR_TO_DATE, state.priceHistory?.range)
+        assertEquals(listOf("AAPL" to PriceHistoryRange.YEAR_TO_DATE), getPriceHistoryUseCase.calls)
+    }
+
+    @Test
+    fun `selecting a price history range remembers it and reloads the price history`() = runTest {
+        getUseCase.toReturn = sampleAsset()
+        viewModel = createViewModel(id = "123")
+        advanceUntilIdle()
+
+        viewModel.onIntent(AddEditWatchlistAssetIntent.SelectPriceHistoryRange(PriceHistoryRange.ALL_TIME))
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertEquals(PriceHistoryRange.ALL_TIME, priceHistoryRangeUseCases.range.value)
+        assertEquals(PriceHistoryRange.ALL_TIME, state.priceHistoryRange)
+        assertEquals(PriceHistoryRange.ALL_TIME, state.priceHistory?.range)
+    }
+
+    @Test
+    fun `asset without market price does not load price history`() = runTest {
+        getUseCase.toReturn = sampleAsset().copy(marketPrice = null)
+
+        viewModel = createViewModel(id = "123")
+        advanceUntilIdle()
+
+        assertTrue(getPriceHistoryUseCase.calls.isEmpty())
+        assertNull(viewModel.uiState.value.priceHistory)
     }
 
     @Test
@@ -308,6 +357,9 @@ class AddEditWatchlistAssetViewModelTest {
             createUseCase,
             updateUseCase,
             deleteUseCase,
+            priceHistoryRangeUseCases,
+            getPriceHistoryUseCase,
+            priceHistoryRangeUseCases,
         )
     }
 

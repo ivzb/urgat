@@ -3,6 +3,10 @@ package com.ivzb.urgat.ui.addEditWatchlistAsset
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ivzb.urgat.R
+import com.ivzb.urgat.data.marketPrice.PriceHistoryRange
+import com.ivzb.urgat.domain.marketPrice.GetPriceHistoryUseCase
+import com.ivzb.urgat.domain.marketPrice.ObservePriceHistoryRangeUseCase
+import com.ivzb.urgat.domain.marketPrice.UpdatePriceHistoryRangeUseCase
 import com.ivzb.urgat.domain.watchlist.CreateWatchlistAssetUseCase
 import com.ivzb.urgat.domain.watchlist.DeleteWatchlistAssetUseCase
 import com.ivzb.urgat.domain.watchlist.GetWatchlistAssetUseCase
@@ -18,6 +22,7 @@ import kotlin.text.isEmpty
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -28,6 +33,9 @@ class AddEditWatchlistAssetViewModel @AssistedInject constructor(
     private val createWatchlistAssetUseCase: CreateWatchlistAssetUseCase,
     private val updateWatchlistAssetUseCase: UpdateWatchlistAssetUseCase,
     private val deleteWatchlistAssetUseCase: DeleteWatchlistAssetUseCase,
+    private val observePriceHistoryRangeUseCase: ObservePriceHistoryRangeUseCase,
+    private val getPriceHistoryUseCase: GetPriceHistoryUseCase,
+    private val updatePriceHistoryRangeUseCase: UpdatePriceHistoryRangeUseCase,
 ): ViewModel() {
 
     private val screenTitleResId: Int = route.titleResId
@@ -49,6 +57,7 @@ class AddEditWatchlistAssetViewModel @AssistedInject constructor(
     fun onIntent(intent: AddEditWatchlistAssetIntent) {
         when (intent) {
             is AddEditWatchlistAssetIntent.UpdateName -> updateName(intent.value)
+            is AddEditWatchlistAssetIntent.SelectPriceHistoryRange -> selectPriceHistoryRange(intent.value)
             AddEditWatchlistAssetIntent.SaveWatchlistAsset -> saveWatchlistAsset()
             AddEditWatchlistAssetIntent.DeleteWatchlistAsset -> deleteWatchlistAsset()
             AddEditWatchlistAssetIntent.UserMessageShown -> userMessageShown()
@@ -74,6 +83,28 @@ class AddEditWatchlistAssetViewModel @AssistedInject constructor(
     private fun updateName(name: String) {
         _uiState.update {
             it.copy(name = name)
+        }
+    }
+
+    private fun selectPriceHistoryRange(range: PriceHistoryRange) {
+        viewModelScope.launch {
+            updatePriceHistoryRangeUseCase(range)
+        }
+    }
+
+    private fun observePriceHistory(symbol: String) {
+        viewModelScope.launch {
+            observePriceHistoryRangeUseCase().collectLatest { range ->
+                _uiState.update {
+                    it.copy(priceHistoryRange = range)
+                }
+
+                val priceHistory = getPriceHistoryUseCase(symbol, range)
+
+                _uiState.update {
+                    it.copy(priceHistory = priceHistory)
+                }
+            }
         }
     }
 
@@ -178,6 +209,10 @@ class AddEditWatchlistAssetViewModel @AssistedInject constructor(
                             screenTitleResId = R.string.view_watchlist_asset,
                             asset = watchlistAsset,
                         )
+                    }
+
+                    if (watchlistAsset.hasMarketPrice) {
+                        observePriceHistory(watchlistAsset.name)
                     }
                 } else {
                     _uiState.update {

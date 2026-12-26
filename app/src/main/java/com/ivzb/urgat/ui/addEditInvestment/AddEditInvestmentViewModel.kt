@@ -3,11 +3,15 @@ package com.ivzb.urgat.ui.addEditInvestment
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ivzb.urgat.R
+import com.ivzb.urgat.data.marketPrice.PriceHistoryRange
 import com.ivzb.urgat.domain.investment.CreateInvestmentUseCase
 import com.ivzb.urgat.domain.investment.DeleteInvestmentUseCase
 import com.ivzb.urgat.domain.investment.GetInvestmentUseCase
 import com.ivzb.urgat.domain.investment.GetLastUsedInvestmentCurrencyUseCase
 import com.ivzb.urgat.domain.investment.UpdateInvestmentUseCase
+import com.ivzb.urgat.domain.marketPrice.GetPriceHistoryUseCase
+import com.ivzb.urgat.domain.marketPrice.ObservePriceHistoryRangeUseCase
+import com.ivzb.urgat.domain.marketPrice.UpdatePriceHistoryRangeUseCase
 import com.ivzb.urgat.ui.components.PreviewMode
 import com.ivzb.urgat.util.Assert
 import com.ivzb.urgat.util.sanitize
@@ -16,9 +20,11 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlin.text.isEmpty
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -31,10 +37,15 @@ class AddEditInvestmentViewModel @AssistedInject constructor(
     private val createInvestmentUseCase: CreateInvestmentUseCase,
     private val updateInvestmentUseCase: UpdateInvestmentUseCase,
     private val deleteInvestmentUseCase: DeleteInvestmentUseCase,
+    private val observePriceHistoryRangeUseCase: ObservePriceHistoryRangeUseCase,
+    private val getPriceHistoryUseCase: GetPriceHistoryUseCase,
+    private val updatePriceHistoryRangeUseCase: UpdatePriceHistoryRangeUseCase,
 ): ViewModel() {
 
     private val screenTitleResId: Int = route.titleResId
     private var investmentId: String? = route.id
+
+    private var priceHistoryJob: Job? = null
 
     private val _uiState = MutableStateFlow(
         AddEditInvestmentUiState(
@@ -62,6 +73,7 @@ class AddEditInvestmentViewModel @AssistedInject constructor(
             is AddEditInvestmentIntent.UpdateCategory -> updateCategory(intent.value)
             is AddEditInvestmentIntent.UpdateCurrency -> updateCurrency(intent.value)
             is AddEditInvestmentIntent.UpdateDate -> updateDate(intent.value)
+            is AddEditInvestmentIntent.SelectPriceHistoryRange -> selectPriceHistoryRange(intent.value)
             AddEditInvestmentIntent.SaveInvestment -> saveInvestment()
             AddEditInvestmentIntent.DeleteInvestment -> deleteInvestment()
             AddEditInvestmentIntent.DuplicateInvestment -> duplicateInvestment()
@@ -230,6 +242,8 @@ class AddEditInvestmentViewModel @AssistedInject constructor(
 
         investmentId = null
 
+        priceHistoryJob?.cancel()
+
         _uiState.update {
             it.copy(
                 screenTitleResId = R.string.add_investment,
@@ -238,7 +252,32 @@ class AddEditInvestmentViewModel @AssistedInject constructor(
                 withDuplicate = false,
                 previewMode = PreviewMode(),
                 investment = null,
+                priceHistory = null,
             )
+        }
+    }
+
+    private fun selectPriceHistoryRange(range: PriceHistoryRange) {
+        viewModelScope.launch {
+            updatePriceHistoryRangeUseCase(range)
+        }
+    }
+
+    private fun observePriceHistory(symbol: String) {
+        priceHistoryJob?.cancel()
+
+        priceHistoryJob = viewModelScope.launch {
+            observePriceHistoryRangeUseCase().collectLatest { range ->
+                _uiState.update {
+                    it.copy(priceHistoryRange = range)
+                }
+
+                val priceHistory = getPriceHistoryUseCase(symbol, range)
+
+                _uiState.update {
+                    it.copy(priceHistory = priceHistory)
+                }
+            }
         }
     }
 
@@ -282,6 +321,10 @@ class AddEditInvestmentViewModel @AssistedInject constructor(
                             screenTitleResId = R.string.view_investment,
                             investment = investment,
                         )
+                    }
+
+                    if (!investment.isMarketPriceStale) {
+                        observePriceHistory(investment.name)
                     }
                 } else {
                     _uiState.update {

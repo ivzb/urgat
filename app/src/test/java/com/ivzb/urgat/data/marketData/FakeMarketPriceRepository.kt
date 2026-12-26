@@ -2,6 +2,8 @@ package com.ivzb.urgat.data.marketData
 
 import com.ivzb.urgat.data.marketPrice.MarketPrice
 import com.ivzb.urgat.data.marketPrice.MarketPriceRepository
+import com.ivzb.urgat.data.marketPrice.PriceHistory
+import com.ivzb.urgat.data.marketPrice.PriceHistoryRange
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -28,6 +30,9 @@ class FakeMarketPriceRepository : MarketPriceRepository {
 
         return prices[symbol]?.also { lastFetchedAt = System.currentTimeMillis() }
     }
+
+    override suspend fun fetchPriceHistory(symbol: String, range: PriceHistoryRange): PriceHistory? =
+        fetchPrice(symbol)?.let { PriceHistory(range, it.priceHistory, it.previousClosePrice.toDouble()) }
 
     override suspend fun clearCache() {
         prices.clear()

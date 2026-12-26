@@ -210,6 +210,12 @@
     <string name="description">Description</string>
     <string name="market_price">Market price</string>
     <string name="price_change_today">Today\'s change</string>
+    <string name="price_history_range_day">1D</string>
+    <string name="price_history_range_week">1W</string>
+    <string name="price_history_range_month">1M</string>
+    <string name="price_history_range_year">1Y</string>
+    <string name="price_history_range_year_to_date">YTD</string>
+    <string name="price_history_range_all_time">All</string>
     <string name="bank_end">Bank end</string>
     <string name="part_number">Part number</string>
     <string name="url">URL</string>

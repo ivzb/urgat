@@ -3,6 +3,7 @@ package com.ivzb.urgat.ui.components
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,6 +16,9 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,8 +31,12 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.ivzb.urgat.R
+import com.ivzb.urgat.data.marketPrice.PriceHistory
+import com.ivzb.urgat.data.marketPrice.PriceHistoryRange
 import com.ivzb.urgat.ui.theme.UrgatTheme
+import com.ivzb.urgat.util.financeColor
 
 /**
  * Whether an add / edit screen shows its item read only, as a preview, instead of the editable form.
@@ -133,7 +141,7 @@ fun PreviewField(
 }
 
 /**
- * Full width slot for an intraday [chart] of [prices], e.g. the list rows' sparkline enlarged, with a price axis next to
+ * Full width slot for a [chart] of [prices], e.g. the list rows' sparkline enlarged, with a price axis next to
  * it showing the top and bottom of the chart's range and where the [baseline] is.
  *
  * Takes no space at all when there are fewer than two prices to draw.
@@ -172,6 +180,78 @@ fun PreviewChart(
         )
     }
 }
+
+@Composable
+fun PreviewPriceHistory(
+    range: PriceHistoryRange,
+    priceHistory: PriceHistory?,
+    formatPrice: (Double) -> String,
+    onRangeChange: (PriceHistoryRange) -> Unit,
+) {
+    PriceHistoryRangeSelector(
+        selected = range,
+        onSelect = onRangeChange,
+        modifier = Modifier.padding(top = dimensionResource(R.dimen.vertical_margin)),
+    )
+
+    val history = priceHistory ?: return
+
+    PreviewChart(
+        prices = history.prices,
+        baseline = history.baseline,
+        formatPrice = formatPrice,
+    ) { modifier ->
+        Sparkline(
+            prices = history.prices,
+            baseline = history.baseline,
+            lineColor = financeColor(history.change?.toBigDecimal())
+                .takeUnless { it == Color.Unspecified }
+                ?: MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = modifier,
+        )
+    }
+}
+
+@Composable
+private fun PriceHistoryRangeSelector(
+    selected: PriceHistoryRange,
+    onSelect: (PriceHistoryRange) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val ranges = PriceHistoryRange.entries
+
+    SingleChoiceSegmentedButtonRow(
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        ranges.forEachIndexed { index, range ->
+            SegmentedButton(
+                selected = range == selected,
+                onClick = { onSelect(range) },
+                shape = SegmentedButtonDefaults.itemShape(index = index, count = ranges.size),
+                icon = {},
+                border = SegmentedButtonDefaults.borderStroke(
+                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
+                ),
+                contentPadding = PaddingValues(horizontal = 4.dp),
+            ) {
+                Text(
+                    text = stringResource(range.labelResId),
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}
+
+private val PriceHistoryRange.labelResId: Int
+    get() = when (this) {
+        PriceHistoryRange.DAY -> R.string.price_history_range_day
+        PriceHistoryRange.WEEK -> R.string.price_history_range_week
+        PriceHistoryRange.MONTH -> R.string.price_history_range_month
+        PriceHistoryRange.YEAR -> R.string.price_history_range_year
+        PriceHistoryRange.YEAR_TO_DATE -> R.string.price_history_range_year_to_date
+        PriceHistoryRange.ALL_TIME -> R.string.price_history_range_all_time
+    }
 
 @Composable
 private fun PriceAxis(

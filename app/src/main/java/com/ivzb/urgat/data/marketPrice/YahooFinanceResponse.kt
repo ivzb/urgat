@@ -33,7 +33,7 @@ data class YahooFinanceResponse(
         val regularMarketPrice: Double,
         val currency: String,
         val shortName: String,
-        val chartPreviousClose: Double,
+        val chartPreviousClose: Double? = null,
         val priceHint: Int,
     )
 }

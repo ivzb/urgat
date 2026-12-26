@@ -37,19 +37,20 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ivzb.urgat.R
+import com.ivzb.urgat.data.marketPrice.PriceHistory
+import com.ivzb.urgat.data.marketPrice.PriceHistoryRange
 import com.ivzb.urgat.data.watchlist.WatchlistAsset
 import com.ivzb.urgat.ui.components.AllDevicesPreview
 import com.ivzb.urgat.ui.components.DeleteButton
 import com.ivzb.urgat.ui.components.LoadingState
-import com.ivzb.urgat.ui.components.PreviewChart
 import com.ivzb.urgat.ui.components.PreviewField
 import com.ivzb.urgat.ui.components.PreviewMode
 import com.ivzb.urgat.ui.components.PreviewModeToggleButton
+import com.ivzb.urgat.ui.components.PreviewPriceHistory
 import com.ivzb.urgat.ui.components.TextTopAppBar
 import com.ivzb.urgat.ui.components.rememberDebouncedClick
 import com.ivzb.urgat.ui.components.responsiveButtonWidth
 import com.ivzb.urgat.ui.theme.UrgatTheme
-import com.ivzb.urgat.ui.watchlist.WatchlistAssetSparkline
 import com.ivzb.urgat.util.annotateWatchlistAsset
 import com.ivzb.urgat.util.format
 import java.math.BigDecimal
@@ -129,7 +130,7 @@ fun AddEditWatchlistAssetScreen(
                     modifier = Modifier.weight(1f)
                 )
             } else if (uiState.previewMode.isEnabled) {
-                WatchlistAssetPreviewContent(uiState = uiState)
+                WatchlistAssetPreviewContent(uiState = uiState, onIntent = onIntent)
             } else {
                 AddEditWatchlistAssetForm(
                     uiState = uiState,
@@ -177,6 +178,7 @@ private fun AddEditWatchlistAssetTopAppBar(
 @Composable
 private fun WatchlistAssetPreviewContent(
     uiState: AddEditWatchlistAssetUiState,
+    onIntent: (AddEditWatchlistAssetIntent) -> Unit,
 ) {
     PreviewField(label = R.string.name, value = uiState.name)
 
@@ -189,13 +191,12 @@ private fun WatchlistAssetPreviewContent(
     // nothing but the name is known until a quote was fetched
     if (!asset.hasMarketPrice) return
 
-    PreviewChart(
-        prices = asset.priceHistory,
-        baseline = asset.previousClosePrice?.toDouble(),
+    PreviewPriceHistory(
+        range = uiState.priceHistoryRange,
+        priceHistory = uiState.priceHistory,
         formatPrice = { it.toBigDecimal().format(digits = asset.pricePrecision) },
-    ) { modifier ->
-        WatchlistAssetSparkline(asset = asset, modifier = modifier)
-    }
+        onRangeChange = { onIntent(AddEditWatchlistAssetIntent.SelectPriceHistoryRange(it)) },
+    )
 
     PreviewField(label = R.string.market_price, value = asset.formatMarketPrice())
 
@@ -337,6 +338,11 @@ private fun PreviewWatchlistAssetContentPreview() {
                         isDeleted = false,
                         createdAt = 0L,
                         priceHistory = listOf(228.6, 229.4, 228.9, 230.2, 231.0, 230.4, 231.8, 231.45),
+                    ),
+                    priceHistory = PriceHistory(
+                        range = PriceHistoryRange.DAY,
+                        prices = listOf(228.6, 229.4, 228.9, 230.2, 231.0, 230.4, 231.8, 231.45),
+                        baseline = 228.10,
                     ),
                 ),
                 onIntent = {},

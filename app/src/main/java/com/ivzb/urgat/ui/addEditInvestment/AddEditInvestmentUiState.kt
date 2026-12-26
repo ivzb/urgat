@@ -2,6 +2,9 @@ package com.ivzb.urgat.ui.addEditInvestment
 
 import androidx.annotation.StringRes
 import com.ivzb.urgat.data.investment.Investment
+import com.ivzb.urgat.data.marketPrice.PriceHistory
+import com.ivzb.urgat.data.marketPrice.PriceHistoryRange
+import com.ivzb.urgat.data.marketPrice.PriceHistoryRangeRepository
 import com.ivzb.urgat.ui.components.PreviewMode
 
 data class AddEditInvestmentUiState(
@@ -20,5 +23,7 @@ data class AddEditInvestmentUiState(
     val withDuplicate: Boolean = false,
     val previewMode: PreviewMode = PreviewMode(),
     val investment: Investment? = null,
+    val priceHistoryRange: PriceHistoryRange = PriceHistoryRangeRepository.DEFAULT_RANGE,
+    val priceHistory: PriceHistory? = null,
     val shouldNavigateBack: Boolean = false,
 )
