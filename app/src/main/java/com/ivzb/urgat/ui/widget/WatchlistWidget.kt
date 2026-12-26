@@ -1,6 +1,7 @@
 package com.ivzb.urgat.ui.widget
 
 import android.content.Context
+import android.content.Intent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
@@ -26,6 +27,7 @@ import androidx.glance.appwidget.CircularProgressIndicator
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.actionRunCallback
+import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.lazy.LazyColumn
 import androidx.glance.appwidget.lazy.items
@@ -52,6 +54,8 @@ import com.ivzb.urgat.MainActivity
 import com.ivzb.urgat.R
 import com.ivzb.urgat.data.source.sample.SampleData
 import com.ivzb.urgat.data.watchlist.WatchlistAsset
+import com.ivzb.urgat.navigation.DeepLink
+import com.ivzb.urgat.navigation.toUri
 import com.ivzb.urgat.util.Async
 import com.ivzb.urgat.util.financeColor
 import com.ivzb.urgat.util.formatNames
@@ -326,11 +330,13 @@ class WatchlistWidget : GlanceAppWidget() {
         asset: WatchlistAsset,
         isCompact: Boolean,
     ) {
+        val context = LocalContext.current
+
         Row(
             modifier = GlanceModifier
                 .fillMaxWidth()
                 .padding(vertical = 4.dp)
-                .clickable(actionStartActivity<MainActivity>()),
+                .clickable(actionStartActivity(watchlistAssetIntent(context, asset.id))),
             verticalAlignment = Alignment.Vertical.CenterVertically,
         ) {
 
@@ -672,3 +678,6 @@ private fun List<WatchlistAsset>.unavailableNames(): List<String> =
     filterNot { it.hasMarketPrice }
         .map { it.name.uppercase() }
         .distinct()
+
+private fun watchlistAssetIntent(context: Context, id: String): Intent =
+    Intent(Intent.ACTION_VIEW, DeepLink.WatchlistAsset(id).toUri(), context, MainActivity::class.java)

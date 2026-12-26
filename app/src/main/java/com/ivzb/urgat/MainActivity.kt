@@ -1,6 +1,7 @@
 package com.ivzb.urgat
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -12,12 +13,16 @@ import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.glance.appwidget.updateAll
 import com.ivzb.urgat.di.ApplicationScope
+import com.ivzb.urgat.navigation.DeepLink
 import com.ivzb.urgat.navigation.UrgatNavGraph
+import com.ivzb.urgat.navigation.toDeepLink
 import com.ivzb.urgat.ui.theme.UrgatTheme
 import com.ivzb.urgat.ui.widget.NetWorthWidget
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
@@ -31,6 +36,8 @@ class MainActivity : ComponentActivity() {
         ActivityResultContracts.RequestPermission()
     ) { _ -> }
 
+    private val deepLinks = Channel<DeepLink>(Channel.BUFFERED)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
 
@@ -40,15 +47,30 @@ class MainActivity : ComponentActivity() {
 
         requestNotificationPermission()
 
+        if (savedInstanceState == null) {
+            handleDeepLink(intent)
+        }
+
         setContent {
             UrgatTheme {
-                UrgatNavGraph()
+                UrgatNavGraph(deepLinks = deepLinks.receiveAsFlow())
             }
         }
 
         splashScreen.setOnExitAnimationListener { splashScreenView ->
             splashScreenView.remove()
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+
+        setIntent(intent)
+        handleDeepLink(intent)
+    }
+
+    private fun handleDeepLink(intent: Intent?) {
+        intent?.data?.toDeepLink()?.let(deepLinks::trySend)
     }
 
     override fun onStop() {

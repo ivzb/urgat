@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,6 +30,8 @@ import com.ivzb.urgat.ui.inAppUpdate.InAppUpdateSnackbarHost
 import com.ivzb.urgat.ui.inAppUpdate.InAppUpdateViewModel
 import com.ivzb.urgat.ui.library.LibraryRoute
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 
 private const val DOUBLE_BACK_TO_EXIT_TIMEOUT_MILLIS = 2_000L
@@ -36,6 +39,7 @@ private const val DOUBLE_BACK_TO_EXIT_TIMEOUT_MILLIS = 2_000L
 @Composable
 fun UrgatNavGraph(
     modifier: Modifier = Modifier,
+    deepLinks: Flow<DeepLink> = emptyFlow(),
 ) {
     val navigationState = rememberNavigationState(
         startRoute = LibraryRoute,
@@ -45,6 +49,10 @@ fun UrgatNavGraph(
     val navActions = remember(navigator) { UrgatNavActions(navigator) }
     val entryProvider = remember(navigator, navActions) {
         urgatEntryProvider(navigator, navActions)
+    }
+
+    LaunchedEffect(deepLinks, navActions) {
+        deepLinks.collect(navActions::navigateToDeepLink)
     }
 
     val inAppUpdateViewModel: InAppUpdateViewModel = hiltViewModel()
