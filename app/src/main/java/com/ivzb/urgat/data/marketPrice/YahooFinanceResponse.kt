@@ -15,6 +15,7 @@ data class YahooFinanceResponse(
     @Serializable
     data class Result(
         val meta: Meta,
+        val timestamp: List<Long> = emptyList(),
         val indicators: Indicators? = null,
     )
 

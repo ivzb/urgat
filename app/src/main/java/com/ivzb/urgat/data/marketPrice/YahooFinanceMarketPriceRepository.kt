@@ -51,6 +51,7 @@ class YahooFinanceMarketPriceRepository @Inject constructor(
         return fetchCached(key = symbol, cache = cache) {
             val result = api.fetch(symbol).chart.result.first()
             val meta = result.meta
+            val closes = result.closes()
 
             MarketPrice(
                 symbol = symbol,
@@ -61,7 +62,8 @@ class YahooFinanceMarketPriceRepository @Inject constructor(
                     meta.chartPreviousClose ?: throw SerializationException("Field 'chartPreviousClose' is required")
                 ),
                 pricePrecision = meta.priceHint,
-                priceHistory = result.prices(),
+                priceHistory = closes.prices,
+                priceHistoryTimes = closes.times,
             ).also {
                 fetchedAt = timeProvider.currentTimeMillis()
                 logger.debug("market price fetched: $it")
@@ -76,6 +78,7 @@ class YahooFinanceMarketPriceRepository @Inject constructor(
                     range = range,
                     prices = marketPrice.priceHistory,
                     baseline = marketPrice.previousClosePrice.toDouble(),
+                    times = marketPrice.priceHistoryTimes,
                 )
             }
         }
@@ -84,23 +87,34 @@ class YahooFinanceMarketPriceRepository @Inject constructor(
 
         return fetchCached(key = historyKey(symbol, range), cache = historyCache) {
             val result = api.fetch(symbol, interval = range.interval, range = range.range).chart.result.first()
-            val prices = result.prices()
+            val closes = result.closes()
 
             PriceHistory(
                 range = range,
-                prices = prices,
-                baseline = result.meta.chartPreviousClose ?: prices.firstOrNull(),
+                prices = closes.prices,
+                baseline = result.meta.chartPreviousClose ?: closes.prices.firstOrNull(),
+                times = closes.times,
             ).also {
                 logger.debug("price history fetched: $symbol ${range.range} ${it.prices.size} prices")
             }
         }
     }
 
-    private fun YahooFinanceResponse.Result.prices(): List<Double> =
-        indicators?.quote?.firstOrNull()
-            ?.close
-            ?.filterNotNull()
-            .orEmpty()
+    private fun YahooFinanceResponse.Result.closes(): Closes {
+        val closes = indicators?.quote?.firstOrNull()?.close.orEmpty()
+        val points = closes.mapIndexedNotNull { index, close -> close?.let { index to it } }
+
+        return Closes(
+            prices = points.map { (_, close) -> close },
+            times = if (timestamp.size == closes.size) {
+                points.map { (index, _) -> timestamp[index] * MILLIS_PER_SECOND }
+            } else {
+                emptyList()
+            },
+        )
+    }
+
+    private class Closes(val prices: List<Double>, val times: List<Long>)
 
     private fun historyKey(symbol: String, range: PriceHistoryRange): String = "$symbol ${range.name}"
 
@@ -212,6 +226,8 @@ class YahooFinanceMarketPriceRepository @Inject constructor(
 
         /** Only guards the shift from overflowing, [MAX_BACKOFF_MILLIS] is the real limit. */
         private const val MAX_BACKOFF_DOUBLINGS = 10
+
+        private const val MILLIS_PER_SECOND = 1000L
 
     }
 

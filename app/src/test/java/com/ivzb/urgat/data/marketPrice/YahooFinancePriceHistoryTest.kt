@@ -39,12 +39,13 @@ class YahooFinancePriceHistoryTest {
     @Test
     fun `fetchPriceHistory requests the range's interval and maps the baseline`() = runTest(testDispatcher) {
         coEvery { api.fetch("AAPL", interval = "1d", range = "1y") } returns
-            history(closes = listOf(150.0, null, 170.0), previousClose = 140.0)
+            history(closes = listOf(150.0, null, 170.0), previousClose = 140.0, timestamps = listOf(10L, 20L, 30L))
 
         val result = requireNotNull(repository.fetchPriceHistory("aapl", PriceHistoryRange.YEAR))
 
         assertEquals(PriceHistoryRange.YEAR, result.range)
         assertEquals(listOf(150.0, 170.0), result.prices)
+        assertEquals(listOf(10_000L, 30_000L), result.times)
         assertEquals(140.0, requireNotNull(result.baseline), 0.0)
     }
 
@@ -97,10 +98,15 @@ class YahooFinancePriceHistoryTest {
         assertEquals(BigDecimal("100"), requireNotNull(repository.fetchPrice("AAPL")).price)
     }
 
-    private fun history(closes: List<Double?>, previousClose: Double?) = YahooFinanceResponse(
+    private fun history(
+        closes: List<Double?>,
+        previousClose: Double?,
+        timestamps: List<Long> = emptyList(),
+    ) = YahooFinanceResponse(
         chart = YahooFinanceResponse.Chart(
             result = listOf(
                 YahooFinanceResponse.Result(
+                    timestamp = timestamps,
                     meta = YahooFinanceResponse.Meta(
                         regularMarketPrice = closes.filterNotNull().last(),
                         currency = "USD",

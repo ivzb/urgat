@@ -119,4 +119,3 @@
 - publish foldable screenshots to play store once there is support in the API. While Google added foldable screenshot support to the Google Play Console UI on November 18, 2026, the REST API has not been updated to include a foldable asset type. Current API Status: Supported imageType Enums: According to the live androidpublisher v3 discovery document (revision 20261119) and the Google Play Developer API AppImageType Reference, edits.images.upload only accepts:
 - i want new screen with all my assets sorted from biggest winner as of today to biggest loser, also have chips for week, month, ytd, 1 year, all time
 taping specific item on the watchlist widget should open that item via deep link in the app
-- tapping on the chart of investment or watchlist should show the price at that point

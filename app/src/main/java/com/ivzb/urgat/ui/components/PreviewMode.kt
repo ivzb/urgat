@@ -1,5 +1,6 @@
 package com.ivzb.urgat.ui.components
 
+import android.text.format.DateUtils
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.dimensionResource
@@ -151,6 +153,7 @@ fun PreviewChart(
     prices: List<Double>,
     baseline: Double?,
     formatPrice: (Double) -> String,
+    startLabel: String? = null,
     chart: @Composable (Modifier) -> Unit,
 ) {
     if (prices.size < 2) return
@@ -158,26 +161,40 @@ fun PreviewChart(
     // the same range the sparkline scales to, so the axis lines up with the line
     val values = if (baseline != null) prices + baseline else prices
 
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = dimensionResource(R.dimen.vertical_margin))
-            .height(dimensionResource(R.dimen.price_chart_height)),
-        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.content_padding_vertical)),
+            .padding(vertical = dimensionResource(R.dimen.vertical_margin)),
     ) {
-        chart(
-            Modifier
-                .weight(1f)
-                .fillMaxHeight()
-        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(dimensionResource(R.dimen.price_chart_height)),
+            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.content_padding_vertical)),
+        ) {
+            chart(
+                Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+            )
 
-        PriceAxis(
-            max = values.max(),
-            min = values.min(),
-            baseline = baseline,
-            formatPrice = formatPrice,
-            modifier = Modifier.fillMaxHeight(),
-        )
+            PriceAxis(
+                max = values.max(),
+                min = values.min(),
+                baseline = baseline,
+                formatPrice = formatPrice,
+                modifier = Modifier.fillMaxHeight(),
+            )
+        }
+
+        startLabel?.let { label ->
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+            )
+        }
     }
 }
 
@@ -195,18 +212,24 @@ fun PreviewPriceHistory(
     )
 
     val history = priceHistory ?: return
+    val context = LocalContext.current
+    val formatTime = { time: Long -> DateUtils.formatDateTime(context, time, history.range.dateFlags) }
 
     PreviewChart(
         prices = history.prices,
         baseline = history.baseline,
         formatPrice = formatPrice,
+        startLabel = history.times.firstOrNull()?.let(formatTime),
     ) { modifier ->
-        Sparkline(
+        PriceHistorySparkline(
             prices = history.prices,
+            times = history.times,
             baseline = history.baseline,
             lineColor = financeColor(history.change?.toBigDecimal())
                 .takeUnless { it == Color.Unspecified }
                 ?: MaterialTheme.colorScheme.onSurfaceVariant,
+            formatPrice = formatPrice,
+            formatTime = formatTime,
             modifier = modifier,
         )
     }
@@ -251,6 +274,24 @@ private val PriceHistoryRange.labelResId: Int
         PriceHistoryRange.YEAR -> R.string.price_history_range_year
         PriceHistoryRange.YEAR_TO_DATE -> R.string.price_history_range_year_to_date
         PriceHistoryRange.ALL_TIME -> R.string.price_history_range_all_time
+    }
+
+private val PriceHistoryRange.dateFlags: Int
+    get() = when (this) {
+        PriceHistoryRange.DAY -> DateUtils.FORMAT_SHOW_TIME
+
+        PriceHistoryRange.WEEK,
+        PriceHistoryRange.MONTH ->
+            DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or
+                DateUtils.FORMAT_ABBREV_ALL or DateUtils.FORMAT_NO_YEAR
+
+        PriceHistoryRange.YEAR,
+        PriceHistoryRange.YEAR_TO_DATE ->
+            DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_YEAR or DateUtils.FORMAT_ABBREV_ALL
+
+        PriceHistoryRange.ALL_TIME ->
+            DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_YEAR or
+                DateUtils.FORMAT_NO_MONTH_DAY or DateUtils.FORMAT_ABBREV_ALL
     }
 
 @Composable

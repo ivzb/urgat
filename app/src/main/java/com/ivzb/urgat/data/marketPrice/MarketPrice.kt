@@ -10,4 +10,5 @@ data class MarketPrice(
     val previousClosePrice: BigDecimal,
     val pricePrecision: Int,
     val priceHistory: List<Double>,
+    val priceHistoryTimes: List<Long> = emptyList(),
 )

@@ -4,6 +4,7 @@ data class PriceHistory(
     val range: PriceHistoryRange,
     val prices: List<Double>,
     val baseline: Double?,
+    val times: List<Long> = emptyList(),
 ) {
 
     val change: Double?
