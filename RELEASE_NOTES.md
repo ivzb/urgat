@@ -1,3 +1,21 @@
+## Release notes 26.12.03
+
+New:
+- Tap an asset on the Watchlist widget to open it directly in the app.
+
+Improved:
+- Price charts show when they start, and tapping a point shows its time.
+- Pick a time range on investment and watchlist price charts; the selection is remembered.
+
+## Release notes 26.12.02
+
+New:
+- Tap an asset on the Watchlist widget to open it directly in the app.
+
+Improved:
+- Price charts show when they start, and tapping a point shows its time.
+- Pick a time range on investment and watchlist price charts; the selection is remembered.
+
 ## Release notes 26.12.02
 
 Improved:
