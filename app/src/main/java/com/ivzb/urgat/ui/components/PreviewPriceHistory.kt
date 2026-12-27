@@ -178,7 +178,7 @@ internal fun ChartNoData(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun PriceHistoryRangeSelector(
+internal fun PriceHistoryRangeSelector(
     selected: PriceHistoryRange,
     onSelect: (PriceHistoryRange) -> Unit,
     modifier: Modifier = Modifier,

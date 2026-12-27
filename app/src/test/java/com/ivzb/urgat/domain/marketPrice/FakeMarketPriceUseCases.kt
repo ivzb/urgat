@@ -23,11 +23,13 @@ class FakeGetPriceHistoryUseCase : GetPriceHistoryUseCase {
 
     var delayMillis = 0L
 
+    var times: List<Long> = emptyList()
+
     override suspend fun invoke(symbol: String, range: PriceHistoryRange): PriceHistory? {
         calls += symbol to range
 
         delay(delayMillis)
 
-        return PriceHistory(range = range, prices = listOf(1.0, 2.0), baseline = 1.0)
+        return PriceHistory(range = range, prices = listOf(1.0, 2.0), baseline = 1.0, times = times)
     }
 }

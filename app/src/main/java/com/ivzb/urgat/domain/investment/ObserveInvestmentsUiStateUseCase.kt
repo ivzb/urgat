@@ -1,5 +1,6 @@
 package com.ivzb.urgat.domain.investment
 
+import com.ivzb.urgat.data.marketPrice.PriceHistoryRange
 import com.ivzb.urgat.di.DefaultDispatcher
 import com.ivzb.urgat.domain.common.GroupInvestments
 import com.ivzb.urgat.ui.investments.InvestmentsFilteringUiInfo
@@ -20,6 +21,7 @@ interface ObserveInvestmentsUiStateUseCase {
         searchQueryFlow: Flow<String>,
         filterTypeFlow: Flow<String>,
         sortTypeFlow: Flow<InvestmentsSortType>,
+        moversRangeFlow: Flow<PriceHistoryRange>,
     ): Flow<Async<InvestmentsUiState>>
 
 }
@@ -32,6 +34,7 @@ class DefaultObserveInvestmentsUiStateUseCase @Inject constructor(
     private val observeInvestmentNetWorthUseCase: ObserveInvestmentNetWorthUseCase,
     private val observeInvestmentsFilteringUseCase: ObserveInvestmentsFilteringUseCase,
     private val observeInvestmentsSortingUseCase: ObserveInvestmentsSortingUseCase,
+    private val observeInvestmentMoversUseCase: ObserveInvestmentMoversUseCase,
     @DefaultDispatcher private val dispatcher: CoroutineDispatcher,
 ): ObserveInvestmentsUiStateUseCase {
 
@@ -39,6 +42,7 @@ class DefaultObserveInvestmentsUiStateUseCase @Inject constructor(
         searchQueryFlow: Flow<String>,
         filterTypeFlow: Flow<String>,
         sortTypeFlow: Flow<InvestmentsSortType>,
+        moversRangeFlow: Flow<PriceHistoryRange>,
     ): Flow<Async<InvestmentsUiState>> = combineUiState(
         observeGroupedInvestmentsMonthlyUseCase(searchQueryFlow = searchQueryFlow, dateRangeFlow = null, filterTypeFlow = filterTypeFlow, sortTypeFlow = sortTypeFlow, limitFlow = null),
         observeGroupedInvestmentCategoriesYearlyUseCase(searchQueryFlow = searchQueryFlow, dateRangeFlow = null, filterTypeFlow = filterTypeFlow, sortTypeFlow = sortTypeFlow, limitFlow = null),
@@ -47,6 +51,7 @@ class DefaultObserveInvestmentsUiStateUseCase @Inject constructor(
         observeInvestmentNetWorthUseCase(searchQueryFlow = searchQueryFlow, dateRangeFlow = null, filterTypeFlow = filterTypeFlow, sortTypeFlow = sortTypeFlow, limitFlow = null),
         observeInvestmentsFilteringUseCase(),
         observeInvestmentsSortingUseCase(),
+        observeInvestmentMoversUseCase(searchQueryFlow = searchQueryFlow, filterTypeFlow = filterTypeFlow, rangeFlow = moversRangeFlow),
         combine(searchQueryFlow, filterTypeFlow, sortTypeFlow, ::Triple).map { Async.Success(it) },
 
         onLoading = {
@@ -55,7 +60,7 @@ class DefaultObserveInvestmentsUiStateUseCase @Inject constructor(
         onError = {
             InvestmentsUiState(hasError = true)
         },
-        onSuccess = { investments, categoriesYearly, assets, categories, netWorth, filtering, sorting, (searchQuery, filterType, sortType) ->
+        onSuccess = { investments, categoriesYearly, assets, categories, netWorth, filtering, sorting, movers, (searchQuery, filterType, sortType) ->
             val allInvestments = investments.flatMap { it.items }
 
             InvestmentsUiState(
@@ -64,6 +69,7 @@ class DefaultObserveInvestmentsUiStateUseCase @Inject constructor(
                 assets = assets,
                 categories = categories,
                 netWorth = netWorth,
+                movers = movers,
                 averagesYearly = GroupInvestments.groupInvestmentAveragesYearly(allInvestments),
                 averageAllTime = GroupInvestments.groupInvestmentAverageAllTime(allInvestments),
                 filteringUiInfo = InvestmentsFilteringUiInfo.from(

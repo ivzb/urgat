@@ -8,6 +8,7 @@ import com.ivzb.urgat.data.investment.InvestmentCategory
 import com.ivzb.urgat.data.investment.InvestmentNetWorth
 import com.ivzb.urgat.data.investment.InvestmentTotal
 import com.ivzb.urgat.domain.investment.FakeObserveInvestmentsUiStateUseCase
+import com.ivzb.urgat.domain.marketPrice.FakePriceHistoryRangeUseCases
 import com.ivzb.urgat.ui.components.FilterMenuItem
 import com.ivzb.urgat.ui.components.GroupedItems
 import com.ivzb.urgat.ui.components.SortMenuItem
@@ -38,6 +39,8 @@ class InvestmentsViewModelTest {
     private lateinit var fakeObserveInvestmentsUiStateUseCase: FakeObserveInvestmentsUiStateUseCase
 
     private lateinit var viewModel: InvestmentsViewModel
+
+    private val fakePriceHistoryRangeUseCases = FakePriceHistoryRangeUseCases()
 
     private val testDispatcher = StandardTestDispatcher()
 
@@ -329,5 +332,7 @@ class InvestmentsViewModelTest {
     private fun createViewModel() = InvestmentsViewModel(
         fakeObserveInvestmentsUiStateUseCase,
         fakeFinanceRepository,
+        fakePriceHistoryRangeUseCases,
+        fakePriceHistoryRangeUseCases,
     )
 }

@@ -3,7 +3,9 @@ package com.ivzb.urgat.domain.investment
 import com.ivzb.urgat.data.investment.Investment
 import com.ivzb.urgat.data.investment.InvestmentAsset
 import com.ivzb.urgat.data.investment.InvestmentCategory
+import com.ivzb.urgat.data.investment.InvestmentMovers
 import com.ivzb.urgat.data.investment.InvestmentNetWorth
+import com.ivzb.urgat.data.marketPrice.PriceHistoryRange
 import com.ivzb.urgat.ui.investments.InvestmentsFilterMenuItem
 import com.ivzb.urgat.ui.investments.InvestmentsSortMenuItem
 import com.ivzb.urgat.ui.investments.InvestmentsSortType
@@ -279,7 +281,8 @@ class FakeObserveInvestmentsUiStateUseCase: ObserveInvestmentsUiStateUseCase {
     override fun invoke(
         searchQueryFlow: Flow<String>,
         filterTypeFlow: Flow<String>,
-        sortTypeFlow: Flow<InvestmentsSortType>
+        sortTypeFlow: Flow<InvestmentsSortType>,
+        moversRangeFlow: Flow<PriceHistoryRange>,
     ): Flow<Async<InvestmentsUiState>> {
         // Record query changes for assertions
         CoroutineScope(Dispatchers.Unconfined).launch {
@@ -288,4 +291,15 @@ class FakeObserveInvestmentsUiStateUseCase: ObserveInvestmentsUiStateUseCase {
         return flow
     }
 
+}
+
+class FakeObserveInvestmentMoversUseCase : ObserveInvestmentMoversUseCase {
+
+    private val flow = MutableStateFlow<Async<InvestmentMovers>>(Async.Success(InvestmentMovers()))
+
+    override fun invoke(
+        searchQueryFlow: Flow<String>,
+        filterTypeFlow: Flow<String>,
+        rangeFlow: Flow<PriceHistoryRange>,
+    ): Flow<Async<InvestmentMovers>> = flow
 }

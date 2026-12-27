@@ -50,7 +50,8 @@ internal data class SparklinePoints(
 )
 
 /**
- * Averages [prices] down to at most [maxPoints], keeping the very first and last price exact.
+ * Averages [prices] down to at most [maxPoints], keeping the very first and last price exact, as
+ * well as the lowest and highest - the price axis is scaled to them, so the line has to reach them.
  *
  * A symbol trading around the clock carries several times the points of one trading only during
  * market hours. Squeezed into the same width, those extra points zig-zag closer together than the
@@ -66,6 +67,16 @@ internal fun downsample(prices: List<Double>, maxPoints: Int): List<Double> {
         val end = (bucket + 1) * prices.size / maxPoints
 
         prices.subList(start, end).average()
+    }.toMutableList()
+
+    // averaging would flatten the extremes, so the buckets they fall in take them as they are -
+    // next to the first or last bucket, as those are taken by the first and last price
+    if (maxPoints > 2) {
+        listOf(prices.indices.minBy { prices[it] }, prices.indices.maxBy { prices[it] })
+            .filter { it != 0 && it != prices.lastIndex }
+            .forEach { index ->
+                averaged[(index * maxPoints / prices.size).coerceIn(1, maxPoints - 2)] = prices[index]
+            }
     }
 
     // the line has to start and end where the day actually did, whatever the averaging says

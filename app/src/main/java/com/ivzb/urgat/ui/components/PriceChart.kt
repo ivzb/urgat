@@ -158,8 +158,9 @@ private fun SelectionLabel(text: String, fraction: Float) {
 }
 
 /**
- * Round prices along the chart's height, with the last price as a pill in the [lineColor] where
- * the line ends - any round price it would overlap is left out.
+ * The lowest and highest price along the chart's height, with the last price as a pill in the
+ * [lineColor] where the line ends and round prices in between - any label which would run into
+ * the pill, or a round price into the lowest or highest one, is left out.
  */
 @Composable
 private fun PriceAxis(
@@ -171,13 +172,15 @@ private fun PriceAxis(
     val min = prices.min()
     val max = prices.max()
     val ticks = remember(min, max) { priceTicks(min, max) }
+    // in the order they claim their place on the axis, the pill being drawn over the rest
+    val labels = listOf(min, max) + ticks
     val style = MaterialTheme.typography.labelSmall
     val color = MaterialTheme.colorScheme.onSurfaceVariant
 
     Layout(
         content = {
-            ticks.forEach { tick ->
-                Text(text = formatPrice(tick), style = style, color = color, maxLines = 1)
+            labels.forEach { price ->
+                Text(text = formatPrice(price), style = style, color = color, maxLines = 1)
             }
 
             Text(
@@ -204,13 +207,16 @@ private fun PriceAxis(
         layout(width, height) {
             val pill = placeables.last()
             val pillTop = top(prices.last(), pill.height)
+            val taken = mutableListOf(pillTop until pillTop + pill.height)
 
-            ticks.forEachIndexed { index, tick ->
+            labels.forEachIndexed { index, price ->
                 val label = placeables[index]
-                val labelTop = top(tick, label.height)
+                val labelTop = top(price, label.height)
+                val span = labelTop until labelTop + label.height
 
-                if (labelTop + label.height <= pillTop || labelTop >= pillTop + pill.height) {
+                if (taken.none { it.first <= span.last && span.first <= it.last }) {
                     label.placeRelative(x = 0, y = labelTop)
+                    taken += span
                 }
             }
 

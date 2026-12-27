@@ -63,6 +63,13 @@ class SparklinePointsTest {
     fun `downsample averages the rest down while keeping the first and last price exact`() {
         val prices = listOf(1.0, 3.0, 10.0, 20.0, 30.0, 50.0, 6.0, 8.0)
 
-        assertEquals(listOf(1.0, 15.0, 40.0, 8.0), downsample(prices, maxPoints = 4))
+        assertEquals(listOf(1.0, 15.0, 50.0, 8.0), downsample(prices, maxPoints = 4))
+    }
+
+    @Test
+    fun `downsample keeps the lowest and highest price exact`() {
+        val prices = listOf(5.0, 6.0, 1.0, 6.0, 9.0, 20.0, 9.0, 8.0, 7.0, 5.0)
+
+        assertEquals(listOf(5.0, 1.0, 20.0, 8.5, 5.0), downsample(prices, maxPoints = 5))
     }
 }

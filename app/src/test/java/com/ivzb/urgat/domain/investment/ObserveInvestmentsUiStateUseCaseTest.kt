@@ -7,6 +7,7 @@ import com.ivzb.urgat.data.investment.InvestmentAverage
 import com.ivzb.urgat.data.investment.InvestmentCategory
 import com.ivzb.urgat.data.investment.InvestmentNetWorth
 import com.ivzb.urgat.data.investment.InvestmentTotal
+import com.ivzb.urgat.data.marketPrice.PriceHistoryRange
 import com.ivzb.urgat.ui.components.FilterMenuItem
 import com.ivzb.urgat.ui.components.GroupedItems
 import com.ivzb.urgat.ui.components.SortMenuItem
@@ -62,6 +63,7 @@ class ObserveInvestmentsUiStateUseCaseTest {
             fakeObserveInvestmentNetWorthUseCase,
             fakeObserveInvestmentsFilteringUseCase,
             fakeObserveInvestmentsSortingUseCase,
+            FakeObserveInvestmentMoversUseCase(),
             dispatcher = testDispatcher,
         )
     }
@@ -80,7 +82,7 @@ class ObserveInvestmentsUiStateUseCaseTest {
         val filterTypeFlow = flowOf(INVESTMENTS_FILTER_TYPE_ALL)
         val sortTypeFlow = flowOf(InvestmentsSortType.BY_DATE)
 
-        val results = useCase(searchQueryFlow, filterTypeFlow, sortTypeFlow).first()
+        val results = useCase(searchQueryFlow, filterTypeFlow, sortTypeFlow, flowOf(PriceHistoryRange.DAY)).first()
 
         advanceUntilIdle()
 
@@ -103,7 +105,7 @@ class ObserveInvestmentsUiStateUseCaseTest {
         val filterTypeFlow = flowOf(INVESTMENTS_FILTER_TYPE_ALL)
         val sortTypeFlow = flowOf(InvestmentsSortType.BY_DATE)
 
-        val results = useCase(searchQueryFlow, filterTypeFlow, sortTypeFlow).first()
+        val results = useCase(searchQueryFlow, filterTypeFlow, sortTypeFlow, flowOf(PriceHistoryRange.DAY)).first()
 
         advanceUntilIdle()
 
@@ -129,7 +131,7 @@ class ObserveInvestmentsUiStateUseCaseTest {
         val filterTypeFlow = flowOf("stocks")
         val sortTypeFlow = flowOf(InvestmentsSortType.BY_MARKET_VALUE)
 
-        val results = useCase(searchQueryFlow, filterTypeFlow, sortTypeFlow).first()
+        val results = useCase(searchQueryFlow, filterTypeFlow, sortTypeFlow, flowOf(PriceHistoryRange.DAY)).first()
 
         advanceUntilIdle()
 
@@ -155,7 +157,7 @@ class ObserveInvestmentsUiStateUseCaseTest {
         val filterTypeFlow = flowOf(INVESTMENTS_FILTER_TYPE_ALL)
         val sortTypeFlow = flowOf(InvestmentsSortType.BY_DATE)
 
-        val results = useCase(searchQueryFlow, filterTypeFlow, sortTypeFlow).first()
+        val results = useCase(searchQueryFlow, filterTypeFlow, sortTypeFlow, flowOf(PriceHistoryRange.DAY)).first()
 
         advanceUntilIdle()
 
@@ -182,7 +184,7 @@ class ObserveInvestmentsUiStateUseCaseTest {
             investments = listOf(fakeInvestments.single().copy(items = allTransactions)),
         )
 
-        val results = useCase(flowOf(""), flowOf(INVESTMENTS_FILTER_TYPE_ALL), flowOf(InvestmentsSortType.BY_DATE)).first()
+        val results = useCase(flowOf(""), flowOf(INVESTMENTS_FILTER_TYPE_ALL), flowOf(InvestmentsSortType.BY_DATE), flowOf(PriceHistoryRange.DAY)).first()
 
         advanceUntilIdle()
 
@@ -198,7 +200,7 @@ class ObserveInvestmentsUiStateUseCaseTest {
         val filterTypeFlow = flowOf(INVESTMENTS_FILTER_TYPE_ALL)
         val sortTypeFlow = flowOf(InvestmentsSortType.BY_DATE)
 
-        val results = useCase(searchQueryFlow, filterTypeFlow, sortTypeFlow).first()
+        val results = useCase(searchQueryFlow, filterTypeFlow, sortTypeFlow, flowOf(PriceHistoryRange.DAY)).first()
 
         advanceUntilIdle()
 
@@ -217,7 +219,7 @@ class ObserveInvestmentsUiStateUseCaseTest {
         val filterTypeFlow = flowOf(INVESTMENTS_FILTER_TYPE_ALL)
         val sortTypeFlow = flowOf(InvestmentsSortType.BY_DATE)
 
-        val results = useCase(searchQueryFlow, filterTypeFlow, sortTypeFlow).first()
+        val results = useCase(searchQueryFlow, filterTypeFlow, sortTypeFlow, flowOf(PriceHistoryRange.DAY)).first()
 
         advanceUntilIdle()
 
@@ -241,7 +243,7 @@ class ObserveInvestmentsUiStateUseCaseTest {
         val filterTypeFlow = flowOf(INVESTMENTS_FILTER_TYPE_ALL)
         val sortTypeFlow = flowOf(InvestmentsSortType.BY_DATE)
 
-        val results = useCase(searchQueryFlow, filterTypeFlow, sortTypeFlow).first()
+        val results = useCase(searchQueryFlow, filterTypeFlow, sortTypeFlow, flowOf(PriceHistoryRange.DAY)).first()
 
         advanceUntilIdle()
 
@@ -259,7 +261,7 @@ class ObserveInvestmentsUiStateUseCaseTest {
         val filterTypeFlow = flowOf(INVESTMENTS_FILTER_TYPE_ALL)
         val sortTypeFlow = flowOf(InvestmentsSortType.BY_DATE)
 
-        val results = useCase(searchQueryFlow, filterTypeFlow, sortTypeFlow).first()
+        val results = useCase(searchQueryFlow, filterTypeFlow, sortTypeFlow, flowOf(PriceHistoryRange.DAY)).first()
 
         advanceUntilIdle()
 
@@ -282,7 +284,7 @@ class ObserveInvestmentsUiStateUseCaseTest {
         val filterTypeFlow = flowOf(INVESTMENTS_FILTER_TYPE_ALL)
         val sortTypeFlow = flowOf(InvestmentsSortType.BY_DATE)
 
-        val results = useCase(searchQueryFlow, filterTypeFlow, sortTypeFlow).first()
+        val results = useCase(searchQueryFlow, filterTypeFlow, sortTypeFlow, flowOf(PriceHistoryRange.DAY)).first()
 
         advanceUntilIdle()
 
@@ -305,7 +307,7 @@ class ObserveInvestmentsUiStateUseCaseTest {
         val filterTypeFlow = flowOf("stocks")
         val sortTypeFlow = flowOf(InvestmentsSortType.BY_DATE)
 
-        val results = useCase(searchQueryFlow, filterTypeFlow, sortTypeFlow).first()
+        val results = useCase(searchQueryFlow, filterTypeFlow, sortTypeFlow, flowOf(PriceHistoryRange.DAY)).first()
 
         advanceUntilIdle()
 
@@ -328,7 +330,7 @@ class ObserveInvestmentsUiStateUseCaseTest {
         val filterTypeFlow = flowOf(INVESTMENTS_FILTER_TYPE_ALL)
         val sortTypeFlow = flowOf(InvestmentsSortType.BY_MARKET_VALUE)
 
-        val results = useCase(searchQueryFlow, filterTypeFlow, sortTypeFlow).first()
+        val results = useCase(searchQueryFlow, filterTypeFlow, sortTypeFlow, flowOf(PriceHistoryRange.DAY)).first()
 
         advanceUntilIdle()
 
@@ -351,7 +353,7 @@ class ObserveInvestmentsUiStateUseCaseTest {
         val filterTypeFlow = flowOf("stocks")
         val sortTypeFlow = flowOf(InvestmentsSortType.BY_MARKET_VALUE)
 
-        val results = useCase(searchQueryFlow, filterTypeFlow, sortTypeFlow).first()
+        val results = useCase(searchQueryFlow, filterTypeFlow, sortTypeFlow, flowOf(PriceHistoryRange.DAY)).first()
 
         advanceUntilIdle()
 

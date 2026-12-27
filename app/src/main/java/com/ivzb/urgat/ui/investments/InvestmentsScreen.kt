@@ -220,6 +220,17 @@ private fun InvestmentsPageContent(
             listState = listState,
             onListStateChanged = onListStateChanged,
         )
+
+        InvestmentsPage.Movers -> MoversPage(
+            movers = uiState.movers,
+            onRangeChange = { range -> onIntent(InvestmentsIntent.SelectMoversRange(range)) },
+
+            filteringUiInfo = uiState.filteringUiInfo,
+            onResetFilters = { onIntent(InvestmentsIntent.ResetFilters) },
+
+            listState = listState,
+            onListStateChanged = onListStateChanged,
+        )
     }
 }
 

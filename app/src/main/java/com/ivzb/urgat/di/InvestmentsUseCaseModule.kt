@@ -11,6 +11,7 @@ import com.ivzb.urgat.domain.investment.DefaultObserveGroupedInvestmentsMonthlyU
 import com.ivzb.urgat.domain.investment.DefaultObserveGroupedInvestmentsYearlyUseCase
 import com.ivzb.urgat.domain.investment.DefaultObserveInvestmentAssetsUseCase
 import com.ivzb.urgat.domain.investment.DefaultObserveInvestmentCategoriesUseCase
+import com.ivzb.urgat.domain.investment.DefaultObserveInvestmentMoversUseCase
 import com.ivzb.urgat.domain.investment.DefaultObserveInvestmentNetWorthUseCase
 import com.ivzb.urgat.domain.investment.DefaultObserveInvestmentsFilteringUseCase
 import com.ivzb.urgat.domain.investment.DefaultObserveInvestmentsSortingUseCase
@@ -26,6 +27,7 @@ import com.ivzb.urgat.domain.investment.ObserveGroupedInvestmentsMonthlyUseCase
 import com.ivzb.urgat.domain.investment.ObserveGroupedInvestmentsYearlyUseCase
 import com.ivzb.urgat.domain.investment.ObserveInvestmentAssetsUseCase
 import com.ivzb.urgat.domain.investment.ObserveInvestmentCategoriesUseCase
+import com.ivzb.urgat.domain.investment.ObserveInvestmentMoversUseCase
 import com.ivzb.urgat.domain.investment.ObserveInvestmentNetWorthUseCase
 import com.ivzb.urgat.domain.investment.ObserveInvestmentsFilteringUseCase
 import com.ivzb.urgat.domain.investment.ObserveInvestmentsSortingUseCase
@@ -71,6 +73,10 @@ interface InvestmentsUseCaseModule {
     @Singleton
     @Binds
     fun bindsObserveInvestmentAssetsUseCase(useCase: DefaultObserveInvestmentAssetsUseCase): ObserveInvestmentAssetsUseCase
+
+    @Singleton
+    @Binds
+    fun bindsObserveInvestmentMoversUseCase(useCase: DefaultObserveInvestmentMoversUseCase): ObserveInvestmentMoversUseCase
 
     @Singleton
     @Binds

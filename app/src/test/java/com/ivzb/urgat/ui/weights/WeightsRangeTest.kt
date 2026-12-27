@@ -1,10 +1,10 @@
 package com.ivzb.urgat.ui.weights
 
 import com.ivzb.urgat.data.weight.Weight
-import org.junit.Assert.assertEquals
-import org.junit.Test
 import java.time.LocalDate
 import java.time.ZoneOffset
+import org.junit.Assert.assertEquals
+import org.junit.Test
 
 class WeightsRangeTest {
 
