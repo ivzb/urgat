@@ -120,5 +120,3 @@
 - i want new screen with all my assets sorted from biggest winner as of today to biggest loser, also have chips for week, month, ytd, 1 year, all time
 - taping specific item on the watchlist widget should open that item via deep link in the app
 - make the chart in preview investments and watchlist like the antropic screenshot
-- make today's change react to period selection in investment and watchlist preview. it should compute the selected period change instead.
-- show me day when selecting a point in investment and watchlist chart. currently in long periods it oinly shows month

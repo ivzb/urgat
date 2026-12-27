@@ -376,12 +376,9 @@ private val PriceHistoryRange.dateFlags: Int
                 DateUtils.FORMAT_ABBREV_ALL or DateUtils.FORMAT_NO_YEAR
 
         PriceHistoryRange.YEAR,
-        PriceHistoryRange.YEAR_TO_DATE ->
-            DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_YEAR or DateUtils.FORMAT_ABBREV_ALL
-
+        PriceHistoryRange.YEAR_TO_DATE,
         PriceHistoryRange.ALL_TIME ->
-            DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_YEAR or
-                DateUtils.FORMAT_NO_MONTH_DAY or DateUtils.FORMAT_ABBREV_ALL
+            DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_YEAR or DateUtils.FORMAT_ABBREV_ALL
     }
 
 @Composable
