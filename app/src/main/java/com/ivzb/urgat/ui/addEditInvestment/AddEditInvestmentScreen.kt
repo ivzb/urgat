@@ -56,7 +56,6 @@ import com.ivzb.urgat.ui.components.MoreMenu
 import com.ivzb.urgat.ui.components.PreviewField
 import com.ivzb.urgat.ui.components.PreviewMode
 import com.ivzb.urgat.ui.components.PreviewModeToggleButton
-import com.ivzb.urgat.ui.components.PreviewPriceChange
 import com.ivzb.urgat.ui.components.PreviewPriceHistory
 import com.ivzb.urgat.ui.components.TextTopAppBar
 import com.ivzb.urgat.ui.components.rememberDebouncedClick
@@ -469,22 +468,12 @@ private fun InvestmentMarketPreview(
         range = priceHistoryRange,
         priceHistory = priceHistory,
         isLoading = isPriceHistoryLoading,
-        formatPrice = { it.toBigDecimal().format(digits = investment.pricePrecision) },
-        onRangeChange = { onIntent(AddEditInvestmentIntent.SelectPriceHistoryRange(it)) },
-    )
-
-    PreviewField(
-        label = R.string.market_price,
-        value = investment.marketPrice.formatPrice(investment.currency, digits = investment.pricePrecision),
-    )
-
-    PreviewPriceChange(
-        range = priceHistoryRange,
-        priceHistory = priceHistory,
+        marketPrice = investment.marketPrice.formatPrice(investment.currency, digits = investment.pricePrecision),
         // the market price is converted to the investment's currency, the quote's price is not
         price = investment.priceChange?.let { change -> investment.previousClosePrice?.plus(change) },
         previousClose = investment.previousClosePrice,
         digits = investment.pricePrecision,
+        onRangeChange = { onIntent(AddEditInvestmentIntent.SelectPriceHistoryRange(it)) },
     )
 }
 

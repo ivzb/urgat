@@ -79,7 +79,7 @@ fun Sparkline(
  * The dashes are plain line segments rather than a dash `PathEffect`, which needs its own GPU shader and made the first
  * Investments frame stall on shader compilation.
  */
-private fun DrawScope.drawDashedHorizontalLine(y: Float, color: Color, strokeWidth: Float, dashLength: Float) {
+internal fun DrawScope.drawDashedHorizontalLine(y: Float, color: Color, strokeWidth: Float, dashLength: Float) {
     var x = 0f
 
     while (x < size.width) {

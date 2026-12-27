@@ -46,7 +46,6 @@ import com.ivzb.urgat.ui.components.LoadingState
 import com.ivzb.urgat.ui.components.PreviewField
 import com.ivzb.urgat.ui.components.PreviewMode
 import com.ivzb.urgat.ui.components.PreviewModeToggleButton
-import com.ivzb.urgat.ui.components.PreviewPriceChange
 import com.ivzb.urgat.ui.components.PreviewPriceHistory
 import com.ivzb.urgat.ui.components.TextTopAppBar
 import com.ivzb.urgat.ui.components.rememberDebouncedClick
@@ -195,18 +194,11 @@ private fun WatchlistAssetPreviewContent(
         range = uiState.priceHistoryRange,
         priceHistory = uiState.priceHistory,
         isLoading = uiState.isPriceHistoryLoading,
-        formatPrice = { it.toBigDecimal().format(digits = asset.pricePrecision) },
-        onRangeChange = { onIntent(AddEditWatchlistAssetIntent.SelectPriceHistoryRange(it)) },
-    )
-
-    PreviewField(label = R.string.market_price, value = asset.formatMarketPrice())
-
-    PreviewPriceChange(
-        range = uiState.priceHistoryRange,
-        priceHistory = uiState.priceHistory,
+        marketPrice = asset.formatMarketPrice(),
         price = asset.marketPrice,
         previousClose = asset.previousClosePrice,
         digits = asset.pricePrecision,
+        onRangeChange = { onIntent(AddEditWatchlistAssetIntent.SelectPriceHistoryRange(it)) },
     )
 }
 
