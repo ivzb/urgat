@@ -19,5 +19,6 @@ data class AddEditWatchlistAssetUiState(
     val asset: WatchlistAsset? = null,
     val priceHistoryRange: PriceHistoryRange = PriceHistoryRangeRepository.DEFAULT_RANGE,
     val priceHistory: PriceHistory? = null,
+    val isPriceHistoryLoading: Boolean = false,
     val shouldNavigateBack: Boolean = false
 )

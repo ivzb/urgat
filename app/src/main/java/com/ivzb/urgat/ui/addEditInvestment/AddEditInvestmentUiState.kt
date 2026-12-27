@@ -25,5 +25,6 @@ data class AddEditInvestmentUiState(
     val investment: Investment? = null,
     val priceHistoryRange: PriceHistoryRange = PriceHistoryRangeRepository.DEFAULT_RANGE,
     val priceHistory: PriceHistory? = null,
+    val isPriceHistoryLoading: Boolean = false,
     val shouldNavigateBack: Boolean = false,
 )

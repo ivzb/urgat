@@ -210,6 +210,11 @@
     <string name="description">Description</string>
     <string name="market_price">Market price</string>
     <string name="price_change_today">Today\'s change</string>
+    <string name="price_change_week">Week\'s change</string>
+    <string name="price_change_month">Month\'s change</string>
+    <string name="price_change_year">Year\'s change</string>
+    <string name="price_change_year_to_date">Year to date change</string>
+    <string name="price_change_all_time">All time change</string>
     <string name="price_history_range_day">1D</string>
     <string name="price_history_range_week">1W</string>
     <string name="price_history_range_month">1M</string>

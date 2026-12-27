@@ -15,6 +15,7 @@ import kotlin.test.assertFailsWith
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -93,6 +94,28 @@ class AddEditWatchlistAssetViewModelTest {
         assertEquals(PriceHistoryRange.ALL_TIME, priceHistoryRangeUseCases.range.value)
         assertEquals(PriceHistoryRange.ALL_TIME, state.priceHistoryRange)
         assertEquals(PriceHistoryRange.ALL_TIME, state.priceHistory?.range)
+    }
+
+    @Test
+    fun `price history is loading until the selected range is fetched`() = runTest {
+        getUseCase.toReturn = sampleAsset()
+        viewModel = createViewModel(id = "123")
+        advanceUntilIdle()
+        assertFalse(viewModel.uiState.value.isPriceHistoryLoading)
+
+        getPriceHistoryUseCase.delayMillis = 1_000
+        viewModel.onIntent(AddEditWatchlistAssetIntent.SelectPriceHistoryRange(PriceHistoryRange.MONTH))
+        advanceTimeBy(500)
+
+        val loading = viewModel.uiState.value
+        assertTrue(loading.isPriceHistoryLoading)
+        assertEquals(PriceHistoryRange.DAY, loading.priceHistory?.range)
+
+        advanceUntilIdle()
+
+        val loaded = viewModel.uiState.value
+        assertFalse(loaded.isPriceHistoryLoading)
+        assertEquals(PriceHistoryRange.MONTH, loaded.priceHistory?.range)
     }
 
     @Test

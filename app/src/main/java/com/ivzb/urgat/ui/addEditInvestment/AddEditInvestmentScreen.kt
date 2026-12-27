@@ -56,16 +56,15 @@ import com.ivzb.urgat.ui.components.MoreMenu
 import com.ivzb.urgat.ui.components.PreviewField
 import com.ivzb.urgat.ui.components.PreviewMode
 import com.ivzb.urgat.ui.components.PreviewModeToggleButton
+import com.ivzb.urgat.ui.components.PreviewPriceChange
 import com.ivzb.urgat.ui.components.PreviewPriceHistory
 import com.ivzb.urgat.ui.components.TextTopAppBar
 import com.ivzb.urgat.ui.components.rememberDebouncedClick
 import com.ivzb.urgat.ui.components.responsiveButtonWidth
 import com.ivzb.urgat.ui.theme.UrgatTheme
-import com.ivzb.urgat.util.annotateFinance
 import com.ivzb.urgat.util.format
 import com.ivzb.urgat.util.formatCurrency
 import com.ivzb.urgat.util.formatPrice
-import com.ivzb.urgat.util.formatPriceChange
 import com.ivzb.urgat.util.toLocalDate
 import java.math.BigDecimal
 import kotlinx.coroutines.launch
@@ -439,6 +438,7 @@ private fun InvestmentPreviewContent(
             investment = investment,
             priceHistoryRange = uiState.priceHistoryRange,
             priceHistory = uiState.priceHistory,
+            isPriceHistoryLoading = uiState.isPriceHistoryLoading,
             onIntent = onIntent,
         )
     }
@@ -455,6 +455,7 @@ private fun InvestmentMarketPreview(
     investment: Investment,
     priceHistoryRange: PriceHistoryRange,
     priceHistory: PriceHistory?,
+    isPriceHistoryLoading: Boolean,
     onIntent: (AddEditInvestmentIntent) -> Unit,
 ) {
     investment.description?.let { description ->
@@ -467,6 +468,7 @@ private fun InvestmentMarketPreview(
     PreviewPriceHistory(
         range = priceHistoryRange,
         priceHistory = priceHistory,
+        isLoading = isPriceHistoryLoading,
         formatPrice = { it.toBigDecimal().format(digits = investment.pricePrecision) },
         onRangeChange = { onIntent(AddEditInvestmentIntent.SelectPriceHistoryRange(it)) },
     )
@@ -476,15 +478,14 @@ private fun InvestmentMarketPreview(
         value = investment.marketPrice.formatPrice(investment.currency, digits = investment.pricePrecision),
     )
 
-    investment.priceChange?.let { priceChange ->
-        PreviewField(
-            label = R.string.price_change_today,
-            value = annotateFinance(
-                text = formatPriceChange(priceChange, investment.previousClosePrice, digits = investment.pricePrecision),
-                amount = priceChange,
-            ),
-        )
-    }
+    PreviewPriceChange(
+        range = priceHistoryRange,
+        priceHistory = priceHistory,
+        // the market price is converted to the investment's currency, the quote's price is not
+        price = investment.priceChange?.let { change -> investment.previousClosePrice?.plus(change) },
+        previousClose = investment.previousClosePrice,
+        digits = investment.pricePrecision,
+    )
 }
 
 @Composable

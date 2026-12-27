@@ -253,6 +253,7 @@ class AddEditInvestmentViewModel @AssistedInject constructor(
                 previewMode = PreviewMode(),
                 investment = null,
                 priceHistory = null,
+                isPriceHistoryLoading = false,
             )
         }
     }
@@ -269,13 +270,13 @@ class AddEditInvestmentViewModel @AssistedInject constructor(
         priceHistoryJob = viewModelScope.launch {
             observePriceHistoryRangeUseCase().collectLatest { range ->
                 _uiState.update {
-                    it.copy(priceHistoryRange = range)
+                    it.copy(priceHistoryRange = range, isPriceHistoryLoading = true)
                 }
 
                 val priceHistory = getPriceHistoryUseCase(symbol, range)
 
                 _uiState.update {
-                    it.copy(priceHistory = priceHistory)
+                    it.copy(priceHistory = priceHistory, isPriceHistoryLoading = false)
                 }
             }
         }

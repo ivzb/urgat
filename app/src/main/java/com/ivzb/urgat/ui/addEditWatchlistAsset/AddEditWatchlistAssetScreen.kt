@@ -46,12 +46,12 @@ import com.ivzb.urgat.ui.components.LoadingState
 import com.ivzb.urgat.ui.components.PreviewField
 import com.ivzb.urgat.ui.components.PreviewMode
 import com.ivzb.urgat.ui.components.PreviewModeToggleButton
+import com.ivzb.urgat.ui.components.PreviewPriceChange
 import com.ivzb.urgat.ui.components.PreviewPriceHistory
 import com.ivzb.urgat.ui.components.TextTopAppBar
 import com.ivzb.urgat.ui.components.rememberDebouncedClick
 import com.ivzb.urgat.ui.components.responsiveButtonWidth
 import com.ivzb.urgat.ui.theme.UrgatTheme
-import com.ivzb.urgat.util.annotateWatchlistAsset
 import com.ivzb.urgat.util.format
 import java.math.BigDecimal
 import kotlinx.coroutines.launch
@@ -194,15 +194,20 @@ private fun WatchlistAssetPreviewContent(
     PreviewPriceHistory(
         range = uiState.priceHistoryRange,
         priceHistory = uiState.priceHistory,
+        isLoading = uiState.isPriceHistoryLoading,
         formatPrice = { it.toBigDecimal().format(digits = asset.pricePrecision) },
         onRangeChange = { onIntent(AddEditWatchlistAssetIntent.SelectPriceHistoryRange(it)) },
     )
 
     PreviewField(label = R.string.market_price, value = asset.formatMarketPrice())
 
-    if (asset.priceChange != null) {
-        PreviewField(label = R.string.price_change_today, value = annotateWatchlistAsset(asset))
-    }
+    PreviewPriceChange(
+        range = uiState.priceHistoryRange,
+        priceHistory = uiState.priceHistory,
+        price = asset.marketPrice,
+        previousClose = asset.previousClosePrice,
+        digits = asset.pricePrecision,
+    )
 }
 
 @Composable
