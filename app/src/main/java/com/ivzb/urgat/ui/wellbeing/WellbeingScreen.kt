@@ -330,9 +330,7 @@ private fun LazyListScope.itemWeights(
             item {
                 WeightsChart(
                     items = weights,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(dimensionResource(R.dimen.weights_chart_height))
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
 

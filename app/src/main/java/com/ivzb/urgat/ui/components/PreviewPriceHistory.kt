@@ -1,17 +1,12 @@
 package com.ivzb.urgat.ui.components
 
 import android.text.format.DateUtils
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -21,16 +16,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.ivzb.urgat.R
@@ -55,7 +45,8 @@ private const val LOADING_CHART_ALPHA = 0.38f
  * to show at all, while the change of any other range reads as unknown until its history is loaded.
  *
  * While [isLoading] the chart of the range previously shown stays, dimmed, under a progress
- * indicator - which takes the chart's place when there is none to show yet.
+ * indicator - which takes the chart's place when there is none to show yet. Once loaded, a range
+ * without enough prices to draw reads as having no data.
  */
 @Composable
 fun PreviewPriceHistory(
@@ -78,19 +69,23 @@ fun PreviewPriceHistory(
         modifier = Modifier.padding(top = dimensionResource(R.dimen.vertical_margin)),
     )
 
+    val history = priceHistory?.takeIf { it.prices.size > 1 }
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = dimensionResource(R.dimen.vertical_margin))
-            .then(if (isLoading) Modifier.heightIn(min = PriceChartHeight) else Modifier),
+            .heightIn(min = PriceChartHeight),
         contentAlignment = Alignment.Center,
     ) {
-        priceHistory?.let { history ->
-            PriceHistoryChart(
+        when {
+            history != null -> PriceHistoryChart(
                 history = history,
                 formatPrice = formatPrice,
                 modifier = Modifier.alpha(if (isLoading) LOADING_CHART_ALPHA else 1f),
             )
+
+            !isLoading -> ChartNoData()
         }
 
         if (isLoading) {
@@ -127,7 +122,7 @@ private fun PriceHeader(
             if (change == null && range == PriceHistoryRange.DAY) return@Column
 
             Text(
-                text = change?.amount.arrow() + formatPriceChange(change?.amount, change?.baseline, digits = digits),
+                text = change?.amount.changeArrow() + formatPriceChange(change?.amount, change?.baseline, digits = digits),
                 color = financeColor(change?.amount),
                 fontWeight = FontWeight.Bold,
                 style = MaterialTheme.typography.bodyLarge,
@@ -136,7 +131,8 @@ private fun PriceHeader(
     }
 }
 
-private fun BigDecimal?.arrow(): String =
+/** An arrow pointing the way the [BigDecimal] changed, if it did at all. */
+internal fun BigDecimal?.changeArrow(): String =
     when (this?.signum()) {
         1 -> "▲ "
         -1 -> "▼ "
@@ -164,45 +160,36 @@ private fun PriceHistoryChart(
     )
 }
 
+/** Stands in for a chart with nothing to draw, taking up as much room as the chart would. */
+@Composable
+internal fun ChartNoData(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(PriceChartHeight),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = stringResource(R.string.no_data),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
 @Composable
 private fun PriceHistoryRangeSelector(
     selected: PriceHistoryRange,
     onSelect: (PriceHistoryRange) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .selectableGroup(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        PriceHistoryRange.entries.forEach { range ->
-            val isSelected = range == selected
-
-            Text(
-                text = stringResource(range.labelResId),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                color = if (isSelected) {
-                    MaterialTheme.colorScheme.onSurface
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                },
-                maxLines = 1,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(
-                        if (isSelected) MaterialTheme.colorScheme.surfaceContainerHighest else Color.Transparent,
-                    )
-                    .selectable(
-                        selected = isSelected,
-                        role = Role.Tab,
-                        onClick = { onSelect(range) },
-                    )
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-            )
-        }
-    }
+    RangeSelector(
+        ranges = PriceHistoryRange.entries,
+        selected = selected,
+        labelResId = { it.labelResId },
+        onSelect = onSelect,
+        modifier = modifier,
+    )
 }
 
 private val PriceHistoryRange.labelResId: Int

@@ -214,6 +214,9 @@
     <string name="price_history_range_year">1Y</string>
     <string name="price_history_range_year_to_date">YTD</string>
     <string name="price_history_range_all_time">All</string>
+    <string name="range_three_months">3M</string>
+    <string name="range_six_months">6M</string>
+    <string name="no_data">No data</string>
     <string name="bank_end">Bank end</string>
     <string name="part_number">Part number</string>
     <string name="url">URL</string>

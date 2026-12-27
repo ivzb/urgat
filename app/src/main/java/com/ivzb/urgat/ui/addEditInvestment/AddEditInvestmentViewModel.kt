@@ -267,6 +267,9 @@ class AddEditInvestmentViewModel @AssistedInject constructor(
     private fun observePriceHistory(symbol: String) {
         priceHistoryJob?.cancel()
 
+        // loading from the start, so the chart doesn't read as having no data until the range is known
+        _uiState.update { it.copy(isPriceHistoryLoading = true) }
+
         priceHistoryJob = viewModelScope.launch {
             observePriceHistoryRangeUseCase().collectLatest { range ->
                 _uiState.update {

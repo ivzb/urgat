@@ -55,6 +55,7 @@ import com.ivzb.urgat.ui.components.responsiveButtonWidth
 import com.ivzb.urgat.ui.theme.UrgatTheme
 import com.ivzb.urgat.util.format
 import com.ivzb.urgat.util.formatCurrency
+import com.ivzb.urgat.util.sanitize
 import com.ivzb.urgat.util.toLocalDate
 import kotlinx.coroutines.launch
 
@@ -439,7 +440,10 @@ private fun FuelConsumptionPreviewContent(
     )
     PreviewField(label = R.string.fuel_consumption_type_hint, value = uiState.type)
     PreviewField(label = R.string.fuel_consumption_car_name_hint, value = uiState.carName)
-    PreviewField(label = R.string.fuel_consumption_odometer_hint, value = uiState.odometer)
+    PreviewField(
+        label = R.string.fuel_consumption_odometer_hint,
+        value = uiState.odometer.sanitize().toBigDecimalOrNull()?.format() ?: uiState.odometer,
+    )
     PreviewField(label = R.string.date, value = uiState.date.toLocalDate().format())
 }
 
