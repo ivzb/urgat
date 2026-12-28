@@ -1,3 +1,15 @@
+## Release notes 26.12.04
+
+New:
+- New Movers tab in Investments: see your assets ranked from biggest winner to biggest loser by money gained.
+- Price change now follows the period you pick on the chart: see how an investment or watchlist asset.
+
+Improved:
+- Refreshed charts for investments, watchlist assets and wellbeing.
+
+Fixed:
+- Tapping a point on the all time chart now shows the full date, not just the month and year.
+
 ## Release notes 26.12.03
 
 New:
