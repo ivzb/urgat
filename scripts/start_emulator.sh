@@ -88,7 +88,7 @@ else
   AVDMANAGER="avdmanager"
 fi
 
-# Kill all running emulators and wait for them to exit (and save their Quick Boot snapshots)
+# Kill all running emulators and wait for them to exit
 "$SCRIPT_DIR/stop_emulator.sh"
 
 if [[ $(uname -m) == 'x86_64' ]]; then
@@ -119,7 +119,7 @@ else
   yes | $SDKMANAGER --licenses
 fi
 
-# One AVD per device/orientation is kept between runs so it can resume from its Quick Boot snapshot
+# One AVD per device/orientation is kept between runs, so it isn't recreated every time
 name="Urgat_${DEVICE}_${ORIENTATION}"
 avdDir="$HOME/.android/avd/$name.avd"
 deviceName="pixel_9_pro"
@@ -252,20 +252,26 @@ if [[ ! -d "$avdDir" ]] || ! grep -qxF "image.sysdir.1=$sysDirPath" "$avdDir/con
   echo no | $AVDMANAGER create avd --force --name $name --abi $ABI_ARCH --package $sdk
 fi
 
-# Only rewrite the config when it changed, otherwise the Quick Boot snapshot stays valid
 if [[ ! -f "$avdDir/config.ini" || "$(cat "$avdDir/config.ini")" != "$cfg" ]]; then
   echo "$cfg" > "$avdDir/config.ini"
-  rm -rf "$avdDir/snapshots/default_boot"
 fi
+
+# Snapshots are no longer used, remove any left from earlier runs (several GB each)
+rm -rf "$avdDir/snapshots/default_boot"
 
 # Start the emulator
 # -gpu host renders on the host GPU; swiftshader_indirect (CPU rendering) is very slow
 # -no-window runs it headless so no emulator window pops up
 # -no-audio keeps it silent, otherwise the tests play sounds on the host
+# -no-snapshot-load always cold boots: resuming a Quick Boot snapshot sometimes leaves the guest frozen,
+#   offline to adb, so `adb wait-for-device` below waits forever
+# -no-snapshot-save skips saving the snapshot on exit, as it would never be loaded
+emulatorArgs="-avd $name -port $EMULATOR_PORT -no-boot-anim -gpu host -no-window -no-audio -no-snapshot-load -no-snapshot-save"
+
 if [[ "$(uname -s)" == MINGW* || "$(uname -s)" == MSYS* ]]; then
-  cmd //c "start /b emulator -avd $name -port $EMULATOR_PORT -no-boot-anim -gpu host -no-window -no-audio" &
+  cmd //c "start /b emulator $emulatorArgs" &
 else
-  nohup emulator -avd $name -port $EMULATOR_PORT -no-boot-anim -gpu host -no-window -no-audio &
+  nohup emulator $emulatorArgs &
 fi
 
 # Wait for device to boot

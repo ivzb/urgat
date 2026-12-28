@@ -37,11 +37,11 @@ isEmulatorRunning() {
   fi
 }
 
-# Kill all running emulators. The AVDs are kept so the next start can resume from the
-# Quick Boot snapshot saved on exit (delete them with `avdmanager delete avd -n <name>`).
+# Kill all running emulators. The AVDs are kept for the next start
+# (delete them with `avdmanager delete avd -n <name>`).
 adb devices | grep emulator | cut -f1 | while read line; do adb -s $line emu kill || true; done
 
-# Wait for the emulators to finish saving their snapshots and exit
+# Wait for the emulators to exit
 for i in $(seq 1 120); do
   isEmulatorRunning || break
   sleep 1
