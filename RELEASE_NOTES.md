@@ -1,3 +1,8 @@
+## Release notes 26.12.05
+
+New:
+- Tap any asset in Investments → Movers to see its own performance chart, and tap it again to return to your whole portfolio.
+
 ## Release notes 26.12.04
 
 New:
