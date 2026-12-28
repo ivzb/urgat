@@ -4,11 +4,15 @@ import com.ivzb.urgat.data.marketPrice.PriceHistory
 import com.ivzb.urgat.data.marketPrice.PriceHistoryRange
 import java.math.BigDecimal
 
-/** How much the current holding of an [asset] gained or lost over a period, `null` when not known. */
+/**
+ * How much the current holding of an [asset] gained or lost over a period, `null` when not known,
+ * along with the [performance] of the holding over it - in the asset's own currency.
+ */
 data class InvestmentMover(
     val asset: InvestmentAsset,
     val change: BigDecimal? = null,
     val changePercentage: BigDecimal? = null,
+    val performance: PriceHistory? = null,
 )
 
 /**

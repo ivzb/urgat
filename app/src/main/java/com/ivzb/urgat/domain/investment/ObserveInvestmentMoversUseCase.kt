@@ -131,7 +131,22 @@ class DefaultObserveInvestmentMoversUseCase @Inject constructor(
 
         val rate = currency?.let { runCatching { forexRepository.convert(BigDecimal.ONE, asset.currency, it) }.getOrNull() }
 
-        return AssetPerformance(mover = mover(asset, range, history), history = history, rate = rate)
+        val mover = mover(asset, range, history)
+
+        return AssetPerformance(mover = mover.withPerformance(range, history), history = history, rate = rate)
+    }
+
+    /** The worth of the [InvestmentMover]'s holding over the [range], drawn the same as the portfolio's. */
+    private fun InvestmentMover.withPerformance(range: PriceHistoryRange, history: PriceHistory?): InvestmentMover {
+        if (asset.isMarketPriceStale) return this
+
+        return copy(
+            performance = portfolioHistory(
+                range = range,
+                holdings = listOf(PortfolioHolding(asset.marketPrice, history)),
+                baseline = change?.let { (asset.marketPrice - it).toDouble() },
+            ),
+        )
     }
 
     private fun mover(asset: InvestmentAsset, range: PriceHistoryRange, history: PriceHistory?): InvestmentMover {

@@ -3,9 +3,12 @@ package com.ivzb.urgat.ui.investments
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
@@ -31,11 +34,17 @@ import com.ivzb.urgat.util.formatPnL
 import com.ivzb.urgat.util.formatPrice
 import java.math.BigDecimal
 
-/** Assets from the biggest winner to the biggest loser over the selected range. */
+/**
+ * Assets from the biggest winner to the biggest loser over the selected range, under the chart of
+ * the whole portfolio - or of the asset whose name is [selectedAssetName], picked by tapping it.
+ */
 @Composable
 internal fun MoversPage(
     movers: InvestmentMovers,
     onRangeChange: (PriceHistoryRange) -> Unit,
+
+    selectedAssetName: String?,
+    onMoverClick: (String) -> Unit,
 
     filteringUiInfo: FilteringUiInfo,
     onResetFilters: () -> Unit,
@@ -57,6 +66,9 @@ internal fun MoversPage(
         return
     }
 
+    // a mover filtered out of the list falls back to the portfolio
+    val selectedMover = movers.movers.firstOrNull { it.asset.name == selectedAssetName }
+
     LazyColumn(
         contentPadding = PaddingValues(
             horizontal = dimensionResource(R.dimen.content_padding_horizontal),
@@ -68,10 +80,19 @@ internal fun MoversPage(
 
         item(key = PERFORMANCE_KEY) {
             Column {
-                PortfolioPerformance(
-                    movers = movers,
-                    onRangeChange = onRangeChange,
-                )
+                if (selectedMover != null) {
+                    MoverPerformance(
+                        mover = selectedMover,
+                        range = movers.range,
+                        isLoading = movers.isLoading,
+                        onRangeChange = onRangeChange,
+                    )
+                } else {
+                    PortfolioPerformance(
+                        movers = movers,
+                        onRangeChange = onRangeChange,
+                    )
+                }
             }
         }
 
@@ -82,6 +103,7 @@ internal fun MoversPage(
             MoverItem(
                 mover = mover,
                 colorIndex = index,
+                onClick = { onMoverClick(mover.asset.name) },
             )
         }
     }
@@ -110,10 +132,39 @@ private fun PortfolioPerformance(
 private const val PERFORMANCE_KEY = "performance"
 private const val PRICE_DIGITS = 2
 
+/** The worth of a single [mover]'s holding over the selected [range], titled with its name. */
+@Composable
+private fun MoverPerformance(
+    mover: InvestmentMover,
+    range: PriceHistoryRange,
+    isLoading: Boolean,
+    onRangeChange: (PriceHistoryRange) -> Unit,
+) {
+    val asset = mover.asset
+
+    Text(
+        text = asset.name,
+        style = MaterialTheme.typography.titleMedium,
+        modifier = Modifier.padding(top = dimensionResource(R.dimen.vertical_margin)),
+    )
+
+    PreviewPriceHistory(
+        range = range,
+        priceHistory = mover.performance,
+        isLoading = isLoading,
+        marketPrice = if (asset.isMarketPriceStale) UNKNOWN else asset.marketPrice.formatPrice(asset.currency.formatCurrency(), digits = PRICE_DIGITS),
+        price = asset.marketPrice.takeUnless { asset.isMarketPriceStale },
+        previousClose = mover.change?.let { asset.marketPrice - it },
+        digits = PRICE_DIGITS,
+        onRangeChange = onRangeChange,
+    )
+}
+
 @Composable
 private fun MoverItem(
     mover: InvestmentMover,
     colorIndex: Int,
+    onClick: () -> Unit,
 ) {
     ListItem(
         textLeft = mover.asset.name,
@@ -123,6 +174,8 @@ private fun MoverItem(
         subTextRight = annotateMoverChange(mover),
 
         colorIndex = colorIndex,
+
+        onClick = onClick,
     )
 }
 
@@ -170,6 +223,8 @@ private fun MoversPagePreview() {
                 ),
             ),
             onRangeChange = {},
+            selectedAssetName = null,
+            onMoverClick = {},
             filteringUiInfo = InvestmentsFilteringUiInfo(),
             onResetFilters = {},
             listState = LazyListState(),

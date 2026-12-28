@@ -88,6 +88,7 @@ fun InvestmentsScreen(
     val expandedCategoryNames = rememberSaveable { mutableStateListOf<String>() }
     val expandedAssetNames = rememberSaveable { mutableStateListOf<String>() }
     var selectedChartTitle by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedMoverName by rememberSaveable { mutableStateOf<String?>(null) }
 
     PagerScreen(
         uiState = uiState,
@@ -114,6 +115,8 @@ fun InvestmentsScreen(
                 onInvestmentClick = onInvestmentClick,
                 selectedChartTitle = selectedChartTitle,
                 onSelectedChartTitleChanged = { title -> selectedChartTitle = title },
+                selectedMoverName = selectedMoverName,
+                onMoverClick = { name -> selectedMoverName = name.takeUnless { it == selectedMoverName } },
                 listState = listState,
                 onListStateChanged = onListStateChanged,
             )
@@ -157,6 +160,8 @@ private fun InvestmentsPageContent(
     onInvestmentClick: (Investment) -> Unit,
     selectedChartTitle: String?,
     onSelectedChartTitleChanged: (String?) -> Unit,
+    selectedMoverName: String?,
+    onMoverClick: (String) -> Unit,
     listState: LazyListState,
     onListStateChanged: (LazyListState) -> Unit,
 ) {
@@ -224,6 +229,9 @@ private fun InvestmentsPageContent(
         InvestmentsPage.Movers -> MoversPage(
             movers = uiState.movers,
             onRangeChange = { range -> onIntent(InvestmentsIntent.SelectMoversRange(range)) },
+
+            selectedAssetName = selectedMoverName,
+            onMoverClick = onMoverClick,
 
             filteringUiInfo = uiState.filteringUiInfo,
             onResetFilters = { onIntent(InvestmentsIntent.ResetFilters) },

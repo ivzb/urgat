@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -115,13 +116,14 @@ private fun Modifier.leadingColorStrip(color: Color?, width: Dp): Modifier {
 }
 
 @Composable
-private fun ListItemLeftTexts(
+private fun RowScope.ListItemLeftTexts(
     textLeft: String,
     subTextLeft: String,
 ) {
     Column(
         horizontalAlignment = Alignment.Start,
         verticalArrangement = Arrangement.Center,
+        modifier = Modifier.weight(1f),
     ) {
 
         if (textLeft.isNotBlank()) {
@@ -142,20 +144,19 @@ private fun ListItemLeftTexts(
 }
 
 @Composable
-private fun RowScope.ListItemRightTexts(
+private fun ListItemRightTexts(
     textRight: String,
     subTextRight: AnnotatedString,
     subTextRightCanBeEmpty: Boolean,
 ) {
     Column(
         horizontalAlignment = Alignment.End,
-        modifier = Modifier
-            .weight(1f)
     ) {
         if (textRight.isNotBlank()) {
             Text(
                 text = textRight,
                 style = MaterialTheme.typography.bodySmall,
+                textAlign = TextAlign.End,
             )
         }
 
@@ -163,6 +164,7 @@ private fun RowScope.ListItemRightTexts(
             Text(
                 text = subTextRight,
                 style = MaterialTheme.typography.bodySmall,
+                textAlign = TextAlign.End,
             )
         }
     }

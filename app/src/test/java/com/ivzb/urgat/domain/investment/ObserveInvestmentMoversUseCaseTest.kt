@@ -84,6 +84,20 @@ class ObserveInvestmentMoversUseCaseTest {
     }
 
     @Test
+    fun `each mover carries the performance of its own holding`() = runTest(testDispatcher) {
+        fakeGetPriceHistoryUseCase.times = listOf(1L, 2L)
+
+        val movers = movers(PriceHistoryRange.DAY).movers.associateBy { it.asset.name }
+
+        // in the asset's own currency, measured against its day change: 100 - (-11.11)
+        val loser = movers.getValue("LOSER").performance
+        assertEquals(listOf(50.0, 100.0), loser?.prices)
+        assertEquals(111.11, loser?.baseline ?: 0.0, 0.01)
+        assertEquals(listOf(50.0, 100.0), movers.getValue("EURO").performance?.prices)
+        assertNull(movers.getValue("STALE").performance)
+    }
+
+    @Test
     fun `all time movers are ordered by unrealised pnl`() = runTest(testDispatcher) {
         val movers = movers(PriceHistoryRange.ALL_TIME)
 
